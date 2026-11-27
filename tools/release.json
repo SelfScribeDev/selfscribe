@@ -2,5 +2,5 @@
   "releases": "SelfScribeDev/selfscribe",
   "source": "SelfScribeDev/selfscribe",
   "updates": "https://selfscribe.dev/update/latest.json",
-  "embed": ""
+  "embed": "SelfScribeDev/embed@0.1"
 }

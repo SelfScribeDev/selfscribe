@@ -7,8 +7,9 @@
 //   updates   the address the desktop apps ask first for latest.json: on this site, which
 //             sends it on to the latest release (`_redirects`), so the files can move without
 //             a new app
-//   embed     the published embed package and its version on npm (`selfscribe-embed@0.1`),
-//             or "" before it is published: the site then shows no embed snippet
+//   embed     the GitHub repository and version range of the built embed, which jsDelivr
+//             serves (`SelfScribeDev/embed@0.1`), or "" before it is published: the site then
+//             shows no embed snippet
 
 import { readFileSync } from 'node:fs';
 
@@ -35,7 +36,7 @@ export const SOURCE_URL: string | null = file.source ? `https://github.com/${fil
 /** The desktop apps' first update address (tauri.conf.json `plugins.updater.endpoints`). */
 export const UPDATES_URL = file.updates ?? '';
 
-/** The embed package as published on npm (`selfscribe-embed@0.1`), or null before it is. */
+/** The built embed's repository and range (`SelfScribeDev/embed@0.1`), or null before it is published. */
 export const EMBED_PACKAGE: string | null = file.embed ? file.embed : null;
 
 /** The latest release's latest.json, where the site's update address leads. */

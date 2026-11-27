@@ -5,7 +5,7 @@ diagrams, charts and whole documents are drawn in the reader's browser. No serve
 build step, nothing sent anywhere.
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/selfscribe-embed@0.1/dist/tikz.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/SelfScribeDev/embed@0.1/dist/tikz.js"></script>
 
 <self-tikz>
   \draw[->] (0,0) -- (2,1) node[right] {hello};
@@ -13,8 +13,10 @@ build step, nothing sent anywhere.
 </self-tikz>
 ```
 
-The same files work from your own host: copy the `dist` folder anywhere and point the script
-tag at it. Everything a tag needs is fetched from beside the file it was loaded from.
+The built files are in [github.com/SelfScribeDev/embed](https://github.com/SelfScribeDev/embed),
+which jsDelivr serves: `@0.1` is the newest 0.1 release, and `@0.1.0` stays that release for
+good. The same files work from your own host: copy the `dist` folder anywhere and point the
+script tag at it. Everything a tag needs is fetched from beside the file it was loaded from.
 
 ## The tags
 
@@ -108,7 +110,7 @@ flow.value = 'node a "One"\nnode b "Two"\na -> b';
 For tools that draw things themselves, import the same files:
 
 ```js
-import { tikzSvg, renderTikz } from 'https://cdn.jsdelivr.net/npm/selfscribe-embed@0.1/dist/tikz.js';
+import { tikzSvg, renderTikz } from 'https://cdn.jsdelivr.net/gh/SelfScribeDev/embed@0.1/dist/tikz.js';
 
 const drawn = tikzSvg('\\draw (0,0) -- (1,1);');
 if (drawn.ok) document.body.append(drawn.svg);      // an SVG element

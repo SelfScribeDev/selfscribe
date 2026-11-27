@@ -16,13 +16,13 @@ export const READER_ACCEPT = '.self,.md,.markdown,.txt,.csv,.tsv,.json,.jsonl,.f
 
 const LOCK = '<svg class="rd-lock" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 
-/** How to put a document on your own page, once the embed package is published (tools/release.json `embed`). */
-const EMBED = (pkg: string): string => `<script type="module" src="https://cdn.jsdelivr.net/npm/${pkg}/dist/doc.js"></script>
+/** How to put a document on your own page, once the embed is published (tools/release.json `embed`). */
+const EMBED = (spec: string): string => `<script type="module" src="https://cdn.jsdelivr.net/gh/${spec}/dist/doc.js"></script>
 
 <self-doc src="notes.self"></self-doc>`;
 
-/** The embed package's documentation: its README, in the source while that is public, else on npm. */
-const EMBED_DOCS = (pkg: string): string => (SOURCE_URL ? `${SOURCE_URL}/tree/main/packages/selfscribe-embed#readme` : `https://www.npmjs.com/package/${pkg.replace(/@[^@/]*$/, '')}`);
+/** The embed's documentation: its README, in the source while that is public, else in the embed's own repository. */
+const EMBED_DOCS = (spec: string): string => (SOURCE_URL ? `${SOURCE_URL}/tree/main/packages/selfscribe-embed#readme` : `https://github.com/${spec.replace(/@[^@/]*$/, '')}#readme`);
 
 /** The "Put it on your own site" part: only once there is a published package to point at. */
 function embedSection(): string {

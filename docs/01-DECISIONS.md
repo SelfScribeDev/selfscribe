@@ -4173,6 +4173,135 @@ tick, the tiles and the day squares, off D186's list.
 **Not yet.** A time of day noticed with the app closed: the question is asked when the
 folder is next opened after it, not at the time.
 
+### D272. Folders on a phone live in the app
+**Context.** The owner (27 Nov) wants folders on the phone, "batteries included", and device
+sync (D271) needs a folder there to keep in step. The Android app had none. Android gives a web
+view content links, not paths, so the editor kept the web's file handling (v1.5 X7), the shell's
+folder picker answered nothing on phones, and the Rust side (the resolver, the watcher) reads
+only paths. A folder of the phone's own storage would have to be read file by file through
+Android's document provider, which the engine's resolver cannot do.
+
+**Adopted.**
+- **The folders live in the app's own storage**, `folders/` in the app data folder
+  (`/data/user/0/app.selfscriber/folders`). The shell grants that folder already (the rulebook
+  library and preferences are there), so the scoped file commands, the native resolver (imports,
+  data files, pictures) and the watcher work on them as on a computer's folders. No permission
+  is asked for.
+- **Open folder lists them** ("Folders on this phone"). A tap opens one; its menu renames it,
+  shares it as a `.zip`, saves a copy as a `.zip`, or deletes it. New folder and Unpack make
+  their folder there. Home has "Your folders on this phone", with New folder; on a phone the
+  recent work leaves folders to that list.
+- **Delete moves a folder to the app's trash** (`folders-deleted/TIME-NAME`), with Undo. It
+  comes back from Recently deleted, under a free name if its own was taken meanwhile, and is gone
+  for good 30 days later. A rename and a deletion are one rename each: the new `fs_move` command
+  (both ends and the source's folder in the scope, the target not taken, a folder never into
+  itself).
+- **The folder examples become folders on the phone** the first time they open, named by their
+  title. After that the same folder opens, with what was added to it.
+- **Nothing is shut in.** Files come in through Android's picker: Add files from the phone… (the
+  Files panel), Open a .zip as a folder…, and Open as before. They go out through the share sheet
+  (a folder as a `.zip`, or one file) or Android's "Save to" picker (a copy). Both are calls of
+  the activity's bridge (`SelfscriberAndroid.shareFile`, `saveFile`) on a file the page first
+  writes to `cache/exports/`, handed over through the app's FileProvider. The web view ignores
+  download links, so every download of the app (an export, Save as of a lone document) goes to
+  the "Save to" picker (`setDownloader` in `selfscribe-fs`).
+- **The app says where they live**: inside the app, on this phone only, deleted with the app,
+  and that syncing with another device or sharing a `.zip` keeps a copy. The note is under the
+  list, on Home and in New folder.
+- **Writes go as JSON on a phone.** Android's web view carries only JSON to the shell, so a
+  command's raw body arrives as JSON there and `fs_write` refused every write. It now also takes
+  `{ path, data }` with the bytes in base64, which the page switches to after the first refusal.
+- **Rejected for now: a folder of the phone's own storage**, through Android's folder picker.
+  Every read and write would go through the activity, the resolver and the watcher would need a
+  second kind of file system, and the app's Tauri plugins do not offer one. A `.zip` brings such
+  a folder in.
+
+**Tried** on the Android emulator (Android 15, the x86_64 debug APK, 27 Nov), the page driven over
+its DevTools socket and by taps: New folder from Home, a note taking `../house-style.self`, plant
+care and the field guide made into folders (their data views, pictures and links working), a plant
+added and still there when the example opened again, rename, delete, Recently deleted, Put back
+and Delete for good, the share sheet (a folder's `.zip`, one file by holding it in the list),
+"Save to" Downloads, Add files from the phone, Open a .zip as a folder, a file changed outside the
+app showing in its open tab, and the folders still there after the app started again. Tried in a
+browser at a phone's size with the browser's own storage too.
+
+**Not yet.** A folder of the phone's own storage; a folder's size in the list. iOS would keep its
+folders the same way, but has no share bridge. On a real phone.
+
+### D271. A folder kept in step with your other devices
+**Context.** The owner (27 Nov), "batteries included": a folder kept in step between your own
+devices, directly on the same network and through your relay when apart, linked with a QR
+code. No account, nothing stored on our servers, a relay that keeps nothing and reads nothing.
+D268 put the plan in `relay/PROTOCOL.md`: the four verbs of a sync location, asked of the other
+device.
+
+**Adopted.**
+- **A link is a pair of devices.** Settings › Sync › Sync with your other devices, above the
+  sync locations. Link a device… shows a QR code and a short code (D217's sealing, a new kind
+  of link: `selfscriber://device/…`). The QR holds the link's secret (32 random bytes), this
+  device's id and name, its addresses and port, its relay, and the folder's name. The other
+  device scans it (a phone's camera opens the app: an intent filter for the scheme, and the
+  link kept for the page as a pairing link is) or pastes it, types the code, and picks the
+  folder: the open one, a new one, or another. An empty folder fills; one with files is joined
+  by the engine's first sync, which keeps both copies of a file that differs. It then tells the
+  first device who it is (a `join` sealed with the link's keys), and both keep the link: its
+  secret in the keychain on a computer, in the app's own storage on a phone. Unlink on each.
+  Three devices are three links; the guide says to make a star around the computer that is on
+  most.
+- **One of the two syncs the link: the one that joined.** It runs the sync engine with the
+  other device as its place (`selfscribe_sync::bridge`: the verbs become questions the window
+  carries, with a patience of 90 seconds from the last word of the window). The other answers
+  from its folder (`selfscribe_sync::serve`) and, to sync, asks the first to (`sync`, then the
+  run's `end` with its result, read the other way round). So a link has one record of what both
+  had when they last agreed, in that device's folder (`.selfscribe/sync/dev-ID`), and two syncs
+  of one link never cross: the device that syncs refuses a second run (as `sync_run` does), and
+  the one that answers holds the link for the run that began it until its `end` or two
+  minutes of silence. Rejected: each device syncing with its own record. The second record
+  would be stale after every run of the other, so a file edited again on the first device in
+  the same lines after a sync came back as a conflict.
+- **Answering is bounded.** Only paths inside the linked folder (`safe_path`), never its trash,
+  `.selfscribe` or what is not synced; files up to 256 MiB, in pieces of 512 KiB (one message on
+  a relay on Cloudflare, 1 MiB) whose whole is checked against its SHA-256, written beside the
+  file and moved over it; a removal into the folder's trash. Only a device that holds the
+  link's secret gets an answer.
+- **Encrypted end to end, on the network too.** Every key comes from the secret by HKDF; each
+  conversation opens with a hello and a welcome carrying fresh nonces, and the session's two
+  keys come from both, so a recorded message opens in no other session. A question's number is
+  its IV and is answered once. The shell's listener (`devices_net.rs`, beside the live one, on
+  a port kept in `devices/me.json` and told to the other device) and the relay carry bytes
+  they cannot read.
+- **The network first, then the relay.** A device tries the addresses the other gave last
+  (1.2 seconds to connect each), then its room on the relay: each device hosts a room of its
+  own while the app is open (a token from the secret and its id) and keeps a guest line to the
+  other's, which says when it comes online. Whenever they talk, each says its addresses, port
+  and relay. The window's policy lets it ask only this computer over plain HTTP, so the shell
+  carries the network's messages; the page opens the relay's WebSocket itself, as for a live
+  document. With no relay set, the link works on one network, and its line says so.
+- **When it syncs**: as a sync location (D183), when the app opens, every 5, 15 or 60 minutes
+  (15 to start), twenty seconds after a save in the folder, on Sync now, and when the other
+  device comes online. Quiet unless it needs a person. Its line says where the other device was
+  last reached (this network, the relay), when, and that it syncs when both are open.
+- **A phone is a device like a computer.** The Rust and the page are the same on Android; the
+  secret is kept in the app's storage, and the folder is one of the phone's (D272).
+
+**Tried.** The engine through the bridge and a folder answering it, in Rust: files both ways,
+a file in many pieces, a merge, a removal into each side's trash, a carrier that goes quiet.
+The answering side's path checks, pieces and trash; the listener; the lock. In the page: the
+keys and messages, replay, pairing, two devices linked by the code on a network and through the
+real Node relay alone, a sync asked by the device that answers, the network cut so that it goes
+through the relay (a piece split to its smaller messages), and back. Two builds of the desktop
+app on one computer, driven through their web views: linked by the code, the first sync (a
+file of two pieces, a file on both sides kept twice), a document edited on both merged, a file
+removed on one in the other's trash, a changed port reached through the relay and then direct
+again, and a sync by itself when the app opened. A laptop and that computer: linked and synced
+through the relay, Windows' firewall keeping them off the direct way. That found a slip: the
+offer's room was closed as the link was kept, before its answer had left, so a device joining
+through the relay alone was told the other could not be reached. **Not tried:** a phone.
+
+**Not yet.** Naming the computer or phone in the QR's words ("Ana's laptop") by its kind;
+a beacon on the local network, so a computer that comes online there is seen at once rather
+than at the next sync; a link of a folder's part.
+
 ### D270. Totals over a table kept in a file, rules after a calculation, and the form of a file
 **Context.** Building the World Cup pool (`examples/projects/world-cup-pool`, 26 Nov) needed three
 workarounds. The picks are kept in `data/picks.csv`, and a lookup through `choice(from

@@ -53,7 +53,8 @@ Writing, reading, views and export work the same in both. These differ:
 A browser keeps a web page away from your files, your network and the rest of your computer.
 The desktop app is installed, so it can reach them. Your documents are the same files in both.
 [Download the desktop app](https://selfscribe.dev/download.html) for Windows, macOS or Linux.
-The Android app does some of these, not all.
+The Android app does some of these, not all. It keeps your folders inside the app, and sends
+them out as a `.zip`: see [On Android](sync.md#on-android).
 
 ## Is Selfscribe free?
 

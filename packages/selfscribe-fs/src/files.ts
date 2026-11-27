@@ -191,14 +191,31 @@ export async function uploadFolder(): Promise<{ name: string; store: MemoryStore
   return { name, store: new MemoryStore(entries, { modified }) };
 }
 
+/** Where {@link download} hands its data instead of a link: the bytes, the name and the type. */
+export type Downloader = (data: Uint8Array, name: string, mime: string) => void;
+
+let downloader: Downloader | null = null;
+
 /**
- * Offers data as a download through a temporary `<a download>` link to a blob URL.
- * Throws {@link FsUnsupportedError} without a `document`.
+ * Sends every download somewhere else, or back to the `<a download>` link with `null`. A web
+ * view that ignores download links (the Android app's) saves through its own picker this way.
+ */
+export function setDownloader(fn: Downloader | null): void {
+  downloader = fn;
+}
+
+/**
+ * Offers data as a download through a temporary `<a download>` link to a blob URL, or hands it
+ * to the {@link setDownloader} one. Throws {@link FsUnsupportedError} without a `document`.
  */
 export function download(data: string | Uint8Array, name: string, mime?: string): void {
+  const type = mime ?? (typeof data === 'string' ? 'text/plain;charset=utf-8' : 'application/octet-stream');
+  if (downloader) {
+    downloader(typeof data === 'string' ? new TextEncoder().encode(data) : copyBytes(data), name, type);
+    return;
+  }
   const doc = globals().document;
   if (!doc) throw new FsUnsupportedError('download');
-  const type = mime ?? (typeof data === 'string' ? 'text/plain;charset=utf-8' : 'application/octet-stream');
   const blob = new Blob([typeof data === 'string' ? data : copyBytes(data)], { type });
   const url = URL.createObjectURL(blob);
   const a = doc.createElement('a');

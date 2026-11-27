@@ -1,29 +1,99 @@
 # Use your documents on several computers
 
 Selfscribe has no account and no cloud of its own. Your documents are plain files on your
-computer. There are three kinds of sync.
+computer. There are four kinds of sync.
 
 ## Which kind of sync?
 
 | Kind | For | You need | Where your files live | Web or desktop |
 |---|---|---|---|---|
 | [Live together](together.md) | Writing in one document with other people, as they type | The others on your network, or anywhere through a relay of your own | On the computer of the person who shares. Nothing is stored on a server | Desktop app on a network. Through a relay, the browser too |
+| [Your other devices](#sync-with-your-other-devices) | One folder the same on your phone and your other computers, directly | Both devices on, with Selfscribe open. On the same network, or a relay of your own when apart | On each device. Nothing is stored anywhere else | Desktop app and Android app |
 | [Your own storage](#sync-with-your-own-storage) | A folder on several computers, kept in step by the app | A second disk, WebDAV or Nextcloud, S3 storage (Amazon S3, Cloudflare R2, Backblaze B2, MinIO), SFTP, a git repository or Google Drive | On each computer, and in the storage you chose | Desktop app |
 | [A folder another app syncs](#keep-a-folder-in-a-synced-folder) | A folder on several computers, with a service you already use | Dropbox, OneDrive, iCloud Drive or Syncthing | On each computer, and wherever that service keeps them | Desktop app and browser |
 
-Live together is for a document someone has open now. The other two keep a whole folder in
-step, and nobody needs to be there at the same time.
+Live together is for a document someone has open now. The other three keep a whole folder in
+step. Your other devices need both devices on at the same time; the last two do not.
 
-**A relay of your own, now.** A relay passes changes between your devices and stores no
+**A relay of your own.** A relay passes changes between your devices and stores no
 documents. Run one free on Cloudflare or on a server you rent (its
 [README](https://github.com/SelfScribeDev/relay#readme) takes you through it), and put its address in
-**Settings › Sync › Relay**. Today it carries [live documents](together.md) to anyone you
-send the link, encrypted so that the relay cannot read them.
+**Settings › Sync › Relay**. It carries [live documents](together.md) to anyone you send the
+link, and your folder between your own devices when they are apart. Everything is encrypted
+so that the relay cannot read it.
 
-**Coming later.** A folder kept in step through your relay, from one of your computers to the
-others, comes next. Then a free relay that we run, so there is nothing to set up, paid for by
+**Coming later.** A free relay that we run, so there is nothing to set up, paid for by
 donations. And a paid hosted service for online forms, documents and sync, for those who want
 one. The app itself stays free.
+
+## Sync with your other devices
+
+Keep a folder the same on your phone and your other computers, with no storage in between
+and no account. The two devices talk to each other: directly when they are on the same
+network, and through your relay when they are apart. Both must be on, with Selfscribe open.
+
+### Link a device
+
+1. On the computer that has the folder, open the folder, then **Settings › Sync**. Under
+   **Sync with your other devices**, press **Link a device…**. It shows a QR code and a short
+   code.
+2. On the other device, open Selfscribe and press **Join a device…** in the same place. On a
+   phone, scanning the QR code with its camera opens the app at this step. Or copy the link
+   across and paste it.
+3. Type the short code, then choose the folder here: the open one, a new one, or another.
+   - A new or empty folder fills with the other device's files.
+   - A folder that has files is joined with the other's. Nothing is overwritten: a file that
+     differs on the two keeps both copies, as `name (from DEVICE DATE).self`.
+4. Press **Link and sync**. Both devices now list each other, and the first sync starts.
+
+The short code is never sent anywhere: a photo of the QR code alone links nothing. The other
+device shows this one by its name. To change it, press **Rename** under the list.
+
+### When it syncs
+
+Each linked device has a line in Settings › Sync. It says where the other device was last
+reached (on this network, or through the relay), when, and when the folder last synced.
+
+- It syncs when the app opens, every 5, 15 or 60 minutes (15 at first: change it on the
+  line), about twenty seconds after you save, when the other device comes online, and when
+  you press **Sync now**.
+- It is quiet unless it needs you, as a sync location is: a conflict, or a sync that would
+  remove more than half of the files, which stops and waits for you.
+- When the other device is not on, its line says so ("Phone is not reachable: it syncs when
+  both are open"), and it tries again later.
+- A file removed on one device goes to the folder's trash on the other.
+
+To stop, press **Unlink** on the line. Do it on both devices. The files stay where they are.
+
+### Sync when the devices are apart
+
+On the same network the devices find each other by themselves: each tells the other its
+addresses whenever they talk, so the next sync goes straight there. With no relay set,
+that is the only way, and the line says so.
+
+The first time you link a computer, Windows asks whether Selfscribe may use the network.
+Allow it. Otherwise your other devices reach this computer only through the relay.
+
+To sync when the devices are apart, set the same relay on both, in **Settings › Sync ›
+Relay**, before you link them. A device first tries the other on the network, for a moment,
+then through the relay.
+
+### What can others see?
+
+Nothing of what you write. Everything the two devices say to each other is encrypted, on the
+network and through a relay. The QR code holds a key made for this link alone, and every
+conversation starts with fresh keys made from it, so a message recorded once cannot be played
+back later. A relay sees that two devices talk, when, and how much. It cannot read a file name
+or a word. The key is kept in the computer's keychain, and on a phone in the app's own storage.
+
+### More
+
+- One link is two devices. For three or more, link each to the computer that is on most: it
+  keeps them all in step.
+- One of the two does the syncing (the one that joined) and keeps the record of what both
+  had. The other answers it, and asks it to sync after you save there. Either one's **Sync
+  now** works.
+- A phone answers only while Selfscribe is open on it, in front.
 
 ## Sync with your own storage
 
@@ -248,8 +318,26 @@ change line by line. Add these lines to the folder's `.gitignore`:
 
 ## On Android
 
-Folders are not open to the Android app yet. Open a single file, or a workbook (`.zip`) that your
-sync service keeps on the phone.
+Open **File › Open folder…** to see your folders on the phone. **New folder…** makes one, and
+**Open a .zip as a folder…** turns a `.zip` from your computer into one. The folder examples,
+such as plant care, become folders there the first time you open them, so what you add stays.
+
+These folders are kept inside the app. Uninstalling the app deletes them, so keep a copy
+somewhere else:
+
+- **Keep it in step with your computer.** Link the phone and the computer in **Settings › Sync**,
+  and the folder stays the same on both ([your other devices](#sync-with-your-other-devices)):
+  scan the computer's QR code with the phone's camera.
+- **Send it as a .zip.** In **Open folder…**, open a folder's **⋯** menu. **Share as .zip…**
+  sends it to email, a chat or a drive app. **Save a copy as .zip…** puts it in Downloads or on
+  a drive.
+- **Bring files in.** In the **Files** panel, the folder's menu has **Add files from the
+  phone…**. To send one file out, hold it in the list and choose **Share…**.
+
+A deleted folder waits under **Recently deleted** for 30 days, and **Put back** returns it.
+
+A folder elsewhere on the phone, such as Downloads or a memory card, does not open as a folder.
+Open a single file from there, or a `.zip`, which becomes a folder in the app.
 
 ## Next
 

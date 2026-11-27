@@ -227,6 +227,10 @@ folder…** in that menu.
 
 In the desktop app, documents are ordinary files, wherever you save them.
 
+In the Android app, your folders are kept inside the app. **File › Open folder…** lists them,
+with **New folder…** beside them. Uninstalling the app deletes them, so keep a copy elsewhere:
+[On Android](sync.md#on-android) says how, and how to bring files in.
+
 In the web app, the browser asks before it opens a folder. Documents you have not saved anywhere
 are kept in the browser. If the window closes, **Unsaved work from last time** on Home brings
 back anything that was open. See [Unsaved work and versions](unsaved-work.md).

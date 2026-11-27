@@ -9,6 +9,7 @@ import {
   openFolder,
   saveFile,
   saveFileAs,
+  setDownloader,
   uploadFolder,
 } from '../src/index.js';
 import { FakeDocument, FakeFile, FakeFileHandle, makeTree } from './fakes.js';
@@ -202,5 +203,24 @@ describe('without the File System Access API', () => {
     vi.unstubAllGlobals();
     expect(() => download('x', 'x.self')).toThrow(FsUnsupportedError);
     await expect(openFile()).rejects.toBeInstanceOf(FsUnsupportedError);
+  });
+
+  it('hands downloads to a downloader when one is set, even without a document', async () => {
+    vi.unstubAllGlobals();
+    const got: [number[], string, string][] = [];
+    setDownloader((data, name, mime) => got.push([Array.from(data), name, mime]));
+    try {
+      download('hé', 'n.self');
+      download(new Uint8Array([7, 8]), 'w.zip', 'application/zip');
+      expect(await saveFileAs('x', 'x.self')).toEqual({ name: 'x.self', handle: null });
+    } finally {
+      setDownloader(null);
+    }
+    expect(got).toEqual([
+      [[104, 195, 169], 'n.self', 'text/plain;charset=utf-8'],
+      [[7, 8], 'w.zip', 'application/zip'],
+      [[120], 'x.self', 'text/plain;charset=utf-8'],
+    ]);
+    expect(() => download('x', 'x.self')).toThrow(FsUnsupportedError);
   });
 });

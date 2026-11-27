@@ -53,7 +53,7 @@ fn push_palette(out: &mut String, palette: &[PaletteEntry]) {
         let Some(light) = on_colour(&e.value) else { continue };
         match e.dark.as_deref().map(on_colour) {
             Some(Some(dark)) if dark != light => {
-                decls.push(format!("--on-{}: light-dark({light}, {dark})", e.name))
+                decls.push(format!("--on-{}: light-dark({light}, {dark})", e.name));
             }
             Some(None) => {}
             _ => decls.push(format!("--on-{}: {light}", e.name)),

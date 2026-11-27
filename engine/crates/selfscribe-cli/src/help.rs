@@ -98,7 +98,8 @@ drawn. A Chromium browser already on the computer (Edge, Chrome, Chromium or Bra
 the printing, without a window.
 
 The paper is the document's 'set page' (A4, Letter, A5, A3, Legal; landscape; margins
-narrow, normal or wide), else A4. Page breaks (---page---) and print rules apply.
+narrow, normal or wide), else A4. Its 'set header' and 'set footer' run on every page.
+Page breaks (---page---) apply; tables run on over pages with their header row.
 
 Options:
   -o, --output OUT     Write to OUT (default: FILE with .pdf, beside it)

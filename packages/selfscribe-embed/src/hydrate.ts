@@ -80,6 +80,26 @@ export function registerCatalog(host: PluginHost = {}): void {
   }
 }
 
+/**
+ * A table's first row becomes its header (`thead`), so it is printed again at the top of each
+ * page, as the app's export does. The engine makes rows only; the document styles already
+ * draw the first row as the header. Tables of one row, tables with a header and plugins' own
+ * tables are left alone.
+ */
+export function headTables(root: ParentNode): void {
+  for (const table of Array.from(root.querySelectorAll('table'))) {
+    const parts = Array.from(table.children);
+    if (parts.some((el) => el.tagName === 'THEAD') || table.closest('[data-self-plugin]')) continue;
+    const body = parts.find((el) => el.tagName === 'TBODY') ?? table;
+    const rows = Array.from(body.children).filter((el) => el.tagName === 'TR');
+    const first = rows[0];
+    if (!first || rows.length < 2) continue;
+    const head = table.ownerDocument.createElement('thead');
+    head.appendChild(first);
+    table.insertBefore(head, table.firstChild);
+  }
+}
+
 const later = (ms: number): Promise<'timeout'> => new Promise((resolve) => setTimeout(() => resolve('timeout'), ms));
 
 /** One frame drawn, or a tenth of a second where frames do not come (a page in the background). */
@@ -126,6 +146,7 @@ export async function hydratePage(doc: Document = document, options: HydratePage
     }),
     later(options.timeout ?? pageWait(doc) ?? TIMEOUT_MS),
   ]);
+  headTables(doc);
   // The fonts and a frame or two, so what was drawn has its size before anyone prints it.
   try {
     await Promise.race([doc.fonts?.ready, later(3000)]);

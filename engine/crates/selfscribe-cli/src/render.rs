@@ -183,8 +183,9 @@ pub fn html_of(ra: &RenderArgs, loc: &Located, doc: &Document) -> Result<String,
         "class=\"self-term",
     ];
     let views = ra.standalone && BASED.iter().any(|m| out.html.contains(m));
-    // A page whose plugins are drawn is the app's exported page: always on the base look.
-    let styled = !words.is_empty() || views || ra.plugins.is_some();
+    // A page whose plugins are drawn, and a printed one, is the app's exported page: always on
+    // the base look, whose print rules say where pages break.
+    let styled = !words.is_empty() || views || ra.plugins.is_some() || ra.still;
     let css = if styled { format!("{}{}", styles::STYLES_CSS, out.css) } else { out.css.clone() };
     let css_path = ra.css_path();
     if let Some(p) = &css_path {

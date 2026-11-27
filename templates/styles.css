@@ -881,6 +881,32 @@
     background: none !important;
     box-shadow: none !important;
   }
+
+  /* Where pages break, for every printed page: the app's PDF export and `self pdf` alike. All
+     of it is :where(), so a document's own print rules win. */
+  /* A heading is never the last thing on a page, and is never cut. */
+  :where(.self-doc) :where(h1, h2, h3, h4, h5, h6) { break-after: avoid; break-inside: avoid; }
+  /* Small things stay whole where they fit on a page: a picture and its caption, code, a quote,
+     a callout, a drawn block (a chart, a diagram, a score), a box at the foot of the page. One
+     taller than a page runs on. */
+  :where(.self-doc) :where(figure, img, svg, video, pre, blockquote, aside, footer, details, .self-callout, [data-self-plugin]) {
+    break-inside: avoid;
+  }
+  /* So does a box the document draws around a drawn block, so no empty box is left at the foot
+     of a page while what it holds moves to the next. */
+  :where(.self-doc) :where(:is(div, section, article):has(> :is(figure, [data-self-plugin]:not(.self-view), .self-view-chart, .self-view-stats, .self-view-heat, .self-view-map))) {
+    break-inside: avoid;
+  }
+  /* Tables, data views and lists run on to the next page between rows and items; a table's
+     header row is printed again at the top of each page. Totals are printed once, at the end.
+     Charts and tiles drawn from data stay whole. */
+  :where(.self-doc) :where(table, ul, ol, dl, .self-view) { break-inside: auto; }
+  :where(.self-doc) :where(.self-view-chart, .self-view-stats, .self-view-heat, .self-view-map) { break-inside: avoid; }
+  :where(.self-doc) :where(thead) { display: table-header-group; }
+  :where(.self-doc) :where(tfoot) { display: table-row-group; }
+  :where(.self-doc) :where(tr, li, dt, dd) { break-inside: avoid; }
+  /* A page break line starts a new page and takes no room. */
+  :where(.self-doc) :where(.self-pagebreak) { break-after: page; border: 0; margin: 0; height: 0; visibility: hidden; }
 }
 
 /* ------------------------------------------------------------------ data: ratings and switches (D109) */

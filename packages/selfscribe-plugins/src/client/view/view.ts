@@ -2958,7 +2958,8 @@ class View implements LinkedView {
   drawTable(rows: Row[]): void {
     const d = this.doc;
     const { page, pager } = this.paged(rows, this.st.pageSize);
-    const virtual = page.length > VIRTUAL_FROM;
+    // A still copy (an exported or printed page) has every row: nothing scrolls on paper.
+    const virtual = page.length > VIRTUAL_FROM && !this.el.closest("[data-self-static]");
     const scroll = h(d, "div", { class: `v-scroll${virtual ? " is-virtual" : ""}` });
     const table = h(d, "table", { class: "v-table", role: "grid", "aria-rowcount": page.length + 1, "aria-label": this.p.view.title ?? this.p.source.name ?? "Records" });
     const headRow = h(d, "tr", { role: "row" });

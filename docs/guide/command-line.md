@@ -53,7 +53,9 @@ prints it without opening a window. That is Edge, Chrome, Chromium or Brave, whi
 finds first. Every Windows computer has Edge.
 
 The paper is the document's own: `set page A5 landscape margins wide`, else A4. `--page` and
-`--landscape` choose another for this PDF. A `---page---` line starts a new page.
+`--landscape` choose another for this PDF. A `---page---` line starts a new page, and
+`set header` and `set footer` run along every page. A long table runs on to the next page
+with its header row printed again.
 
 `self pdf` waits until every block is drawn, then prints. A slow block gets 30 seconds.
 Give it longer with `--wait 60`.

@@ -60,6 +60,16 @@ describe('drawing a page', () => {
     expect(document.body.style.getPropertyValue('--self-currency')).toContain('€');
   });
 
+  it("gives a table a header row, so print repeats it on each page, and leaves plugins' tables alone", async () => {
+    page({ values: [] }, '<table><tbody><tr><td>Kind</td></tr><tr><td>Books</td></tr></tbody></table><table><tr><td>one row</td></tr></table><div data-self-plugin="test-none"><table><tr><td>a</td></tr><tr><td>b</td></tr></table></div>');
+    await hydratePage(document);
+    const [first, single, plugin] = Array.from(document.querySelectorAll('table'));
+    expect(first?.querySelector('thead')?.textContent).toBe('Kind');
+    expect(first?.querySelector('tbody')?.textContent).toBe('Books');
+    expect(single?.querySelector('thead')).toBeNull();
+    expect(plugin?.querySelector('thead')).toBeNull();
+  });
+
   it('names the plugins that failed, and is ready after its time limit when one never finishes', async () => {
     registerPlugin({
       name: 'test-broken',

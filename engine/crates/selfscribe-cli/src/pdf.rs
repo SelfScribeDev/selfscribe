@@ -121,20 +121,198 @@ impl Paper {
 
 /// The print rules of the app's PDF export: the paper and its margins, wide sections on a
 /// landscape sheet, page breaks, headings kept with what follows them.
-pub fn print_css(p: &Paper) -> String {
+/// `boxes` are the page's margin boxes (the document's own header and footer, [`margin_boxes`]).
+/// Where pages break (headings kept with what follows, tables running on with their header row)
+/// is in the document styles stylesheet, which the app's export prints with too.
+pub fn print_css(p: &Paper, boxes: &str) -> String {
     let wide = Paper { landscape: true, ..*p }.css_size();
+    let boxes = if boxes.is_empty() { String::new() } else { format!(" {boxes}") };
     format!(
-        "<style>\n@page {{ size: {size}; margin: {m}mm; }}\n@page selfwide {{ size: {wide}; }}\n\
+        "<style>\n@page {{ size: {size}; margin: {m}mm;{boxes} }}\n@page selfwide {{ size: {wide}; }}\n\
          [data-self-page=\"landscape\"] {{ page: selfwide; }}\n@media print {{\n\
          \x20 html, body {{ background: var(--doc-bg, #fff) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }}\n\
          \x20 .self-base {{ min-height: 0; }}\n\
          \x20 .self-base .self-doc {{ max-width: none; padding: 0; }}\n\
-         \x20 .self-pagebreak {{ break-after: page; border: 0; margin: 0; height: 0; visibility: hidden; }}\n\
-         \x20 h1, h2, h3, h4 {{ break-after: avoid; }}\n\
-         \x20 pre, figure, table, blockquote, .self-callout, svg {{ break-inside: avoid; }}\n}}\n</style>\n",
+         \x20 .self-pagebreak {{ break-after: page; border: 0; margin: 0; height: 0; visibility: hidden; }}\n}}\n</style>\n",
         size = p.css_size(),
         m = p.margin_mm,
     )
+}
+
+/// A band the document sets for itself, as the app's export reads it: `set footer LEFT |
+/// CENTRE | RIGHT`; one text is the centre, two are the left and the right; `none` turns it
+/// off. `{name}` shows another setting of the document; `{title}`, `{date}`, `{page}` and
+/// `{pages}` stay for [`band_content`].
+pub fn band(value: &str, setting: &dyn Fn(&str) -> Option<String>) -> Option<[String; 3]> {
+    let v = value.trim();
+    if v.is_empty() || ["none", "off", "no"].iter().any(|w| v.eq_ignore_ascii_case(w)) {
+        return None;
+    }
+    let filled = fill_braces(v, &|name| {
+        if FIELDS.contains(&name.to_ascii_lowercase().as_str()) {
+            None
+        } else {
+            setting(&name.to_ascii_lowercase())
+        }
+    });
+    let parts: Vec<String> = filled.split('|').map(|s| s.trim().to_string()).collect();
+    Some(match parts.as_slice() {
+        [one] => [String::new(), one.clone(), String::new()],
+        [left, right] => [left.clone(), String::new(), right.clone()],
+        [left, centre, rest @ ..] => [left.clone(), centre.clone(), rest.join(" | ")],
+        [] => return None,
+    })
+}
+
+/// The placeholders every band knows.
+const FIELDS: [&str; 4] = ["title", "date", "page", "pages"];
+
+/// `text` with each `{name}` that `value` knows replaced; the others are left as written.
+fn fill_braces(text: &str, value: &dyn Fn(&str) -> Option<String>) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(open) = rest.find('{') {
+        let (before, from) = rest.split_at(open);
+        out.push_str(before);
+        let Some(close) = from.find('}') else {
+            out.push_str(from);
+            return out;
+        };
+        let (whole, after) = from.split_at(close + 1);
+        let name = whole.trim_start_matches('{').trim_end_matches('}').trim();
+        match value(name) {
+            Some(v) => out.push_str(&v),
+            None => out.push_str(whole),
+        }
+        rest = after;
+    }
+    out.push_str(rest);
+    out
+}
+
+/// A CSS string: in double quotes, with quotes, backslashes and line breaks escaped.
+fn css_string(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' | '\\' => {
+                out.push('\\');
+                out.push(c);
+            }
+            '\r' | '\n' => out.push(' '),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// A band text as a margin box's `content` (`"Page " counter(page)`), or `None` when empty.
+pub fn band_content(text: &str, title: &str, date: &str) -> Option<String> {
+    if text.trim().is_empty() {
+        return None;
+    }
+    let mut parts: Vec<String> = Vec::new();
+    let mut literal = String::new();
+    let mut rest = text;
+    while let Some(open) = rest.find('{') {
+        let (before, from) = rest.split_at(open);
+        literal.push_str(before);
+        let close = from.find('}').unwrap_or(from.len().saturating_sub(1));
+        let (whole, after) = from.split_at((close + 1).min(from.len()));
+        let field = whole.trim_start_matches('{').trim_end_matches('}').trim().to_ascii_lowercase();
+        let piece = match field.as_str() {
+            "page" => Some("counter(page)".to_string()),
+            "pages" => Some("counter(pages)".to_string()),
+            "title" => Some(css_string(title)),
+            "date" => Some(css_string(date)),
+            _ => None,
+        };
+        match piece {
+            Some(p) => {
+                if !literal.is_empty() {
+                    parts.push(css_string(&literal));
+                    literal.clear();
+                }
+                parts.push(p);
+            }
+            None => literal.push_str(whole),
+        }
+        rest = after;
+    }
+    literal.push_str(rest);
+    if !literal.is_empty() {
+        parts.push(css_string(&literal));
+    }
+    Some(parts.join(" "))
+}
+
+/// The page's margin boxes for the header and footer the document sets itself (`set header`,
+/// `set footer`): on every page, in the export's small grey type.
+pub fn margin_boxes(doc: &Document, title: &str) -> String {
+    let value = |name: &str| setting(doc, name).map(str::to_string);
+    let date = value("date").map_or_else(|| long_date(today()), |d| iso_date(&d).map_or(d, long_date));
+    let mut out: Vec<String> = Vec::new();
+    for (key, boxes) in [
+        ("header", ["@top-left", "@top-center", "@top-right"]),
+        ("footer", ["@bottom-left", "@bottom-center", "@bottom-right"]),
+    ] {
+        let Some(texts) = value(key).and_then(|v| band(&v, &value)) else { continue };
+        for (text, place) in texts.iter().zip(boxes) {
+            if let Some(content) = band_content(text, title, &date) {
+                out.push(format!(
+                    "{place} {{ content: {content}; font: 9pt system-ui, sans-serif; color: #777; }}"
+                ));
+            }
+        }
+    }
+    out.join(" ")
+}
+
+/// A date written `2026-11-26`, as (year, month, day).
+fn iso_date(s: &str) -> Option<(i64, u32, u32)> {
+    let mut it = s.trim().splitn(3, '-');
+    let (y, m, d) = (it.next()?, it.next()?, it.next()?);
+    if y.len() != 4 || m.len() != 2 || d.len() != 2 {
+        return None;
+    }
+    let (m, d): (u32, u32) = (m.parse().ok()?, d.parse().ok()?);
+    ((1..=12).contains(&m) && (1..=31).contains(&d)).then_some((y.parse().ok()?, m, d))
+}
+
+/// `26 November 2026`.
+fn long_date((y, m, d): (i64, u32, u32)) -> String {
+    const MONTHS: [&str; 12] = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    ];
+    let month = MONTHS.get(m.saturating_sub(1) as usize).copied().unwrap_or("");
+    format!("{d} {month} {y}")
+}
+
+/// Today in UTC, from the days since 1970 (the civil calendar, proleptic Gregorian).
+fn today() -> (i64, u32, u32) {
+    let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    let z = (secs / 86_400) as i64 + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = u32::try_from(doy - (153 * mp + 2) / 5 + 1).unwrap_or(1);
+    let m = u32::try_from(if mp < 10 { mp + 3 } else { mp - 9 }).unwrap_or(1);
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    (y, m, d)
 }
 
 /// A `file:` address for an absolute path, with what an address cannot hold percent-encoded.
@@ -507,7 +685,8 @@ pub fn run(argv: &[String]) -> Result<i32, CliError> {
         base.push('/');
     }
     ra.base_href = Some(base);
-    ra.head_extra = print_css(&paper);
+    // The document's own header and footer (`set header`, `set footer`) are part of its pages.
+    ra.head_extra = print_css(&paper, &margin_boxes(&doc, &output::title_of(&doc, &loc)));
     let html = render::html_of(&ra, &loc, &doc)?;
 
     let work = work_folder()?;
@@ -572,10 +751,66 @@ mod tests {
         assert_eq!((p.size, p.landscape, p.margin_mm, p.css_size()), ("A5", false, 12.0, "A5".to_string()));
         assert_eq!(paper_size("legal"), Some("Legal"));
         assert_eq!(paper_size("B5"), None);
-        let css = print_css(&Paper::default());
+        let css = print_css(&Paper::default(), "");
         assert!(css.contains("@page { size: A4; margin: 20mm; }"), "{css}");
         assert!(css.contains("@page selfwide { size: A4 landscape; }"), "{css}");
         assert!(css.contains(".self-pagebreak { break-after: page;"), "{css}");
+        // Where pages break is the shared stylesheet's: no table is kept whole here.
+        assert!(!css.contains("table"), "{css}");
+        let css = print_css(&Paper::default(), "@bottom-center { content: counter(page); }");
+        assert!(
+            css.contains("@page { size: A4; margin: 20mm; @bottom-center { content: counter(page); } }"),
+            "{css}"
+        );
+    }
+
+    #[test]
+    fn the_documents_own_header_and_footer() {
+        let none = |_: &str| None;
+        assert_eq!(band("{page}", &none), Some([String::new(), "{page}".into(), String::new()]));
+        assert_eq!(
+            band("Hadley | | Annual report", &none),
+            Some(["Hadley".into(), String::new(), "Annual report".into()])
+        );
+        assert_eq!(band("a | b", &none), Some(["a".into(), String::new(), "b".into()]));
+        assert_eq!(band("a | b | c | d", &none), Some(["a".into(), "b".into(), "c | d".into()]));
+        assert_eq!(band("none", &none), None);
+        assert_eq!(band("  ", &none), None);
+        let record = |name: &str| (name == "record").then(|| "THJ-01".to_string());
+        assert_eq!(
+            band("No. {Record} {page} {x}", &record),
+            Some([String::new(), "No. THJ-01 {page} {x}".into(), String::new()])
+        );
+        assert_eq!(
+            band_content("Page {page} of {pages}", "T", "D").as_deref(),
+            Some("\"Page \" counter(page) \" of \" counter(pages)")
+        );
+        assert_eq!(
+            band_content("{title} \"q\" {odd", "My \"report\"", "D").as_deref(),
+            Some("\"My \\\"report\\\"\" \" \\\"q\\\" {odd\"")
+        );
+        assert_eq!(band_content("", "T", "D"), None);
+        let opts = selfscribe_core::ParseOptions::default();
+        let doc = selfscribe_core::parse(
+            "~~~ selfscribe\nset date 2026-03-31\nset header Hadley | | {date}\nset footer {page}\n~~~\nx\n",
+            &opts,
+        );
+        let boxes = margin_boxes(&doc, "Report");
+        assert!(boxes.contains("@top-left { content: \"Hadley\";"), "{boxes}");
+        assert!(boxes.contains("@top-right { content: \"31 March 2026\";"), "{boxes}");
+        assert!(boxes.contains("@bottom-center { content: counter(page);"), "{boxes}");
+        assert!(!boxes.contains("@top-center"), "{boxes}");
+        assert!(margin_boxes(&selfscribe_core::parse("plain\n", &opts), "T").is_empty());
+    }
+
+    #[test]
+    fn dates() {
+        assert_eq!(iso_date("2026-11-26"), Some((2026, 11, 26)));
+        assert_eq!(iso_date("26 Nov"), None);
+        assert_eq!(iso_date("2026-13-01"), None);
+        assert_eq!(long_date((2026, 11, 26)), "26 November 2026");
+        let (y, m, d) = today();
+        assert!(y >= 2026 && (1..=12).contains(&m) && (1..=31).contains(&d));
     }
 
     #[test]

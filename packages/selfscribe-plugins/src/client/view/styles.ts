@@ -67,6 +67,7 @@ export const VIEW_CSS = `
 .selfp-view .v-scroll.is-virtual{max-height:min(70vh,640px)}
 .selfp-view table.v-table.v-fixed{table-layout:fixed}
 .selfp-view .v-scroll.is-virtual{contain:content}
+@media print{.selfp-view .v-scroll{overflow:visible;max-height:none;contain:none}.selfp-view .v-table thead{display:table-header-group}.selfp-view .v-table tfoot{display:table-row-group}.selfp-view .v-table thead th,.selfp-view .v-table tfoot td{position:static}.selfp-view .v-table tr,.selfp-view .v-card,.selfp-view .v-item,.selfp-view .v-list>li{break-inside:avoid}.selfp-view .v-bar{break-after:avoid}}
 .selfp-view .v-spacer-row[hidden]{display:none}
 .selfp-view table.v-table{border-collapse:separate;border-spacing:0;width:100%;margin:0;font-size:13px}
 .selfp-view .v-table th,.selfp-view .v-table td{border:0;border-bottom:1px solid var(--v-border);padding:0 10px;height:var(--v-row);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22em;vertical-align:middle}

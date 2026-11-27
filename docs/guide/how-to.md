@@ -803,8 +803,8 @@ slides says so. Press **Split this slide** there: it starts a new slide where th
 
 ### Read it as pages
 
-Choose **Pages** in the status bar's layout switch, and turn them with the arrow keys. The pin
-beside the switch keeps pages for this document by writing `set layout pages`.
+Choose **Pages** from **Page and view** beside the modes, and turn them with the arrow keys.
+**Keep pages for this document**, in the same menu, writes `set layout pages` into it.
 
 ### Send it to someone
 

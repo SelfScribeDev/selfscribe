@@ -2,8 +2,7 @@
 
 ## Three ways to read in Preview
 
-The **Page and view** button next to the modes (or the switch in the status bar) lays a
-document out as:
+The **Page and view** button next to the modes (or **View › Layout**) lays a document out as:
 
 - **Scroll**: one long page, like a web page.
 - **Pages**: the pages of a book, on the document's paper, turned with the arrow keys, Page
@@ -12,8 +11,8 @@ document out as:
   when there are none. A `---page---` line always starts one. **F5** presents full screen,
   **O** shows every slide, and **Escape** comes back.
 
-A layout you switch to lasts until you close the tab. To keep it, press the pin beside the
-switch in the status bar. It writes `set layout pages` or `set layout slides`.
+A layout you switch to lasts until you close the tab. To keep it, choose **Keep pages for this
+document** (or slides) in the same menu. It writes `set layout pages` or `set layout slides`.
 
 ## When something does not fit
 

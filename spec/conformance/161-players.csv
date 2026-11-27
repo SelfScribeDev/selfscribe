@@ -1,0 +1,4 @@
+name,points = sum("161-picks.csv".points),picks = count("161-picks.csv")
+Nan
+Ana
+Jo

@@ -2814,6 +2814,11 @@ tables: the relation must be one `from` column away and visible in the header.
 every function and operator, read by both engines; the guide (Data and views), the dictionary
 and PROMPT.md describe the functions.
 
+**Amended (27 Nov 2026, D270).** Totals over a file are adopted: `sum("data/picks.csv".points)`
+names the file in double quotes, and its `choice(from data/players.csv)` column points at this
+table when this table is read from that file. The relation is still one `from` column away and
+written in the header; chains of tables stay rejected.
+
 ### D140. Numbered blocks and references
 **Context.** D89 numbered equations and nothing else. Papers, reports and manuals also number
 figures, tables and theorems and refer to them by number, and the numbers must stay right when
@@ -3298,6 +3303,10 @@ their own in the block (the body is records); expressions as values (`then =hour
 calculated column already does that, D120); chains of triggers (loops, and nobody can say
 what a click will do). **Not done:** a trigger with an effect outside the record (send,
 notify). The Automations feature (D98) has no "record changed" trigger yet.
+
+**Amended (27 Nov 2026, D270).** A calculated column takes rules too, after its sum:
+`points = a + b hidden`. It keeps `hidden`, `readonly`, `help` and `if`; a rule about what is
+typed (`required`, `default`, `when` and the rest) is taken off with a warning.
 
 ### D154. Who may change what: `readonly`, `locked`, `unlocked`, `views`; a menu on each column
 **Context.** The owner: "LOCKED and READONLY tags; locked is where the markdown doesn't get
@@ -4163,6 +4172,57 @@ tick, the tiles and the day squares, off D186's list.
 
 **Not yet.** A time of day noticed with the app closed: the question is asked when the
 folder is next opened after it, not at the time.
+
+### D270. Totals over a table kept in a file, rules after a calculation, and the form of a file
+**Context.** Building the World Cup pool (`examples/projects/world-cup-pool`, 26 Nov) needed three
+workarounds. The picks are kept in `data/picks.csv`, and a lookup through `choice(from
+data/matches.csv)` reads across files, but `sum(…)` and `count(…)` read only data blocks of the
+same document (D139 rejected totals over files), so the table of players was a `per player`
+query with a `columns` list. Calculated helper columns (`guess`, `exact`) could not take `hidden`,
+because a field with `=` took no rules (D153). And the four form commands (D212, D215, D254,
+D260) worked only on a data block of the open document, so picks from people without the app
+went into an `inbox` block, to be cut and pasted into the file.
+
+**Adopted.**
+- **A total names a file in double quotes**: `sum("data/picks.csv".points)`, `avg(…)`,
+  `count("data/picks.csv")`. The grammar is D139's (`TABLE` is a name or a quoted name); a quoted
+  name that is a data path (a `/` or a data file's extension) is read through the resolver, as a
+  lookup's file is. The file is read with its lookups and calculated columns (`Follow::Lookups`),
+  so a pick's own points count, and without totals of its own, so nothing loops. Its own problems
+  are said where it is shown; a file that cannot be read is `cannot resolve data file 'X' (column
+  'C')` at the header.
+- **Who a table is.** The other table's first `choice(from …)` column that points here links the
+  rows: `choice(from NAME.…)` names a block (as before), `choice(from PATH)` names a file, and both
+  mean this table when this table is that block or is read from that file (a `view:` of it, or a
+  `data NAME from PATH` block). Paths are compared by the key the resolver gives them, so
+  `data/x.csv` and `./data/x.csv` are one file. A plain query (D155) of a file is that file too;
+  a query's totals (`per`) are no one's. The message for a missing link names what is looked for:
+  `no column of 'data/picks.csv' is a choice(from data/players.csv)`.
+- **Rules after a calculation**: `points = a + b hidden`, `guess = if(…) hidden help 'Who wins'`.
+  The rules start at the first rule word (D153's words) that stands outside brackets and quotes
+  right after a value; an expression never has two values side by side, so a column of that name
+  cannot be meant there (`a + hidden`, `client.hidden` and `hidden` alone stay columns). The
+  engine (`calc::rules_at`) and the editor (`calcRulesAt`) agree on `vectors.json`'s `calcRules`.
+  A calculated column keeps `hidden`, `readonly`, `help` and `if`, which say how it shows. The
+  others are about what is typed (`required`, `unique`, `default`, `when`, `placeholder`,
+  `follows`, `on`, `editors`, `min`, `max`, `pattern`, `warn`): each is taken off with `'X' does
+  not apply to a calculated column, which nothing is typed in (column 'C')`. The payload carries
+  the kept rules beside `calc`, so views hide the column as they hide any other. **Column rules**
+  in Settings › Data offers Hidden on a calculated column and writes it after the sum.
+- **The form of a file.** The form commands take the table the caret is in; else the `.csv` file
+  whose `view:` line the caret is on (or the `data NAME from FILE` block it is in); else the
+  document's first table; else the first `.csv` file it shows. The file's first line is read as
+  a block's header (types and rules). An answer is a line at the end of the file, as its lines
+  are written (commas without spaces, the file's own line ends), put in the file's tab when it is
+  open and written otherwise. A form online (D254) remembers the file's key and adds what it
+  pulls to the file. A file of another format says that a form adds lines to a `.csv` file and
+  offers to copy the table in (D212's offer); a document with neither says what to do.
+- **Choices from another table on a page.** A `choice(from …)` field of a form page, a shared form
+  or a form online is a list of that table's values (a block of the document, or a `.csv` file),
+  read when the page is made, at most 500; the form online checks an answer against them.
+
+**Not yet.** Totals through two links, or over a table of a database's rows; a `suggest(from …)`
+list on a page; a form of a `.tsv`, `.json` or `.jsonl` file.
 
 ### D269. A league table, one time in many places, and sources cited by number
 **Context.** The owner (26 Nov) asked for the plugins the catalog was missing. Three were: a
@@ -5686,6 +5746,11 @@ sends nothing anywhere: getting the file back is by mail or a shared folder.
 
 **Not yet.** A form anyone can fill in from a link, with the answer arriving by itself:
 that needs a host (T3/T4). A document that is one form and nothing else.
+
+**Amended (27 Nov 2026, D270).** The table may be a `.csv` file the document shows (the caret
+on its `view:` line), and its answers paste at the end of the file. A choice read from another
+table is now a list of that table's values, read when the page is made. The same holds for the
+shared form (D215, D260) and the form online (D254), whose answers go to the end of the file.
 
 ### D211. A record's history, read from the versions already kept
 **Adopted.** File › Earlier versions has a third way to look: **One record**. Pick a table

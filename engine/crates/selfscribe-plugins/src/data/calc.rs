@@ -47,6 +47,64 @@ pub fn split(field: &str) -> Option<(&str, &str, usize)> {
     None
 }
 
+/// Where rules written after a calculated column's expression start (D270): in `points = a + b
+/// hidden` the sum is `a + b` and the rule is `hidden`. A rule word starts them where it stands
+/// outside brackets and quotes, right after a value: an expression never has two values side by
+/// side, so a column of that name cannot be meant there. `None` when no rule follows, or when
+/// the text does not read (the expression's parser says why). The client has the same reading
+/// (`calc.ts`, `calcRulesAt`), and both are checked against `vectors.json`.
+pub fn rules_at(expr: &str) -> Option<usize> {
+    let b = expr.as_bytes();
+    let (mut i, mut depth, mut after_value) = (0usize, 0i32, false);
+    while let Some(&c) = b.get(i) {
+        if c.is_ascii_whitespace() {
+            i += 1;
+        } else if c == b'\'' {
+            // Text in single quotes; two quotes stand for one ('it''s').
+            let mut j = i + 1;
+            loop {
+                match b.get(j) {
+                    None => return None,
+                    Some(b'\'') if b.get(j + 1) == Some(&b'\'') => j += 2,
+                    Some(b'\'') => break,
+                    Some(_) => j += 1,
+                }
+            }
+            i = j + 1;
+            after_value = true;
+        } else if c == b'"' {
+            i += 2 + expr.get(i + 1..)?.find('"')?;
+            after_value = true;
+        } else if c.is_ascii_alphabetic() || c == b'_' {
+            let start = i;
+            while b.get(i).is_some_and(|d| d.is_ascii_alphanumeric() || *d == b'_') {
+                i += 1;
+            }
+            let word = expr.get(start..i).unwrap_or("");
+            if depth == 0 && after_value && super::types::RULE_WORDS.contains(&word) {
+                return Some(start);
+            }
+            // `and`, `or` and `not` join values; any other name is one (a column, `today`).
+            after_value = !matches!(word, "and" | "or" | "not");
+        } else if c.is_ascii_digit() {
+            // A number or an amount (`3w`, `10wd`), as the lexer reads them.
+            while b.get(i).is_some_and(|d| d.is_ascii_alphanumeric() || *d == b'.') {
+                i += 1;
+            }
+            after_value = true;
+        } else {
+            match c {
+                b'(' => depth += 1,
+                b')' => depth -= 1,
+                _ => {}
+            }
+            after_value = c == b')';
+            i += 1;
+        }
+    }
+    None
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Op {
     Add,
@@ -234,7 +292,9 @@ fn lex(s: &str) -> Result<Vec<(Tk, usize)>, (usize, String)> {
             i += 1;
         } else if c.is_ascii_digit() || (c == b'.' && byte(i + 1).is_some_and(|d| d.is_ascii_digit())) {
             // A date literal: YYYY-MM-DD.
-            if let Some(d) = s.get(i..i + 10).filter(|d| d.as_bytes().get(4) == Some(&b'-')).and_then(DateVal::parse) {
+            if let Some(d) =
+                s.get(i..i + 10).filter(|d| d.as_bytes().get(4) == Some(&b'-')).and_then(DateVal::parse)
+            {
                 out.push((Tk::Date(d.key.div_euclid(86_400_000)), i));
                 i += 10;
                 continue;
@@ -414,8 +474,12 @@ impl Parser<'_> {
             };
             self.close()?;
             return match (agg, &col) {
-                (Agg::Count, Some(_)) => Err((at, format!("'count' takes a table, not a column: count({table})"))),
-                (Agg::Sum | Agg::Avg, None) => Err((at, format!("'{lower}' takes a table and a column: {lower}({table}.COLUMN)"))),
+                (Agg::Count, Some(_)) => {
+                    Err((at, format!("'count' takes a table, not a column: count({table})")))
+                }
+                (Agg::Sum | Agg::Avg, None) => {
+                    Err((at, format!("'{lower}' takes a table and a column: {lower}({table}.COLUMN)")))
+                }
                 _ => Ok(Ex::Total(agg, table, col)),
             };
         }
@@ -589,9 +653,14 @@ impl Env<'_> {
                     Some(Err(why)) => return Err(format!("{why} (column '{name}')")),
                     Some(Ok(r)) => {
                         if let (Agg::Sum | Agg::Avg, Some(f)) = (agg, col) {
-                            let i = r.table.column(f).ok_or_else(|| format!("unknown column '{table}.{f}' (column '{name}')"))?;
+                            let i = r
+                                .table
+                                .column(f)
+                                .ok_or_else(|| format!("unknown column '{table}.{f}' (column '{name}')"))?;
                             if r.table.columns.get(i).map_or(Ty::Text, |c| Ty::of(&c.ty)) != Ty::Num {
-                                return Err(format!("'{table}.{f}' is not a number column (column '{name}')"));
+                                return Err(format!(
+                                    "'{table}.{f}' is not a number column (column '{name}')"
+                                ));
                             }
                         }
                     }
@@ -616,7 +685,11 @@ impl Env<'_> {
                 let ordered = matches!((x, y), (Ty::Num, Ty::Num) | (Ty::Date, Ty::Date));
                 let equal = matches!((x, y), (Ty::Text, Ty::Text) | (Ty::Bool, Ty::Bool));
                 if !(ordered || (equal && matches!(op, Cmp::Eq | Cmp::Ne))) {
-                    return Err(format!("cannot compare '{}' and '{}' (column '{name}')", x.name(), y.name()));
+                    return Err(format!(
+                        "cannot compare '{}' and '{}' (column '{name}')",
+                        x.name(),
+                        y.name()
+                    ));
                 }
                 Ty::Bool
             }
@@ -625,9 +698,17 @@ impl Env<'_> {
                 let (x, y) = (self.ty(a, name)?, self.ty(b, name)?);
                 match (op, x, y) {
                     (_, Ty::Num, Ty::Num) => Ty::Num,
-                    (Op::Add | Op::Sub, Ty::Date, Ty::Amount | Ty::Num) | (Op::Add, Ty::Amount | Ty::Num, Ty::Date) => Ty::Date,
+                    (Op::Add | Op::Sub, Ty::Date, Ty::Amount | Ty::Num)
+                    | (Op::Add, Ty::Amount | Ty::Num, Ty::Date) => Ty::Date,
                     (Op::Sub, Ty::Date, Ty::Date) => Ty::Num,
-                    _ => return Err(format!("cannot {} '{}' and '{}' (column '{name}')", op.verb(), x.name(), y.name())),
+                    _ => {
+                        return Err(format!(
+                            "cannot {} '{}' and '{}' (column '{name}')",
+                            op.verb(),
+                            x.name(),
+                            y.name()
+                        ))
+                    }
                 }
             }
         })
@@ -687,14 +768,18 @@ impl Env<'_> {
                 if key.is_empty() {
                     return None;
                 }
-                let r = l.table.records.iter().find(|r| l.table.cell(r, l.key).trim().to_lowercase() == key)?;
+                let r =
+                    l.table.records.iter().find(|r| l.table.cell(r, l.key).trim().to_lowercase() == key)?;
                 let i = l.table.column(f)?;
                 typed(l.table.columns.get(i).map(|c| &c.ty), l.table.cell(r, i))
             }
             Ex::Total(agg, table, col) => {
                 let r = self.related(table)?.ok()?;
                 let key = cells.get(r.key).map(|k| k.trim().to_lowercase()).unwrap_or_default();
-                let rows = r.table.records.iter().filter(|rec| !key.is_empty() && r.table.cell(rec, r.link).trim().to_lowercase() == key);
+                let rows =
+                    r.table.records.iter().filter(|rec| {
+                        !key.is_empty() && r.table.cell(rec, r.link).trim().to_lowercase() == key
+                    });
                 if *agg == Agg::Count {
                     return Some(Val::Num(Dec { m: i128::try_from(rows.count()).ok()?, s: 0 }));
                 }
@@ -720,7 +805,11 @@ impl Env<'_> {
             Ex::Not(x) => Some(Val::Bool(!truthy(self.val(x, cells).as_ref()))),
             Ex::Logic(and, a, b) => {
                 let x = truthy(self.val(a, cells).as_ref());
-                Some(Val::Bool(if *and { x && truthy(self.val(b, cells).as_ref()) } else { x || truthy(self.val(b, cells).as_ref()) }))
+                Some(Val::Bool(if *and {
+                    x && truthy(self.val(b, cells).as_ref())
+                } else {
+                    x || truthy(self.val(b, cells).as_ref())
+                }))
             }
             Ex::Compare(op, a, b) => {
                 let (x, y) = (self.val(a, cells)?, self.val(b, cells)?);
@@ -735,13 +824,17 @@ impl Env<'_> {
                         let sign = if *op == Op::Sub { -1 } else { 1 };
                         shift(d, sign, Amount { n, unit: u }, self.off).map(Val::Date)
                     }
-                    (Op::Add, Val::Amount(n, u), Val::Date(d)) => shift(d, 1, Amount { n, unit: u }, self.off).map(Val::Date),
+                    (Op::Add, Val::Amount(n, u), Val::Date(d)) => {
+                        shift(d, 1, Amount { n, unit: u }, self.off).map(Val::Date)
+                    }
                     (Op::Add | Op::Sub, Val::Date(d), Val::Num(n)) => {
                         let days = whole(n)?;
                         Some(Val::Date(if *op == Op::Sub { d - days } else { d + days }))
                     }
                     (Op::Add, Val::Num(n), Val::Date(d)) => Some(Val::Date(d + whole(n)?)),
-                    (Op::Sub, Val::Date(p), Val::Date(q)) => Some(Val::Num(Dec { m: i128::from(p - q), s: 0 })),
+                    (Op::Sub, Val::Date(p), Val::Date(q)) => {
+                        Some(Val::Num(Dec { m: i128::from(p - q), s: 0 }))
+                    }
                     _ => None,
                 }
             }
@@ -780,8 +873,12 @@ impl Env<'_> {
                     let Some(v) = arg(i) else { continue };
                     let better = match (&best, &v) {
                         (None, Val::Num(_) | Val::Date(_)) => true,
-                        (Some(Val::Num(b)), Val::Num(x)) => (f == Func::Min && x < b) || (f == Func::Max && x > b),
-                        (Some(Val::Date(b)), Val::Date(x)) => (f == Func::Min && x < b) || (f == Func::Max && x > b),
+                        (Some(Val::Num(b)), Val::Num(x)) => {
+                            (f == Func::Min && x < b) || (f == Func::Max && x > b)
+                        }
+                        (Some(Val::Date(b)), Val::Date(x)) => {
+                            (f == Func::Min && x < b) || (f == Func::Max && x > b)
+                        }
                         _ => return None,
                     };
                     if better {
@@ -790,10 +887,15 @@ impl Env<'_> {
                 }
                 best
             }
-            Func::Concat => Some(Val::Text((0..args.len()).map(|i| arg(i).map(|v| text_of(&v)).unwrap_or_default()).collect())),
+            Func::Concat => Some(Val::Text(
+                (0..args.len()).map(|i| arg(i).map(|v| text_of(&v)).unwrap_or_default()).collect(),
+            )),
             Func::Join => {
                 let sep = arg(0).map(|v| text_of(&v)).unwrap_or_default();
-                let parts: Vec<String> = (1..args.len()).map(|i| arg(i).map(|v| text_of(&v)).unwrap_or_default()).filter(|p| !p.is_empty()).collect();
+                let parts: Vec<String> = (1..args.len())
+                    .map(|i| arg(i).map(|v| text_of(&v)).unwrap_or_default())
+                    .filter(|p| !p.is_empty())
+                    .collect();
                 Some(Val::Text(parts.join(&sep)))
             }
             Func::Days => match (arg(0)?, arg(1)?) {
@@ -867,7 +969,9 @@ fn typed(ty: Option<&ColType>, cell: &str) -> Option<Val> {
     }
     match ty.map_or(Ty::Text, Ty::of) {
         Ty::Num => match ty {
-            Some(ColType::Rating(_)) => super::types::rating_of(v).map(|n| Val::Num(Dec { m: i128::from(n), s: 0 })),
+            Some(ColType::Rating(_)) => {
+                super::types::rating_of(v).map(|n| Val::Num(Dec { m: i128::from(n), s: 0 }))
+            }
             _ => Dec::parse(v).map(Val::Num),
         },
         Ty::Date => DateVal::parse(v).map(|d| Val::Date(d.key.div_euclid(86_400_000))),
@@ -901,13 +1005,25 @@ fn arith(op: Op, a: Dec, b: Dec) -> Option<Dec> {
             }
             // a / b at scale 15: (a.m * 10^(15 + b.s - a.s)) / b.m, rounded half to even.
             let shift = 15 + b.s;
-            let num = if shift >= a.s { a.m.checked_mul(10i128.checked_pow(shift - a.s)?)? } else { a.m / 10i128.checked_pow(a.s - shift)? };
+            let num = if shift >= a.s {
+                a.m.checked_mul(10i128.checked_pow(shift - a.s)?)?
+            } else {
+                a.m / 10i128.checked_pow(a.s - shift)?
+            };
             let (q, r) = (num / b.m, num % b.m);
             let twice = r.unsigned_abs().checked_mul(2)?;
             let den = b.m.unsigned_abs();
             let neg = (num < 0) != (b.m < 0);
             let up = twice > den || (twice == den && q % 2 != 0);
-            let q = if up && r != 0 { if neg { q - 1 } else { q + 1 } } else { q };
+            let q = if up && r != 0 {
+                if neg {
+                    q - 1
+                } else {
+                    q + 1
+                }
+            } else {
+                q
+            };
             Dec { m: q, s: 15 }
         }
     };
@@ -936,12 +1052,22 @@ fn text_of(v: &Val) -> String {
 /// each record's value. `lookups` holds, per column, the source a lookup through it reads;
 /// `related` the tables totals read (`None`: totals are not followed here and stay empty);
 /// `today` is the host's date (day number); `off` the document's holidays.
-pub fn fill(t: &mut Table, lookups: &[Option<LookupTable>], related: Option<&[Related]>, today: Option<i64>, off: &[i64]) -> Vec<(bool, Found)> {
+pub fn fill(
+    t: &mut Table,
+    lookups: &[Option<LookupTable>],
+    related: Option<&[Related]>,
+    today: Option<i64>,
+    off: &[i64],
+) -> Vec<(bool, Found)> {
     let mut out = Vec::new();
     for c in 0..t.columns.len() {
         // A column that follows a value (D175): its empty cells hold what the sum gives, and
         // say so; a cell with something written is left as written.
-        if let Some((text, at, doc)) = t.columns.get(c).and_then(|col| col.rules.follows.clone().map(|f| (f, col.rules.at, col.rules.doc))) {
+        if let Some((text, at, doc)) = t
+            .columns
+            .get(c)
+            .and_then(|col| col.rules.follows.clone().map(|f| (f, col.rules.at, col.rules.doc)))
+        {
             let name = t.columns.get(c).map(|col| col.name.clone()).unwrap_or_default();
             let earlier = Table { columns: t.columns.get(..c).unwrap_or(&[]).to_vec(), ..Table::default() };
             let parsed = parse(&text, &earlier).map_err(|(_, m)| m).and_then(|e| {
@@ -949,7 +1075,10 @@ pub fn fill(t: &mut Table, lookups: &[Option<LookupTable>], related: Option<&[Re
                 env.ty(&e, &name).map(|_| e)
             });
             match parsed {
-                Err(message) => out.push((doc, Found { error: false, at, message: format!("follows: {message} (column '{name}')") })),
+                Err(message) => out.push((
+                    doc,
+                    Found { error: false, at, message: format!("follows: {message} (column '{name}')") },
+                )),
                 Ok(e) => {
                     let values: Vec<Option<String>> = t
                         .records
@@ -978,7 +1107,14 @@ pub fn fill(t: &mut Table, lookups: &[Option<LookupTable>], related: Option<&[Re
         // A JSON or records key of that name is not used (CSV has no field for it).
         let written = t.records.iter().filter_map(|r| r.cells.get(c)).find(|x| !x.text.trim().is_empty());
         if let Some(cell) = written {
-            out.push((false, Found { error: false, at: cell.at, message: format!("column '{name}' is calculated: '{name}' is ignored") }));
+            out.push((
+                false,
+                Found {
+                    error: false,
+                    at: cell.at,
+                    message: format!("column '{name}' is calculated: '{name}' is ignored"),
+                },
+            ));
         }
         // Earlier columns only: a later one (or itself) is not there yet.
         let earlier = Table { columns: t.columns.get(..c).unwrap_or(&[]).to_vec(), ..Table::default() };
@@ -1011,7 +1147,14 @@ pub fn fill(t: &mut Table, lookups: &[Option<LookupTable>], related: Option<&[Re
         };
         if let Some(col) = t.columns.get(c) {
             if col.declared && col.ty != col_ty {
-                out.push((calc.doc, Found { error: false, at: calc.at, message: format!("column '{name}' is a {}", col_ty.name()) }));
+                out.push((
+                    calc.doc,
+                    Found {
+                        error: false,
+                        at: calc.at,
+                        message: format!("column '{name}' is a {}", col_ty.name()),
+                    },
+                ));
             }
         }
         let values: Vec<String> = t
@@ -1060,6 +1203,33 @@ mod tests {
         assert_eq!(split("s:choice(a|b)"), None);
         assert_eq!(split("= 1"), None);
         assert_eq!(split("late = if(a = b; 1; 2)"), Some(("late ", "if(a = b; 1; 2)", 7)));
+    }
+
+    #[test]
+    fn rules_after_an_expression() {
+        let at = |s: &'static str| rules_at(s).and_then(|i| s.get(i..));
+        assert_eq!(at("a + b hidden"), Some("hidden"));
+        assert_eq!(
+            at("if(\"home goals\" > 0; 'home'; 'away') hidden help 'Who wins'"),
+            Some("hidden help 'Who wins'")
+        );
+        assert_eq!(at("sum(\"data/picks.csv\".points) readonly"), Some("readonly"));
+        assert_eq!(at("3w hidden"), Some("hidden"));
+        // A rule word that is a value (first, after an operator, through a lookup, in quotes or
+        // brackets) is not a rule.
+        for none in [
+            "hidden",
+            "a + hidden",
+            "a and hidden",
+            "client.hidden",
+            "concat('a hidden'; b)",
+            "min(a; b)",
+            "if(a; hidden; b)",
+            "'it''s' + ",
+            "'open",
+        ] {
+            assert_eq!(at(none), None, "{none}");
+        }
     }
 
     #[test]

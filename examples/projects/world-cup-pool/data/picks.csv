@@ -1,4 +1,4 @@
-player:choice(Nan|Ana|Tom|Priya|Jo|Sam) required,match:choice(from data/matches.csv) required,home goals:number min 0 required,away goals:number min 0 required,pick = concat("home goals"; '–'; "away goals"),guess = if("home goals" > "away goals"; 'home'; if("home goals" < "away goals"; 'away'; 'draw')),outcome = if(match."home goals" > match."away goals"; 'home'; if(match."home goals" < match."away goals"; 'away'; if(match."home goals" = match."away goals"; 'draw'))),points:number = if(match."full time"; if("home goals" = match."home goals" and "away goals" = match."away goals"; 3; if(guess = outcome; 1; 0))),exact:number = if(points = 3; 1; 0),right:number = if(points = 1; 1; 0),round = match.round,fixture = if(match."full time"; concat(match.home; '  '; match."home goals"; '–'; match."away goals"; '  '; match.away); concat(match.home; '  v  '; match.away))
+player:choice(from data/players.csv) required,match:choice(from data/matches.csv) required,home goals:number min 0 required,away goals:number min 0 required,pick = concat("home goals"; '–'; "away goals"),guess = if("home goals" > "away goals"; 'home'; if("home goals" < "away goals"; 'away'; 'draw')) hidden,outcome = if(match."home goals" > match."away goals"; 'home'; if(match."home goals" < match."away goals"; 'away'; if(match."home goals" = match."away goals"; 'draw'))) hidden,points:number = if(match."full time"; if("home goals" = match."home goals" and "away goals" = match."away goals"; 3; if(guess = outcome; 1; 0))),exact:number = if(points = 3; 1; 0) hidden,right:number = if(points = 1; 1; 0) hidden,round = match.round hidden,fixture =if(match."full time"; concat(match.home; '  '; match."home goals"; '–'; match."away goals"; '  '; match.away); concat(match.home; '  v  '; match.away)) hidden
 Nan,M01,1,0
 Ana,M01,2,1
 Tom,M01,3,1
@@ -78,3 +78,4 @@ Priya,M13,1,1
 Nan,M14,1,0
 Ana,M14,2,1
 Priya,M14,1,1
+Jo,M14,1,2

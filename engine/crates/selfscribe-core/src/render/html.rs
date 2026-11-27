@@ -214,7 +214,11 @@ fn write_element(node: &Node, out: &mut String, depth: usize, base: Base) {
             }
             let pre = node.target == "code" && node.made_by == MadeBy::Block;
             // A code block's size (D125) belongs to its box, the `pre`.
-            let pre_style = if pre { node.attrs.iter().find(|(k, _)| k.as_str() == "style").map(|(_, v)| v.as_str()) } else { None };
+            let pre_style = if pre {
+                node.attrs.iter().find(|(k, _)| k.as_str() == "style").map(|(_, v)| v.as_str())
+            } else {
+                None
+            };
             let moved: Vec<(crate::sstr::Str, crate::sstr::Str)>;
             let attrs = if let Some(style) = pre_style {
                 out.push_str("<pre style=\"");

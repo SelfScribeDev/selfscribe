@@ -84,7 +84,7 @@ fn exit_codes_and_help() {
     let o = run_in(&d, &["--help"], b"");
     assert_eq!(o.status.code(), Some(0));
     assert!(out(&o).starts_with("self: the Selfscribe command line"));
-    for cmd in ["render", "check", "fmt", "watch", "serve"] {
+    for cmd in ["render", "check", "fmt", "watch", "pdf", "serve"] {
         let o = run_in(&d, &[cmd, "--help"], b"");
         assert_eq!(o.status.code(), Some(0), "{cmd}");
         assert!(out(&o).starts_with(&format!("Usage: self {cmd}")), "{cmd}: {}", out(&o));
@@ -213,7 +213,11 @@ fn standalone_views_read_data_files_and_get_the_stylesheet() {
 #[test]
 fn render_outputs_and_standalone_title() {
     let d = scratch("standalone");
-    write(&d, "page.self", "~~~ selfscribe\nset title Q3 <Plan> & more\nline ! _ -> p.hot { color: red }\n~~~\n! hi\n");
+    write(
+        &d,
+        "page.self",
+        "~~~ selfscribe\nset title Q3 <Plan> & more\nline ! _ -> p.hot { color: red }\n~~~\n! hi\n",
+    );
     write(&d, "untitled.self", "plain\n");
 
     let o = run_in(&d, &["render", "--standalone", "page.self"], b"");
@@ -227,7 +231,10 @@ fn render_outputs_and_standalone_title() {
     // Class styles apply inside `.self-doc`, so a page with them gets one (D130).
     write(&d, "class.self", "~~~ selfscribe\nclass hot { color: red }\nline ! _ -> p.hot\n~~~\n! hi\n");
     let page = out(&run_in(&d, &["render", "--standalone", "class.self"], b""));
-    assert!(page.contains("<body>\n<main class=\"self-doc\">\n<p class=\"hot\">hi</p>\n</main>\n</body>"), "{page}");
+    assert!(
+        page.contains("<body>\n<main class=\"self-doc\">\n<p class=\"hot\">hi</p>\n</main>\n</body>"),
+        "{page}"
+    );
 
     let o = run_in(&d, &["render", "--standalone", "untitled.self"], b"");
     assert!(out(&o).contains("<title>untitled</title>"));
@@ -245,11 +252,15 @@ fn render_outputs_and_standalone_title() {
     );
 
     // `--css separate`: OUT.css next to OUT, linked from a standalone page.
-    let o =
-        run_in(&d, &["render", "--standalone", "--css", "separate", "-o", "site/page.html", "page.self"], b"");
+    let o = run_in(
+        &d,
+        &["render", "--standalone", "--css", "separate", "-o", "site/page.html", "page.self"],
+        b"",
+    );
     assert_eq!(o.status.code(), Some(2), "site/ does not exist yet");
     std::fs::create_dir_all(d.join("site")).unwrap();
-    let o = run_in(&d, &["render", "--standalone", "--css=separate", "-o", "site/page.html", "page.self"], b"");
+    let o =
+        run_in(&d, &["render", "--standalone", "--css=separate", "-o", "site/page.html", "page.self"], b"");
     assert_eq!(o.status.code(), Some(0), "{}", err(&o));
     assert_eq!(out(&o), "");
     let html = std::fs::read_to_string(d.join("site/page.html")).unwrap();
@@ -262,6 +273,141 @@ fn render_outputs_and_standalone_title() {
     assert!(ast.starts_with("{\"nodes\":[{\"kind\":\"element\",\"target\":\"p\""), "{ast}");
     assert!(ast.contains("\"title\":\"Q3 <Plan> & more\""));
     assert_eq!(out(&run_in(&d, &["render", "--text", "page.self"], b"")), "hi\n");
+}
+
+/// Runs `self` in `cwd` with the embed folder named by `SELFSCRIBE_EMBED` (or none).
+fn run_with_embed(cwd: &Path, args: &[&str], embed: Option<&Path>) -> Output {
+    let mut cmd = bin();
+    cmd.args(args).current_dir(cwd).stdin(Stdio::null());
+    match embed {
+        Some(e) => cmd.env("SELFSCRIBE_EMBED", e),
+        None => cmd.env_remove("SELFSCRIBE_EMBED"),
+    };
+    cmd.output().expect("run self")
+}
+
+/// A stand-in for the embed: a script that "draws" chart blocks and marks the page, and the
+/// one target name it draws.
+fn fake_embed(dir: &Path) -> PathBuf {
+    let embed = dir.join("embed");
+    write(
+        &embed,
+        "hydrate.js",
+        "document.querySelectorAll('[data-self-plugin=\"chart\"]').forEach(function (el) { el.textContent = 'drawn'; });\n\
+         setTimeout(function () { document.documentElement.setAttribute('data-self-ready', 'done'); }, 200);\n",
+    );
+    write(&embed, "plugins.txt", "# targets\nchart\n");
+    embed
+}
+
+const CHART_DOC: &str = "~~~ selfscribe\nset title Sales\nset currency €\nblock ``` chart ... ``` -> chart verbatim\n~~~\n```chart\nbar\nMon 3\n```\n";
+
+#[test]
+fn plugins_page_draws_its_blocks_with_the_embed_script() {
+    let d = scratch("plugins");
+    let embed = fake_embed(&d);
+    write(&d, "doc.self", CHART_DOC);
+
+    // Without --plugins nothing changes: the chart is an unknown target, and there is no script.
+    let o = run_with_embed(&d, &["render", "--standalone", "doc.self"], Some(&embed));
+    let plain = out(&o);
+    assert!(plain.contains("self-unknown") && !plain.contains("<script"), "{plain}");
+    assert!(err(&o).contains("unknown target 'chart'"), "{}", err(&o));
+
+    std::fs::create_dir_all(d.join("site")).unwrap();
+    let o = run_with_embed(&d, &["render", "doc.self", "--plugins", "-o", "site/doc.html"], Some(&embed));
+    assert_eq!(o.status.code(), Some(0), "{}", err(&o));
+    assert!(!err(&o).contains("unknown target"), "{}", err(&o));
+    let page = std::fs::read_to_string(d.join("site/doc.html")).unwrap();
+    assert!(page.contains("<div data-self-plugin=\"chart\">"), "{page}");
+    assert!(page.contains("<script src=\"selfscribe-embed/hydrate.js\" defer></script>\n</head>"), "{page}");
+    assert!(
+        page.contains("<script type=\"application/json\" id=\"selfscribe-settings\">{\"values\":["),
+        "{page}"
+    );
+    assert!(page.contains("[\"currency\",\"€\"]"), "{page}");
+    assert!(page.contains("<body class=\"self-page self-base\">\n<main class=\"self-doc\">"), "{page}");
+    assert!(!page.contains("data-self-static"), "{page}");
+    let copied = std::fs::read_to_string(d.join("site/selfscribe-embed/hydrate.js")).unwrap();
+    assert!(copied.contains("data-self-ready"), "{copied}");
+
+    // The folder can be named: `--plugins DIR` (a folder that exists) and `--plugins=DIR`.
+    let embed_s = embed.to_str().unwrap();
+    let o = run_with_embed(&d, &["render", "doc.self", "--plugins", embed_s, "-o", "site/b.html"], None);
+    assert_eq!(o.status.code(), Some(0), "{}", err(&o));
+    let o = run_with_embed(
+        &d,
+        &["render", &format!("--plugins={embed_s}"), "doc.self", "-o", "site/c.html"],
+        None,
+    );
+    assert_eq!(o.status.code(), Some(0), "{}", err(&o));
+    assert!(std::fs::read_to_string(d.join("site/c.html")).unwrap().contains("data-self-plugin=\"chart\""));
+
+    // It needs -o (the script goes beside OUT), HTML output, and the embed folder.
+    let code = |args: &[&str], e: Option<&Path>| run_with_embed(&d, args, e).status.code();
+    assert_eq!(code(&["render", "--plugins", "doc.self"], Some(&embed)), Some(2));
+    assert_eq!(code(&["render", "--plugins", "--text", "-o", "x.txt", "doc.self"], Some(&embed)), Some(2));
+    let o =
+        run_with_embed(&d, &["render", "--plugins", "-o", "site/d.html", "doc.self"], Some(&d.join("site")));
+    assert_eq!(o.status.code(), Some(2));
+    assert!(err(&o).contains("SELFSCRIBE_EMBED"), "{}", err(&o));
+}
+
+/// The size of a PDF's first page, in points, from its `/MediaBox`.
+fn media_box(pdf: &[u8]) -> Option<(f64, f64)> {
+    let text = String::from_utf8_lossy(pdf);
+    let at = text.find("/MediaBox")?;
+    let rest = &text[at + "/MediaBox".len()..];
+    let open = rest.find('[')?;
+    let close = rest.find(']')?;
+    let nums: Vec<f64> = rest[open + 1..close].split_whitespace().filter_map(|n| n.parse().ok()).collect();
+    match nums.as_slice() {
+        [x0, y0, x1, y1] => Some((x1 - x0, y1 - y0)),
+        _ => None,
+    }
+}
+
+#[test]
+fn pdf_is_printed_by_a_browser_once_the_page_is_drawn() {
+    let d = scratch("pdf");
+    let embed = fake_embed(&d);
+    write(&d, "doc.self", CHART_DOC);
+    write(
+        &d,
+        "two.self",
+        "~~~ selfscribe\nuse markdown\nset page Letter landscape\n~~~\n# One\n\n---page---\n\n# Two\n",
+    );
+    let o = run_with_embed(&d, &["pdf", "doc.self", "-o", "doc.pdf"], Some(&embed));
+    if o.status.code() == Some(2) && err(&o).contains("no Chromium browser found") {
+        eprintln!("skipped: no Chromium browser on this computer");
+        return;
+    }
+    assert_eq!(o.status.code(), Some(0), "{}", err(&o));
+    assert!(err(&o).contains("self pdf: wrote doc.pdf (1 page)"), "{}", err(&o));
+    assert!(!err(&o).contains("not drawn"), "{}", err(&o));
+    let pdf = std::fs::read(d.join("doc.pdf")).unwrap();
+    assert!(pdf.starts_with(b"%PDF-"), "not a PDF");
+    let (w, h) = media_box(&pdf).expect("a page size");
+    assert!((w - 595.0).abs() < 2.0 && (h - 842.0).abs() < 2.0, "A4 by default: {w} x {h}");
+
+    // `set page` and a page break; the default OUT is beside the document.
+    let o = run_with_embed(&d, &["pdf", "two.self", "--no-plugins"], None);
+    assert_eq!(o.status.code(), Some(0), "{}", err(&o));
+    assert!(err(&o).contains("wrote two.pdf (2 pages)"), "{}", err(&o));
+    let (w, h) = media_box(&std::fs::read(d.join("two.pdf")).unwrap()).expect("a page size");
+    assert!((w - 792.0).abs() < 2.0 && (h - 612.0).abs() < 2.0, "Letter landscape: {w} x {h}");
+
+    // The options win over `set page`.
+    let o = run_with_embed(&d, &["pdf", "two.self", "--no-plugins", "--page", "a5", "-o", "a5.pdf"], None);
+    assert_eq!(o.status.code(), Some(0), "{}", err(&o));
+    let (w, h) = media_box(&std::fs::read(d.join("a5.pdf")).unwrap()).expect("a page size");
+    assert!((w - 595.3).abs() < 2.0 && (h - 419.5).abs() < 2.0, "A5 landscape: {w} x {h}");
+
+    // A wrong option is a usage error; so is a missing embed folder for plugins.
+    assert_eq!(run_with_embed(&d, &["pdf", "doc.self", "--page", "B7"], None).status.code(), Some(2));
+    let o = run_with_embed(&d, &["pdf", "doc.self", "--plugins=nowhere"], None);
+    assert_eq!(o.status.code(), Some(2));
+    assert!(err(&o).contains("--plugins"), "{}", err(&o));
 }
 
 #[test]
@@ -293,7 +439,11 @@ fn project_root_detection_and_dotdot_refusal() {
     write(&d, "proj/style.self", "~~~ selfscribe\nline @@ _ -> p.up\n~~~\n");
     write(&d, "proj/sub/doc.self", "!! hi\n*x*\n");
     write(&d, "proj/sub/up.self", "~~~ selfscribe\nuse ../style.self\n~~~\n@@ y\n");
-    write(&d, "proj/sub/escape.self", "~~~ selfscribe\nuse ../../outside.self\nuse ./../../outside.self\n~~~\nz\n");
+    write(
+        &d,
+        "proj/sub/escape.self",
+        "~~~ selfscribe\nuse ../../outside.self\nuse ./../../outside.self\n~~~\nz\n",
+    );
     write(&d, "proj/sub/off.self", "~~~ selfscribe\nset project off\n~~~\n!! plain\n");
     write(&d, "outside.self", "~~~ selfscribe\nline z -> p.leak\n~~~\n");
 

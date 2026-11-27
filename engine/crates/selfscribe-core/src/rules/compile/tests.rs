@@ -396,10 +396,17 @@ fn keyboard_shortcuts() {
     // Short form, full form and the editor hint all give the same shortcut.
     let c = compile("inline  **_**  -> strong  key Ctrl+B\nrule\n  where  line\n  match  # _\n  out    h1\n  key    Ctrl+1\nrule\n  where  inline\n  match  ==_==\n  out    mark\n  editor bold, key alt+shift+h");
     assert!(c.diagnostics.is_empty(), "{:?}", diags(&c));
-    let keys: Vec<Option<String>> = c.table.rules.iter().rev().take(3).map(|r| r.editor.key.clone()).collect();
-    assert_eq!(keys, vec![Some("Alt+Shift+H".to_string()), Some("Mod+1".to_string()), Some("Mod+B".to_string())]);
+    let keys: Vec<Option<String>> =
+        c.table.rules.iter().rev().take(3).map(|r| r.editor.key.clone()).collect();
+    assert_eq!(
+        keys,
+        vec![Some("Alt+Shift+H".to_string()), Some("Mod+1".to_string()), Some("Mod+B".to_string())]
+    );
     let c = compile("inline  **_**  -> strong  key Nonsense\ninline  ==_== -> mark key");
-    assert_eq!(diags(&c), ["warning 2:1 invalid value for 'key': 'Nonsense'", "warning 3:1 invalid value for 'key': ''"]);
+    assert_eq!(
+        diags(&c),
+        ["warning 2:1 invalid value for 'key': 'Nonsense'", "warning 3:1 invalid value for 'key': ''"]
+    );
 }
 
 #[test]
@@ -553,8 +560,10 @@ fn imports_expand_in_place_and_override() {
         "base.self",
         "~~~ selfscribe\nline  // ! _  -> p.base\nline  // ~ _  -> p.base2\n~~~\nbody ignored\n",
     )]);
-    let c =
-        compile_with("~~~ selfscribe\nline  // ! _  -> p.mine\nuse ./base.self\nline  // ~ _  -> p.mine2\n~~~\n", &map);
+    let c = compile_with(
+        "~~~ selfscribe\nline  // ! _  -> p.mine\nuse ./base.self\nline  // ~ _  -> p.mine2\n~~~\n",
+        &map,
+    );
     assert!(c.diagnostics.is_empty());
     assert_eq!(c.table.rules.len(), 4);
     assert_eq!(rule(&c, 1).overridden_by, Some(2));
@@ -570,7 +579,10 @@ fn imports_expand_in_place_and_override() {
 #[test]
 fn relative_keys_and_nested_imports() {
     let map = files(&[
-        ("sub/a.self", "~~~ selfscribe\nuse ./b.self\nuse ../top.self\nuse /sub/c.self\ninline  =_=  -> mark\n~~~\n"),
+        (
+            "sub/a.self",
+            "~~~ selfscribe\nuse ./b.self\nuse ../top.self\nuse /sub/c.self\ninline  =_=  -> mark\n~~~\n",
+        ),
         ("sub/b.self", "~~~ selfscribe\ninline  +_+  -> ins\n~~~\n"),
         ("sub/c.self", "~~~ selfscribe\ninline  -_-  -> s\n~~~\n"),
         ("top.self", "~~~ selfscribe\ninline  ^_^  -> sup\n~~~\n"),
@@ -1114,7 +1126,10 @@ fn a_palette_entry_says_when_it_loses_or_drops_a_shade() {
     let map = files(&[("colours.self", "~~~ selfscribe\npalette brand #c92a2a\n~~~\n")]);
     let c = compile_with("~~~ selfscribe\npalette brand #0b6e8a\nuse colours.self\n~~~\nbody\n", &map);
     let ds = diags(&c);
-    assert!(ds.iter().any(|d| d.contains("2:") && d.contains("palette 'brand' is replaced by colours.self")), "{ds:?}");
+    assert!(
+        ds.iter().any(|d| d.contains("2:") && d.contains("palette 'brand' is replaced by colours.self")),
+        "{ds:?}"
+    );
     // After the use line, the document's entry wins and nothing is said.
     let c = compile_with("~~~ selfscribe\nuse colours.self\npalette brand #0b6e8a\n~~~\nbody\n", &map);
     assert!(diags(&c).is_empty(), "{:?}", diags(&c));
@@ -1140,9 +1155,15 @@ fn class_selectors_take_pseudos_and_one_element() {
         sel("class crumb::after { content: \"x\" }\nclass crumb { color: red }\nclass card > p:nth-child(odd) { color: red }"),
         ["crumb::after", "crumb", "card > p:nth-child(odd)"]
     );
-    assert_eq!(sel("class a:hover:first-child::marker { color: red }\nclass b li::before { color: red }"), ["a:hover:first-child::marker", "b li::before"]);
+    assert_eq!(
+        sel("class a:hover:first-child::marker { color: red }\nclass b li::before { color: red }"),
+        ["a:hover:first-child::marker", "b li::before"]
+    );
     // The same name and ending replaces; a different ending does not.
-    assert_eq!(sel("class a h3 { color: red }\nclass a h4 { color: red }\nclass a h3 { color: blue }").len(), 2);
+    assert_eq!(
+        sel("class a h3 { color: red }\nclass a h4 { color: red }\nclass a h3 { color: blue }").len(),
+        2
+    );
     for bad in [
         "class a::after:hover { color: red }",
         "class a::before h3 { color: red }",

@@ -117,6 +117,15 @@ export const PAGES: readonly PageDef[] = [
     description: 'Pages, slides, printing, PDF, Word, EPUB and web pages.',
   },
   {
+    id: 'guide-command-line',
+    file: 'guide-command-line.html',
+    nav: 'Command line',
+    kind: 'markdown',
+    sources: ['docs/guide/command-line.md'],
+    group: 'Guide',
+    description: 'Web pages and PDFs from documents, without the app: self render and self pdf, with every plugin drawn.',
+  },
+  {
     id: 'guide-folders',
     file: 'guide-folders.html',
     nav: 'Folders and workbooks',

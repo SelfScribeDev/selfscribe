@@ -16,7 +16,12 @@ impl WebDav {
     /// `url` is the folder to sync with. `user` empty: no sign-in is sent.
     pub fn new(url: &str, user: &str, password: &str) -> WebDav {
         let base = if url.ends_with('/') { url.to_string() } else { format!("{url}/") };
-        let auth = (!user.is_empty()).then(|| format!("Basic {}", base64::engine::general_purpose::STANDARD.encode(format!("{user}:{password}"))));
+        let auth = (!user.is_empty()).then(|| {
+            format!(
+                "Basic {}",
+                base64::engine::general_purpose::STANDARD.encode(format!("{user}:{password}"))
+            )
+        });
         WebDav { base, auth }
     }
 
@@ -42,7 +47,12 @@ impl WebDav {
     /// One folder's own files, and the folders in it (relative paths, no trailing `/`).
     fn folder(&self, dir: &str) -> Result<(Vec<Entry>, Vec<String>), PlaceError> {
         let url = if dir.is_empty() { self.base.clone() } else { format!("{}/", self.url(dir)) };
-        let answer = send("PROPFIND", &url, &self.headers(&[("Depth", "1"), ("Content-Type", "application/xml")]), Some(PROPFIND.as_bytes()))?;
+        let answer = send(
+            "PROPFIND",
+            &url,
+            &self.headers(&[("Depth", "1"), ("Content-Type", "application/xml")]),
+            Some(PROPFIND.as_bytes()),
+        )?;
         let answer = expect(answer, &[207, 200], "listing the folder")?;
         let xml = String::from_utf8_lossy(&answer.body);
         let root = self.base_path();
@@ -50,7 +60,9 @@ impl WebDav {
         for item in elements(&xml, "response") {
             let Some(href) = text(item, "href") else { continue };
             // An href is a path or a whole URL; either way its path is what counts.
-            let href_path = href.split_once("://").map_or(href.as_str(), |(_, r)| r.find('/').and_then(|i| r.get(i..)).unwrap_or("/"));
+            let href_path = href
+                .split_once("://")
+                .map_or(href.as_str(), |(_, r)| r.find('/').and_then(|i| r.get(i..)).unwrap_or("/"));
             let Some(full) = decode(href_path) else { continue };
             let Some(rel) = full.strip_prefix(root.as_str()) else { continue };
             let is_dir = !elements(item, "collection").is_empty();
@@ -63,7 +75,11 @@ impl WebDav {
                 continue;
             }
             let size = text(item, "getcontentlength").and_then(|s| s.parse().ok()).unwrap_or(0);
-            files.push(Entry { path: rel.to_string(), size, tag: tag_of(text(item, "getetag"), text(item, "getlastmodified"), size) });
+            files.push(Entry {
+                path: rel.to_string(),
+                size,
+                tag: tag_of(text(item, "getetag"), text(item, "getlastmodified"), size),
+            });
         }
         Ok((files, dirs))
     }
@@ -102,7 +118,8 @@ impl Place for WebDav {
 
     fn write(&mut self, path: &str, data: &[u8]) -> Result<Entry, PlaceError> {
         let url = self.url(path);
-        let mut answer = send("PUT", &url, &self.headers(&[("Content-Type", "application/octet-stream")]), Some(data))?;
+        let mut answer =
+            send("PUT", &url, &self.headers(&[("Content-Type", "application/octet-stream")]), Some(data))?;
         // No folder to put it in yet: make the folders above it, outermost first.
         if matches!(answer.status, 403 | 404 | 409) {
             let parts: Vec<&str> = path.split('/').collect();
@@ -112,17 +129,31 @@ impl Place for WebDav {
                 // 405: it is there already.
                 expect(made, &[201, 200, 204, 405, 301], &format!("making the folder {dir}"))?;
             }
-            answer = send("PUT", &url, &self.headers(&[("Content-Type", "application/octet-stream")]), Some(data))?;
+            answer = send(
+                "PUT",
+                &url,
+                &self.headers(&[("Content-Type", "application/octet-stream")]),
+                Some(data),
+            )?;
         }
         let answer = expect(answer, &[200, 201, 204], path)?;
         // What it is now: the PUT's own ETag where the server sends one, else asked for.
         if let Some(etag) = answer.header("etag").filter(|e| !e.is_empty()) {
             return Ok(Entry { path: path.to_string(), size: data.len() as u64, tag: etag.to_string() });
         }
-        let head = send("PROPFIND", &url, &self.headers(&[("Depth", "0"), ("Content-Type", "application/xml")]), Some(PROPFIND.as_bytes()))?;
+        let head = send(
+            "PROPFIND",
+            &url,
+            &self.headers(&[("Depth", "0"), ("Content-Type", "application/xml")]),
+            Some(PROPFIND.as_bytes()),
+        )?;
         let head = expect(head, &[207, 200], path)?;
         let xml = String::from_utf8_lossy(&head.body);
-        Ok(Entry { path: path.to_string(), size: data.len() as u64, tag: tag_of(text(&xml, "getetag"), text(&xml, "getlastmodified"), data.len() as u64) })
+        Ok(Entry {
+            path: path.to_string(),
+            size: data.len() as u64,
+            tag: tag_of(text(&xml, "getetag"), text(&xml, "getlastmodified"), data.len() as u64),
+        })
     }
 
     fn remove(&mut self, path: &str) -> Result<(), PlaceError> {

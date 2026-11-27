@@ -75,13 +75,18 @@ fn length(value: &str) -> Option<String> {
     }
     let digits = v.bytes().take_while(|b| b.is_ascii_digit() || *b == b'.').count();
     let (num, unit) = (v.get(..digits)?, v.get(digits..)?);
-    let ok_num = !num.is_empty() && num.bytes().filter(|b| *b == b'.').count() <= 1 && !num.starts_with('.') && !num.ends_with('.');
+    let ok_num = !num.is_empty()
+        && num.bytes().filter(|b| *b == b'.').count() <= 1
+        && !num.starts_with('.')
+        && !num.ends_with('.');
     if !ok_num {
         return None;
     }
     match unit {
         "" => Some(format!("{num}px")),
-        "px" | "em" | "rem" | "ch" | "%" | "vw" | "vh" | "cm" | "mm" | "in" | "pt" => Some(format!("{num}{unit}")),
+        "px" | "em" | "rem" | "ch" | "%" | "vw" | "vh" | "cm" | "mm" | "in" | "pt" => {
+            Some(format!("{num}{unit}"))
+        }
         _ => None,
     }
 }
@@ -110,7 +115,10 @@ mod tests {
 
     fn run(line: &str) -> Option<(String, Words)> {
         let (kept, opts) = block_options(line, Span::new(0, line.len()))?;
-        Some((line.get(kept.start..kept.end).unwrap_or("").to_string(), opts.into_iter().map(|o| (o.name.to_string(), o.css)).collect()))
+        Some((
+            line.get(kept.start..kept.end).unwrap_or("").to_string(),
+            opts.into_iter().map(|o| (o.name.to_string(), o.css)).collect(),
+        ))
     }
 
     #[test]
@@ -124,9 +132,15 @@ mod tests {
                 ("align".to_string(), Some("margin-left:auto;margin-right:auto".to_string())),
             ]
         );
-        assert_eq!(run("``` js width:50%").unwrap().1, vec![("width".to_string(), Some("width:50%".to_string()))]);
+        assert_eq!(
+            run("``` js width:50%").unwrap().1,
+            vec![("width".to_string(), Some("width:50%".to_string()))]
+        );
         assert_eq!(run("```\twidth=600").unwrap().0, "```");
-        assert_eq!(run("``` chart height:20em  ").unwrap().1, vec![("height".to_string(), Some("height:20em".to_string()))]);
+        assert_eq!(
+            run("``` chart height:20em  ").unwrap().1,
+            vec![("height".to_string(), Some("height:20em".to_string()))]
+        );
     }
 
     #[test]

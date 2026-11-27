@@ -73,8 +73,14 @@ fn read_request(stream: &mut TcpStream) -> Option<Request> {
     let mut first = lines.next()?.split(' ');
     let method = first.next()?.to_string();
     let target = first.next()?.to_string();
-    let headers: Vec<(String, String)> = lines.filter_map(|l| l.split_once(':').map(|(k, v)| (k.trim().to_string(), v.trim().to_string()))).collect();
-    let length: usize = headers.iter().find(|(k, _)| k.eq_ignore_ascii_case("content-length")).and_then(|(_, v)| v.parse().ok()).unwrap_or(0);
+    let headers: Vec<(String, String)> = lines
+        .filter_map(|l| l.split_once(':').map(|(k, v)| (k.trim().to_string(), v.trim().to_string())))
+        .collect();
+    let length: usize = headers
+        .iter()
+        .find(|(k, _)| k.eq_ignore_ascii_case("content-length"))
+        .and_then(|(_, v)| v.parse().ok())
+        .unwrap_or(0);
     let mut body = data[head_end + 4..].to_vec();
     while body.len() < length {
         let n = stream.read(&mut buf).ok()?;
@@ -120,7 +126,11 @@ fn serve(store: Arc<Mutex<Store>>, handle: fn(&mut Store, &Request) -> Answer) -
 }
 
 fn etag(data: &[u8]) -> String {
-    format!("\"{}-{}\"", data.len(), data.iter().fold(0u32, |a, b| a.wrapping_mul(31).wrapping_add(u32::from(*b))))
+    format!(
+        "\"{}-{}\"",
+        data.len(),
+        data.iter().fold(0u32, |a, b| a.wrapping_mul(31).wrapping_add(u32::from(*b)))
+    )
 }
 
 fn xml(text: &str) -> String {
@@ -143,10 +153,23 @@ fn dav(store: &mut Store, req: &Request) -> Answer {
             if !rel.is_empty() && !is_file && !store.dirs.contains(&rel) {
                 return (404, vec![], vec![]);
             }
-            let href = |p: &str, dir: bool| format!("/dav/{}{}", p.split('/').map(|s| s.replace(' ', "%20").replace('é', "%C3%A9")).collect::<Vec<_>>().join("/"), if dir && !p.is_empty() { "/" } else { "" });
+            let href = |p: &str, dir: bool| {
+                format!(
+                    "/dav/{}{}",
+                    p.split('/')
+                        .map(|s| s.replace(' ', "%20").replace('é', "%C3%A9"))
+                        .collect::<Vec<_>>()
+                        .join("/"),
+                    if dir && !p.is_empty() { "/" } else { "" }
+                )
+            };
             let mut body = String::from("<?xml version=\"1.0\"?><d:multistatus xmlns:d=\"DAV:\">");
-            let file = |p: &str, data: &[u8]| format!("<d:response><d:href>{}</d:href><d:propstat><d:prop><d:resourcetype/><d:getetag>{}</d:getetag><d:getcontentlength>{}</d:getcontentlength></d:prop></d:propstat></d:response>", href(p, false), xml(&etag(data)), data.len());
-            let dir = |p: &str| format!("<d:response><d:href>{}</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop></d:propstat></d:response>", href(p, true));
+            let file = |p: &str, data: &[u8]| {
+                format!("<d:response><d:href>{}</d:href><d:propstat><d:prop><d:resourcetype/><d:getetag>{}</d:getetag><d:getcontentlength>{}</d:getcontentlength></d:prop></d:propstat></d:response>", href(p, false), xml(&etag(data)), data.len())
+            };
+            let dir = |p: &str| {
+                format!("<d:response><d:href>{}</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop></d:propstat></d:response>", href(p, true))
+            };
             if is_file {
                 body.push_str(&file(&rel, &store.files[&rel]));
             } else {
@@ -183,7 +206,9 @@ fn dav(store: &mut Store, req: &Request) -> Answer {
             let _ = tag;
             (201, vec![], vec![])
         }
-        "GET" => store.files.get(&rel).map_or((404, vec![], vec![]), |d| (200, vec![("ETag", etag(d))], d.clone())),
+        "GET" => {
+            store.files.get(&rel).map_or((404, vec![], vec![]), |d| (200, vec![("ETag", etag(d))], d.clone()))
+        }
         "DELETE" => {
             if store.files.remove(&rel).is_some() {
                 (204, vec![], vec![])
@@ -199,7 +224,12 @@ fn dav(store: &mut Store, req: &Request) -> Answer {
 
 fn s3(store: &mut Store, req: &Request) -> Answer {
     let auth = req.header("Authorization");
-    let signed = auth.starts_with("AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/") && auth.contains("/auto/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=") && req.header("x-amz-date").len() == 16 && req.header("x-amz-content-sha256").len() == 64;
+    let signed = auth.starts_with("AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/")
+        && auth.contains(
+            "/auto/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=",
+        )
+        && req.header("x-amz-date").len() == 16
+        && req.header("x-amz-content-sha256").len() == 64;
     if !signed {
         return (403, vec![], b"<Error><Code>SignatureDoesNotMatch</Code></Error>".to_vec());
     }
@@ -207,16 +237,29 @@ fn s3(store: &mut Store, req: &Request) -> Answer {
     let key = rest.trim_start_matches('/').to_string();
     match req.method.as_str() {
         "GET" if key.is_empty() => {
-            let get = |name: &str| req.query.split('&').find_map(|p| p.split_once('=').filter(|(k, _)| *k == name).map(|(_, v)| decode(v))).unwrap_or_default();
+            let get = |name: &str| {
+                req.query
+                    .split('&')
+                    .find_map(|p| p.split_once('=').filter(|(k, _)| *k == name).map(|(_, v)| decode(v)))
+                    .unwrap_or_default()
+            };
             let prefix = get("prefix");
             let from: usize = get("continuation-token").parse().unwrap_or(0);
-            let all: Vec<(&String, &Vec<u8>)> = store.files.iter().filter(|(k, _)| k.starts_with(&prefix)).collect();
+            let all: Vec<(&String, &Vec<u8>)> =
+                store.files.iter().filter(|(k, _)| k.starts_with(&prefix)).collect();
             // Two to a page, to be asked for the rest.
             let page = &all[from.min(all.len())..(from + 2).min(all.len())];
             let more = from + 2 < all.len();
             let mut body = String::from("<?xml version=\"1.0\"?><ListBucketResult>");
             for (k, data) in page {
-                write!(body, "<Contents><Key>{}</Key><ETag>{}</ETag><Size>{}</Size></Contents>", xml(k), xml(&etag(data)), data.len()).unwrap();
+                write!(
+                    body,
+                    "<Contents><Key>{}</Key><ETag>{}</ETag><Size>{}</Size></Contents>",
+                    xml(k),
+                    xml(&etag(data)),
+                    data.len()
+                )
+                .unwrap();
             }
             write!(body, "<IsTruncated>{more}</IsTruncated>").unwrap();
             if more {
@@ -225,7 +268,12 @@ fn s3(store: &mut Store, req: &Request) -> Answer {
             body.push_str("</ListBucketResult>");
             (200, vec![], body.into_bytes())
         }
-        "GET" => store.files.get(&key).map_or((404, vec![], b"<Error><Code>NoSuchKey</Code></Error>".to_vec()), |d| (200, vec![("ETag", etag(d))], d.clone())),
+        "GET" => store
+            .files
+            .get(&key)
+            .map_or((404, vec![], b"<Error><Code>NoSuchKey</Code></Error>".to_vec()), |d| {
+                (200, vec![("ETag", etag(d))], d.clone())
+            }),
         "PUT" => {
             let tag = etag(&req.body);
             store.files.insert(key, req.body.clone());
@@ -249,7 +297,11 @@ struct Here {
 
 impl Here {
     fn new() -> Here {
-        let root = std::env::temp_dir().join(format!("selfscribe-sync-http-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::SeqCst)));
+        let root = std::env::temp_dir().join(format!(
+            "selfscribe-sync-http-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::SeqCst)
+        ));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         Here { root }
@@ -260,7 +312,12 @@ impl Here {
         fs::write(at, text).unwrap();
     }
     fn run(&self, place: &mut dyn Place) -> Result<selfscribe_sync::Report, SyncError> {
-        let opt = Options { place: "the server".into(), today: "2026-11-17".into(), waits: vec![], ..Options::default() };
+        let opt = Options {
+            place: "the server".into(),
+            today: "2026-11-17".into(),
+            waits: vec![],
+            ..Options::default()
+        };
         sync(&mut Folder::new(&self.root), place, &self.root.join(".selfscribe/sync/p"), &opt, &mut |_| {})
     }
 }
@@ -286,7 +343,12 @@ fn journey(here: &Here, place: &mut dyn Place, store: &Arc<Mutex<Store>>, key: f
     let r = here.run(place).unwrap();
     assert_eq!(
         did(&r),
-        vec![("a.self".into(), What::Uploaded), ("from there.self".into(), What::Downloaded), ("notes/deep/b c.self".into(), What::Uploaded), ("notes/é.self".into(), What::Uploaded)]
+        vec![
+            ("a.self".into(), What::Uploaded),
+            ("from there.self".into(), What::Downloaded),
+            ("notes/deep/b c.self".into(), What::Uploaded),
+            ("notes/é.self".into(), What::Uploaded)
+        ]
     );
     assert_eq!(store.lock().unwrap().files[&key("notes/deep/b c.self")], b"# B\n");
     assert_eq!(store.lock().unwrap().files[&key("notes/é.self")], b"# E\n");
@@ -295,12 +357,21 @@ fn journey(here: &Here, place: &mut dyn Place, store: &Arc<Mutex<Store>>, key: f
     let before = store.lock().unwrap().asked.len();
     let r = here.run(place).unwrap();
     assert_eq!((r.done.len(), r.same), (0, 4));
-    assert!(store.lock().unwrap().asked[before..].iter().all(|a| !a.starts_with("PUT") && !a.starts_with("DELETE")), "{:?}", &store.lock().unwrap().asked[before..]);
+    assert!(
+        store.lock().unwrap().asked[before..]
+            .iter()
+            .all(|a| !a.starts_with("PUT") && !a.starts_with("DELETE")),
+        "{:?}",
+        &store.lock().unwrap().asked[before..]
+    );
     // An edit there, a removal here.
     store.lock().unwrap().files.insert(key("a.self"), b"# A, changed there\n".to_vec());
     fs::remove_file(here.root.join("notes/é.self")).unwrap();
     let r = here.run(place).unwrap();
-    assert_eq!(did(&r), vec![("a.self".into(), What::Downloaded), ("notes/é.self".into(), What::RemovedThere)]);
+    assert_eq!(
+        did(&r),
+        vec![("a.self".into(), What::Downloaded), ("notes/é.self".into(), What::RemovedThere)]
+    );
     assert_eq!(fs::read_to_string(here.root.join("a.self")).unwrap(), "# A, changed there\n");
     assert!(!store.lock().unwrap().files.contains_key(&key("notes/é.self")));
     assert_eq!(here.run(place).unwrap().done.len(), 0);
@@ -340,7 +411,8 @@ fn s3_goes_the_whole_journey_under_a_prefix_and_through_pages() {
     // Another folder of the same bucket is left alone.
     store.lock().unwrap().files.insert("other/x.self".into(), b"x".to_vec());
     let here = Here::new();
-    let mut place = S3::new(&format!("http://127.0.0.1:{port}"), "", "docs", "team/notes/", "AKIDEXAMPLE", "secret");
+    let mut place =
+        S3::new(&format!("http://127.0.0.1:{port}"), "", "docs", "team/notes/", "AKIDEXAMPLE", "secret");
     journey(&here, &mut place, &store, |p| format!("team/notes/{p}"));
     assert_eq!(store.lock().unwrap().files["other/x.self"], b"x");
     assert!(!here.root.join("other").exists());

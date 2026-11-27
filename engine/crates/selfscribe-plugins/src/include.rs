@@ -51,7 +51,10 @@ mod tests {
         let n = node("include", MadeBy::Block, Span::new(0, 3), "missing.self");
         let (out, host) = run(&Include, &n, "");
         assert_eq!(out, PluginOutput::Nothing);
-        assert_eq!(host.diagnostics, [] as [(selfscribe_core::Severity, selfscribe_core::Span, std::string::String); 0]);
+        assert_eq!(
+            host.diagnostics,
+            [] as [(selfscribe_core::Severity, selfscribe_core::Span, std::string::String); 0]
+        );
     }
 
     #[test]

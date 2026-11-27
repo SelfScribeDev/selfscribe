@@ -53,7 +53,8 @@ mod tests {
         assert_eq!(
             out,
             PluginOutput::Raw(
-                "<div class=\"self-math self-math-display eq\" data-self-plugin=\"math\">E = mc^2</div>".into()
+                "<div class=\"self-math self-math-display eq\" data-self-plugin=\"math\">E = mc^2</div>"
+                    .into()
             )
         );
     }

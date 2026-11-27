@@ -13,7 +13,13 @@ use crate::error::{CliError, EXIT_FOUND, EXIT_OK, EXIT_USAGE};
 use crate::output;
 use crate::project::{self, DiskResolver, Host, Located};
 
-const OPTS: &[Opt] = &[Opt::flag("strict"), Opt::value("format"), Opt::value("root"), Opt::value("library"), Opt::flag("allow-re")];
+const OPTS: &[Opt] = &[
+    Opt::flag("strict"),
+    Opt::value("format"),
+    Opt::value("root"),
+    Opt::value("library"),
+    Opt::flag("allow-re"),
+];
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Format {
@@ -83,7 +89,12 @@ pub fn run(argv: &[String]) -> Result<i32, CliError> {
     })
 }
 
-fn check_one(input: &str, root: Option<&str>, registry: &selfscribe_core::Registry, allow_re: bool) -> Result<Checked, CliError> {
+fn check_one(
+    input: &str,
+    root: Option<&str>,
+    registry: &selfscribe_core::Registry,
+    allow_re: bool,
+) -> Result<Checked, CliError> {
     let loc = project::locate(input, root)?;
     let bytes = project::read_source(&loc)?;
     let resolver = DiskResolver::new(&loc.root);

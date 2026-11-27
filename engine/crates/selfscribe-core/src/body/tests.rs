@@ -820,7 +820,11 @@ const INC: &str = "line !include _ -> include\nline - _ -> li group ul\ninline *
 fn include_parses_body_under_current_scope_with_include_span() {
     let src = format!("~~~ selfscribe\n{INC}\n~~~\nbefore\n!include ./p.self\nafter");
     // The part's own `*_*` wins inside it (D263); its other lines use the includer's rules.
-    let d = parse_files(&src, &[("p.self", "~~~ selfscribe\ninline *_* -> strong\n~~~\n- *one*\n- two\n")], false);
+    let d = parse_files(
+        &src,
+        &[("p.self", "~~~ selfscribe\ninline *_* -> strong\n~~~\n- *one*\n- two\n")],
+        false,
+    );
     assert_eq!(dump(&d.nodes), r#"p["before"] ul[li[strong["one"]] li["two"]] p["after"]"#);
     let at = src
         .find(
@@ -975,8 +979,12 @@ fn parse_real(src: &str, files: &[(&str, &str)]) -> Document {
     all.entry("house.self".into()).or_insert_with(|| HOUSE.to_string());
     let resolver = move |key: &str| -> Option<String> { all.get(key).cloned() };
     let reg = super::testkit::registry();
-    let options =
-        ParseOptions { path: "t.self".into(), resolver: Some(&resolver), plugins: Some(&reg), ..ParseOptions::default() };
+    let options = ParseOptions {
+        path: "t.self".into(),
+        resolver: Some(&resolver),
+        plugins: Some(&reg),
+        ..ParseOptions::default()
+    };
     crate::parse(src, &options)
 }
 
@@ -1008,8 +1016,14 @@ fn a_part_that_uses_the_rulebook_and_adds_a_rule_adds_only_that_rule() {
     // A rule the part writes itself under a name the includer has still gives it up.
     let clash = "~~~ selfscribe\nuse ./house.self\ninline %_% -> small as hl\n~~~\n%q% ~r~\n";
     let d = parse_real(&src, &[("part.self", part), ("clash.self", clash)]);
-    assert_eq!(dump(&d.nodes), r#"p[strong["x"] " " mark["y"] " " sup.self-r7["z"]] p[small["q"] " " mark["r"]]"#);
-    assert_eq!(diag_lines(&d), vec![SHOUT.to_string(), "warning clash.self:3:1 duplicate rule name 'hl'".to_string()]);
+    assert_eq!(
+        dump(&d.nodes),
+        r#"p[strong["x"] " " mark["y"] " " sup.self-r7["z"]] p[small["q"] " " mark["r"]]"#
+    );
+    assert_eq!(
+        diag_lines(&d),
+        vec![SHOUT.to_string(), "warning clash.self:3:1 duplicate rule name 'hl'".to_string()]
+    );
     // The rulebook's rules once, the main document's own, and one rule from each part.
     assert_eq!(d.table.rules.len(), HOUSE_RULES + 1 + 2);
     let css = crate::render_html(&d).css;
@@ -1032,7 +1046,10 @@ fn a_rulebook_reaching_a_nested_part_is_one_rulebook() {
     // It does not: the first part brings the rulebook, the nested one shares it.
     let src = "~~~ selfscribe\nline !include _ -> include\ninline *_* -> strong\n~~~\n!include a.self\n*m*\n";
     let d = parse_real(src, &[("a.self", a), ("sub/b.self", b)]);
-    assert_eq!(dump(&d.nodes), r#"p[em.stress["b"] " " mark["c"] " " sup["d"]] p[sup["a"] " " em.stress["e"]] p[strong["m"]]"#);
+    assert_eq!(
+        dump(&d.nodes),
+        r#"p[em.stress["b"] " " mark["c"] " " sup["d"]] p[sup["a"] " " em.stress["e"]] p[strong["m"]]"#
+    );
     assert_eq!(diag_lines(&d), vec![SHOUT.to_string()]);
     assert_eq!(d.table.rules.len(), 2 + HOUSE_RULES + 1);
     rules_resolve(&d, &d.nodes);
@@ -1050,7 +1067,10 @@ fn a_part_included_twice_adds_its_rules_once() {
     // A main document without the rulebook: the first copy brings it, the second shares it.
     let src = "~~~ selfscribe\nline !include _ -> include\n~~~\n!include part.self\n!include part.self\n";
     let d = parse_real(src, &[("part.self", part)]);
-    assert_eq!(dump(&d.nodes), r#"p[sup.self-r7["z"] " " em.stress["y"]] p[sup.self-r7["z"] " " em.stress["y"]]"#);
+    assert_eq!(
+        dump(&d.nodes),
+        r#"p[sup.self-r7["z"] " " em.stress["y"]] p[sup.self-r7["z"] " " em.stress["y"]]"#
+    );
     assert_eq!(diag_lines(&d), vec![SHOUT.to_string()]);
     assert_eq!(d.table.rules.len(), 1 + HOUSE_RULES + 1);
     let css = crate::render_html(&d).css;
@@ -1061,8 +1081,11 @@ fn a_part_included_twice_adds_its_rules_once() {
 #[test]
 fn a_rule_of_an_included_file_that_writes_the_name_counts() {
     // D264 across an include: the part's `div.box` keeps the main document's `as box` style off.
-    let src = format!("~~~ selfscribe\n{INC}\nline !! _ -> div {{ color: red }} as box\n~~~\n!! own\n!include part.self\n");
-    let d = parse_files(&src, &[("part.self", "~~~ selfscribe\nline ?? _ -> div.box\n~~~\n?? theirs\n")], false);
+    let src = format!(
+        "~~~ selfscribe\n{INC}\nline !! _ -> div {{ color: red }} as box\n~~~\n!! own\n!include part.self\n"
+    );
+    let d =
+        parse_files(&src, &[("part.self", "~~~ selfscribe\nline ?? _ -> div.box\n~~~\n?? theirs\n")], false);
     let id = INC.lines().count() + 1;
     assert_eq!(dump(&d.nodes), format!(r#"div.box.self-r{id}["own"] div.box["theirs"]"#));
     assert_eq!(
@@ -1085,7 +1108,10 @@ fn two_rulebooks_that_collide_raise_no_note_but_keep_their_styles_apart() {
     assert_eq!(task.classes, ["task".to_string(), "done".to_string()]);
     assert_eq!(d.nodes[1].classes, ["done".to_string(), own.clone()]);
     let css = crate::render_html(&d).css;
-    assert!(css.contains(&format!(".{own} {{ color: var(--done); text-decoration: line-through }}")), "{css}");
+    assert!(
+        css.contains(&format!(".{own} {{ color: var(--done); text-decoration: line-through }}")),
+        "{css}"
+    );
     assert!(!css.contains(".done {"), "{css}");
 }
 
@@ -1124,7 +1150,10 @@ fn include_cycle_chain_starts_at_first_occurrence() {
     let src = format!("~~~ selfscribe\n{INC}\n~~~\n!include sub/a.self");
     let files = [("sub/a.self", "!include ./b.self"), ("sub/b.self", "\n!include ../sub/a.self")];
     let d = parse_files(&src, &files, false);
-    assert_eq!(diag_lines(&d), vec!["warning sub/b.self:2:1 include cycle: sub/a.self -> sub/b.self -> sub/a.self"]);
+    assert_eq!(
+        diag_lines(&d),
+        vec!["warning sub/b.self:2:1 include cycle: sub/a.self -> sub/b.self -> sub/a.self"]
+    );
     let src = format!("~~~ selfscribe\n{INC}\n~~~\n!include a.self");
     let d = parse_files(&src, &[("a.self", "!include t.self")], false);
     assert_eq!(diag_lines(&d), vec!["warning a.self:1:1 include cycle: t.self -> a.self -> t.self"]);
@@ -1156,8 +1185,9 @@ fn include_depth_is_limited() {
 
 #[test]
 fn plugin_outputs() {
-    let src =
-        format!("~~~ selfscribe\n{INC}\nset who World\n~~~\nHi {{{{who}}}} ;who; {{{{nope}}}}[raw a<b] [none]!");
+    let src = format!(
+        "~~~ selfscribe\n{INC}\nset who World\n~~~\nHi {{{{who}}}} ;who; {{{{nope}}}}[raw a<b] [none]!"
+    );
     let d = parse_files(&src, &[], false);
     assert_eq!(dump(&d.nodes), r#"p["Hi " "World" " " span.big["World"] " " "" raw("<x>a<b</x>") " " "!"]"#);
     let raw = &d.nodes[0].children[6];
@@ -1188,7 +1218,8 @@ fn include_from_inline_rule_is_text() {
 
 #[test]
 fn diagnostics_order_compiled_then_body_then_plugins() {
-    let src = "~~~ selfscribe\nline ! _ -> shout\nline !include _ -> include\n~~~\n!include nope.self\n@end\n! x";
+    let src =
+        "~~~ selfscribe\nline ! _ -> shout\nline !include _ -> include\n~~~\n!include nope.self\n@end\n! x";
     let d = parse_files(src, &[], false);
     assert_eq!(
         diag_lines(&d),

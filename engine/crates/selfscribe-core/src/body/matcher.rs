@@ -75,7 +75,12 @@ fn word_inner(c: char) -> bool {
 /// digit or `_` and may hold `-`, `.`, `:` and `/` between them; escaped characters end it.
 /// Followed by literal `next`, the slot stops at the first place in the word where `next`
 /// matches after a letter, digit or `_`; otherwise it takes the whole word.
-pub(crate) fn word_slot_end(lc: &LineCtx<'_>, from: usize, limit: usize, next: Option<&str>) -> Option<usize> {
+pub(crate) fn word_slot_end(
+    lc: &LineCtx<'_>,
+    from: usize,
+    limit: usize,
+    next: Option<&str>,
+) -> Option<usize> {
     let mut pos = from;
     let mut word_end = from;
     while pos < limit {
@@ -133,8 +138,12 @@ pub(crate) fn url_slot_end(lc: &LineCtx<'_>, from: usize, limit: usize, next: Op
     loop {
         let s = lc.str(from, end);
         let Some(c) = s.chars().next_back() else { break };
-        let unbalanced = |open: char, close: char| c == close && s.matches(close).count() > s.matches(open).count();
-        if matches!(c, '.' | ',' | ';' | ':' | '!' | '?' | '\'' | '*' | '_' | '~') || unbalanced('(', ')') || unbalanced('[', ']') {
+        let unbalanced =
+            |open: char, close: char| c == close && s.matches(close).count() > s.matches(open).count();
+        if matches!(c, '.' | ',' | ';' | ':' | '!' | '?' | '\'' | '*' | '_' | '~')
+            || unbalanced('(', ')')
+            || unbalanced('[', ']')
+        {
             end -= c.len_utf8();
         } else {
             break;

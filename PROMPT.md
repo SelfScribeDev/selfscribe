@@ -173,7 +173,10 @@ view: tasks as table sort due filter not done sum hours
   `or`, `not`, and the functions `if round min max abs concat join days today()`, with `;`
   between a function's values (`state = if(due < today; 'late'; 'ok')`). On a named table,
   `sum(jobs.total)`, `avg(jobs.hours)` and `count(jobs)` total the rows of the `jobs` block
-  whose `choice(from THIS.name)` column points at the record. Records have no field for it.
+  whose `choice(from THIS.name)` column points at the record. For rows in a file, quote its
+  path: `sum("data/picks.csv".points)`, the file naming this table with `choice(from
+  data/players.csv)`. Records have no field for it. Rules that say how it shows come after the
+  expression: `guess = if(a > b; 'home'; 'away') hidden` (also `readonly`, `help`, `if`).
 - Grouped line items (an invoice) are one table with a group column and `group invoice sum amount`.
 - Quote a cell that contains a comma: `"Porto, Portugal"`.
 

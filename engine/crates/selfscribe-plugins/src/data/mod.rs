@@ -22,17 +22,17 @@ pub mod types;
 #[cfg(test)]
 mod tests;
 
+use render::{Plan, Source, Wrapper};
 use selfscribe_core::ast::MadeBy;
 use selfscribe_core::diag::Severity;
 use selfscribe_core::plugin::{Peer, Plugin, PluginCtx, PluginOutput};
 use selfscribe_core::render::html::push_escaped_text;
 use selfscribe_core::{Node, Span};
-use render::{Plan, Source, Wrapper};
 use spec::{is_option, tokenize, Kind, Spec, Tok, Token};
-use table::{Format, Found, Line, Table};
-use types::{ColType, DateVal};
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
+use table::{Format, Found, Line, Table};
+use types::{ColType, DateVal};
 
 /// The `data` target (D80).
 pub struct Data;
@@ -208,7 +208,11 @@ fn summarise(t: &Table, info: &Info, per: &Per, at: usize, doc: &mut Vec<Diag>) 
     // The column the totals are per stays what it was (D161): a `choice(from clients.name)`
     // still points at `clients`, so a calculated column of the totals can read through it
     // (`cost = sum_hours * client.rate`) and its values still lead to their records.
-    let mut columns = vec![table::Column { from: group.from.clone(), links: group.links.clone(), ..plain(group.ty.clone(), group.name.clone()) }];
+    let mut columns = vec![table::Column {
+        from: group.from.clone(),
+        links: group.links.clone(),
+        ..plain(group.ty.clone(), group.name.clone())
+    }];
     let mut totals: Vec<(spec::Agg, usize)> = Vec::new();
     for &(agg, ti) in &per.totals {
         let Some(c) = t.column(text(ti)) else {
@@ -219,7 +223,8 @@ fn summarise(t: &Table, info: &Info, per: &Per, at: usize, doc: &mut Vec<Diag>) 
         let number = matches!(col.ty, ColType::Number | ColType::Rating(_));
         let ok = number || (matches!(agg, spec::Agg::Min | spec::Agg::Max) && col.ty == ColType::Date);
         if !ok {
-            let what = if matches!(agg, spec::Agg::Sum | spec::Agg::Avg) { "number" } else { "number or date" };
+            let what =
+                if matches!(agg, spec::Agg::Sum | spec::Agg::Avg) { "number" } else { "number or date" };
             doc.push(Diag::warn(place(ti), format!("'{}' is not a {what} column", col.name)));
             continue;
         }
@@ -253,7 +258,10 @@ fn summarise(t: &Table, info: &Info, per: &Per, at: usize, doc: &mut Vec<Diag>) 
         };
         if let Some(a) = found {
             if totals.len() + usize::from(per.count) > 1 {
-                doc.push(Diag::warn(place(word), "'across' fills its columns with one total: the first is used"));
+                doc.push(Diag::warn(
+                    place(word),
+                    "'across' fills its columns with one total: the first is used",
+                ));
             }
             let measure = totals.first().copied();
             let ty = match measure {
@@ -283,7 +291,11 @@ fn summarise(t: &Table, info: &Info, per: &Per, at: usize, doc: &mut Vec<Diag>) 
                 .map(|(label, list)| {
                     let mut cells = vec![cell(label)];
                     for (_, with) in &over {
-                        let both: Vec<&table::Record> = list.iter().copied().filter(|r| with.iter().any(|x| std::ptr::eq(*x, *r))).collect();
+                        let both: Vec<&table::Record> = list
+                            .iter()
+                            .copied()
+                            .filter(|r| with.iter().any(|x| std::ptr::eq(*x, *r)))
+                            .collect();
                         cells.push(cell(value(&both)));
                     }
                     cells.push(cell(value(&list)));
@@ -399,7 +411,10 @@ fn load_file(
 }
 
 /// The distinct values of a lookup's column, in order (D111). `Err` carries the warning.
-fn lookup_values(ctx: &mut PluginCtx<'_>, l: &table::Lookup) -> Result<(Vec<String>, Option<table::Links>), String> {
+fn lookup_values(
+    ctx: &mut PluginCtx<'_>,
+    l: &table::Lookup,
+) -> Result<(Vec<String>, Option<table::Links>), String> {
     lookup_records(ctx, l, false)
 }
 
@@ -420,8 +435,16 @@ fn form_peeks(ctx: &mut PluginCtx<'_>, t: &mut Table) {
 
 /// Finds the tables a form's layout names as lines (D172): a source of this document with a
 /// `choice(from ME.…)` column. A name that is neither a column nor such a table is a warning.
-fn form_records(ctx: &mut PluginCtx<'_>, spec: &mut Spec, t: &Table, me: Option<&str>, base: usize, diags: &mut Vec<Diag>) {
-    let named: Vec<(String, usize)> = spec.layout.iter().flatten().filter_map(|l| l.records.clone()).collect();
+fn form_records(
+    ctx: &mut PluginCtx<'_>,
+    spec: &mut Spec,
+    t: &Table,
+    me: Option<&str>,
+    base: usize,
+    diags: &mut Vec<Diag>,
+) {
+    let named: Vec<(String, usize)> =
+        spec.layout.iter().flatten().filter_map(|l| l.records.clone()).collect();
     for (name, at) in named {
         let peer = ctx.peers("data").into_iter().find(|p| peer_name(p).as_deref() == Some(name.as_str()));
         let (Some(p), Some(me)) = (peer, me) else {
@@ -434,11 +457,14 @@ fn form_records(ctx: &mut PluginCtx<'_>, spec: &mut Spec, t: &Table, me: Option<
             diags.push(Diag::warn(base + at, format!("unknown source '{name}'")));
             continue;
         };
-        let Some(via) = loaded.table.columns.iter().position(|c| c.from.as_ref().is_some_and(|l| l.source == me)) else {
+        let Some(via) =
+            loaded.table.columns.iter().position(|c| c.from.as_ref().is_some_and(|l| l.source == me))
+        else {
             diags.push(Diag::warn(base + at, format!("no column of '{name}' is a choice(from {me}.…)")));
             continue;
         };
-        let key_name = loaded.table.columns.get(via).and_then(|c| c.from.as_ref()).and_then(|l| l.column.clone());
+        let key_name =
+            loaded.table.columns.get(via).and_then(|c| c.from.as_ref()).and_then(|l| l.column.clone());
         let key = match key_name {
             Some(k) => t.column(&k),
             None => Some(0),
@@ -466,8 +492,18 @@ fn form_records(ctx: &mut PluginCtx<'_>, spec: &mut Spec, t: &Table, me: Option<
 /// Finds the tables this one's columns start a record in (`on TEST add TABLE`, D176): a source
 /// of this document with a `choice(from ME.…)` column, as a form's lines are. They go along
 /// without their records: a view only adds to them.
-fn start_targets(ctx: &mut PluginCtx<'_>, spec: &mut Spec, t: &Table, me: Option<&str>, diags: &mut Vec<Diag>) {
-    let named: Vec<(String, usize)> = t.columns.iter().filter_map(|c| c.rules.starts.as_ref().map(|(_, target)| (target.clone(), c.rules.at))).collect();
+fn start_targets(
+    ctx: &mut PluginCtx<'_>,
+    spec: &mut Spec,
+    t: &Table,
+    me: Option<&str>,
+    diags: &mut Vec<Diag>,
+) {
+    let named: Vec<(String, usize)> = t
+        .columns
+        .iter()
+        .filter_map(|c| c.rules.starts.as_ref().map(|(_, target)| (target.clone(), c.rules.at)))
+        .collect();
     for (name, at) in named {
         if spec.starts.iter().any(|s| s.name == name) {
             continue;
@@ -483,11 +519,14 @@ fn start_targets(ctx: &mut PluginCtx<'_>, spec: &mut Spec, t: &Table, me: Option
             diags.push(Diag::warn(at, format!("on: unknown source '{name}'")));
             continue;
         };
-        let Some(via) = loaded.table.columns.iter().position(|c| c.from.as_ref().is_some_and(|l| l.source == me)) else {
+        let Some(via) =
+            loaded.table.columns.iter().position(|c| c.from.as_ref().is_some_and(|l| l.source == me))
+        else {
             diags.push(Diag::warn(at, format!("on: no column of '{name}' is a choice(from {me}.…)")));
             continue;
         };
-        let key_name = loaded.table.columns.get(via).and_then(|c| c.from.as_ref()).and_then(|l| l.column.clone());
+        let key_name =
+            loaded.table.columns.get(via).and_then(|c| c.from.as_ref()).and_then(|l| l.column.clone());
         let Some(key) = (match key_name {
             Some(k) => t.column(&k),
             None => Some(0),
@@ -527,12 +566,20 @@ fn link_records(ctx: &mut PluginCtx<'_>, spec: &mut Spec, t: &Table, base: usize
     });
     let Some(loaded) = loaded else {
         if !name.contains('.') && !name.contains('/') {
-            diags.push(Diag::warn(base + spec.link_at, format!("'link {name}' is neither a column nor a data block")));
+            diags.push(Diag::warn(
+                base + spec.link_at,
+                format!("'link {name}' is neither a column nor a data block"),
+            ));
         }
         return;
     };
     // The column that names where a link starts: `from`, `source` or `parent`, else the first.
-    let via = loaded.table.columns.iter().position(|c| matches!(c.name.to_lowercase().as_str(), "from" | "source" | "parent")).unwrap_or(0);
+    let via = loaded
+        .table
+        .columns
+        .iter()
+        .position(|c| matches!(c.name.to_lowercase().as_str(), "from" | "source" | "parent"))
+        .unwrap_or(0);
     spec.related.push(spec::FormRecords {
         name: loaded.origin.clone().unwrap_or(name),
         table: loaded.table.clone(),
@@ -546,7 +593,11 @@ fn link_records(ctx: &mut PluginCtx<'_>, spec: &mut Spec, t: &Table, base: usize
 }
 
 /// `lookup_values`; with `all`, the records looked up go along whole whatever they are kept in.
-fn lookup_records(ctx: &mut PluginCtx<'_>, l: &table::Lookup, all: bool) -> Result<(Vec<String>, Option<table::Links>), String> {
+fn lookup_records(
+    ctx: &mut PluginCtx<'_>,
+    l: &table::Lookup,
+    all: bool,
+) -> Result<(Vec<String>, Option<table::Links>), String> {
     let (file, block);
     // Where the records looked up are written (D157): a file's key, or this document; none
     // for records a query worked out.
@@ -586,7 +637,8 @@ fn lookup_records(ctx: &mut PluginCtx<'_>, l: &table::Lookup, all: bool) -> Resu
             }
         }
     }
-    let peek = whole.then(|| table::Peek { columns: t.columns.iter().map(|c| c.name.clone()).collect(), records });
+    let peek =
+        whole.then(|| table::Peek { columns: t.columns.iter().map(|c| c.name.clone()).collect(), records });
     let links = place.map(|file| table::Links { source: l.source.clone(), file, at, peek });
     Ok((out, links))
 }
@@ -618,6 +670,37 @@ fn resolve_lookups(ctx: &mut PluginCtx<'_>, t: &mut Table, follow: bool) -> Vec<
     out
 }
 
+/// Who a table is, for the tables whose rows point at it (D139, D270): its name in the
+/// document, and the key of the file its records are kept in. Another table's
+/// `choice(from NAME.…)` or `choice(from FILE)` column points at it by either.
+#[derive(Clone, Copy)]
+struct Me<'a> {
+    name: Option<&'a str>,
+    file: Option<&'a str>,
+}
+
+impl Me<'_> {
+    /// How a column that points here is written, for a message.
+    fn wanted(&self) -> String {
+        match (self.name, self.file) {
+            (Some(n), _) => format!("{n}.…"),
+            (None, Some(f)) => f.to_string(),
+            (None, None) => String::new(),
+        }
+    }
+}
+
+/// Whether the lookup `l` names the table `me`: by its name, or by a path that reads its file.
+fn points_here(ctx: &mut PluginCtx<'_>, l: &table::Lookup, me: Me<'_>) -> bool {
+    if me.name == Some(l.source.as_str()) {
+        return true;
+    }
+    match me.file {
+        Some(key) if is_data_path(&l.source) => ctx.read_file(&l.source).is_some_and(|f| f.key == key),
+        _ => false,
+    }
+}
+
 /// Fills a table's calculated columns (D120). With `follow`, lookups read their sources and
 /// working days skip the document's holidays; without it (a source read for another), lookups
 /// and holidays are left out, so nothing chains. Returns the header problems, each marked in
@@ -625,9 +708,15 @@ fn resolve_lookups(ctx: &mut PluginCtx<'_>, t: &mut Table, follow: bool) -> Vec<
 ///
 /// Totals over another table's rows (`sum(jobs.total)`, D139) are read only at the top
 /// (`Follow::All`); the table they read is calculated with its lookups but without totals of
-/// its own, so two tables that total each other never loop. `name` is this table's own name,
-/// the one the other table's `choice(from NAME.…)` column points at.
-fn calculate(ctx: &mut PluginCtx<'_>, t: &mut Table, follow: Follow, here: Span, name: Option<&str>) -> Vec<(bool, Found)> {
+/// its own, so two tables that total each other never loop. `me` is who this table is, the
+/// one the other table's `choice(from …)` column points at.
+fn calculate(
+    ctx: &mut PluginCtx<'_>,
+    t: &mut Table,
+    follow: Follow,
+    here: Span,
+    me: Me<'_>,
+) -> Vec<(bool, Found)> {
     let linked = schedule::has_links(t);
     if !linked && t.columns.iter().all(|c| c.calc.is_none() && c.rules.follows.is_none()) {
         return Vec::new();
@@ -638,12 +727,18 @@ fn calculate(ctx: &mut PluginCtx<'_>, t: &mut Table, follow: Follow, here: Span,
     // warnings are at cells, in the text the table was read from.
     // An `after` that is a `choice(from …)` (D228): what a record waits for is in that table.
     let other = if linked && lookups_on {
-        schedule::after_column(t).and_then(|a| t.columns.get(a)).and_then(|c| c.from.clone()).and_then(|l| lookup_table(ctx, &l))
+        schedule::after_column(t)
+            .and_then(|a| t.columns.get(a))
+            .and_then(|c| c.from.clone())
+            .and_then(|l| lookup_table(ctx, &l))
     } else {
         None
     };
     let mut planned: Vec<(bool, Found)> = if linked {
-        schedule::resolve_with(t, &off, other.as_ref().map(|o| (&o.table, o.key))).into_iter().map(|f| (false, f)).collect()
+        schedule::resolve_with(t, &off, other.as_ref().map(|o| (&o.table, o.key)))
+            .into_iter()
+            .map(|f| (false, f))
+            .collect()
     } else {
         Vec::new()
     };
@@ -658,7 +753,7 @@ fn calculate(ctx: &mut PluginCtx<'_>, t: &mut Table, follow: Follow, here: Span,
         };
         lookups.push(found);
     }
-    let related = if follow == Follow::All { Some(related_tables(ctx, t, name)) } else { None };
+    let related = if follow == Follow::All { Some(related_tables(ctx, t, me, here)) } else { None };
     let today = today(ctx).map(|d| d.key.div_euclid(86_400_000));
     planned.extend(calc::fill(t, &lookups, related.as_deref(), today, &off));
     planned
@@ -686,42 +781,70 @@ impl From<bool> for Follow {
 }
 
 /// The tables the totals of `t` read (D139), each with the column of it that points here.
-fn related_tables(ctx: &mut PluginCtx<'_>, t: &Table, name: Option<&str>) -> Vec<calc::Related> {
+fn related_tables(ctx: &mut PluginCtx<'_>, t: &Table, me: Me<'_>, here: Span) -> Vec<calc::Related> {
     let mut out = Vec::new();
     for source in calc::sources(t) {
-        let peer = ctx.peers("data").into_iter().find(|p| peer_name(p).as_deref() == Some(source.as_str()));
-        let found = match (peer, name) {
-            (None, _) => Err(format!("unknown source '{source}'")),
-            (Some(_), None) => Err(format!("this table needs a name for '{source}' to point at it")),
-            (Some(p), Some(me)) => {
-                let info = parse_info(p.attr("info").unwrap_or(""), p.span.start);
-                let block = Block { span: p.span, content: p.content };
-                match load_block_at(ctx, &block, &info, Follow::Lookups) {
-                    Err(_) => Err(format!("unknown source '{source}'")),
-                    Ok(loaded) => {
-                        let other = loaded.table.clone();
-                        let link = other.columns.iter().position(|c| c.from.as_ref().is_some_and(|l| l.source == me));
-                        match link {
-                            None => Err(format!("no column of '{source}' is a choice(from {me}.…)")),
-                            Some(link) => {
-                                let key_name = other.columns.get(link).and_then(|c| c.from.as_ref()).and_then(|l| l.column.clone());
-                                let key = match key_name {
-                                    Some(k) => t.column(&k),
-                                    None => Some(0),
-                                };
-                                match key {
-                                    None => Err(format!("'{source}' points at a column '{me}' does not have")),
-                                    Some(key) => Ok(calc::RelatedTable { table: other, link, key }),
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        };
+        let found = related_table(ctx, t, &source, me, here);
         out.push(calc::Related { name: source, found });
     }
     out
+}
+
+/// One table a total reads: a data block of the document (`sum(jobs.total)`), or a data file
+/// (`sum("data/picks.csv".points)`, D270). It is read with its lookups and calculated columns,
+/// so a pick's points count, but without totals of its own. `Err` says why it cannot be used.
+fn related_table(
+    ctx: &mut PluginCtx<'_>,
+    t: &Table,
+    source: &str,
+    me: Me<'_>,
+    here: Span,
+) -> Result<calc::RelatedTable, String> {
+    let other = if is_data_path(source) {
+        let (mut other, _, key, _) = load_file(ctx, source, here.start).map_err(|d| d.message)?;
+        // The file's own problems are said where it is shown; here only its values count.
+        let _ = resolve_lookups(ctx, &mut other, true);
+        table::finish(&mut other);
+        let _ =
+            calculate(ctx, &mut other, Follow::Lookups, here, Me { name: None, file: Some(key.as_str()) });
+        other
+    } else {
+        let p = ctx
+            .peers("data")
+            .into_iter()
+            .find(|p| peer_name(p).as_deref() == Some(source))
+            .ok_or_else(|| format!("unknown source '{source}'"))?;
+        let info = parse_info(p.attr("info").unwrap_or(""), p.span.start);
+        let block = Block { span: p.span, content: p.content };
+        load_block_at(ctx, &block, &info, Follow::Lookups)
+            .map_err(|_| format!("unknown source '{source}'"))?
+            .table
+            .clone()
+    };
+    if me.name.is_none() && me.file.is_none() {
+        return Err(format!("this table needs a name for '{source}' to point at it"));
+    }
+    let mut link = None;
+    for (i, c) in other.columns.iter().enumerate() {
+        if let Some(l) = &c.from {
+            if points_here(ctx, l, me) {
+                link = Some(i);
+                break;
+            }
+        }
+    }
+    let Some(link) = link else {
+        return Err(format!("no column of '{source}' is a choice(from {})", me.wanted()));
+    };
+    let key = match other.columns.get(link).and_then(|c| c.from.as_ref()).and_then(|l| l.column.clone()) {
+        Some(k) => t.column(&k),
+        None => Some(0),
+    };
+    let Some(key) = key else {
+        let who = me.name.or(me.file).unwrap_or("");
+        return Err(format!("'{source}' points at a column '{who}' does not have"));
+    };
+    Ok(calc::RelatedTable { table: other, link, key })
 }
 
 /// The table a `from` column looks up (D111), and its key column, for calculated lookups.
@@ -749,11 +872,25 @@ fn load_block(ctx: &mut PluginCtx<'_>, b: &Block, info: &Info, follow: bool) -> 
     load_block_at(ctx, b, info, Follow::from(follow))
 }
 
-fn load_block_at(ctx: &mut PluginCtx<'_>, b: &Block, info: &Info, follow: Follow) -> Result<Rc<Loaded>, Missing> {
+fn load_block_at(
+    ctx: &mut PluginCtx<'_>,
+    b: &Block,
+    info: &Info,
+    follow: Follow,
+) -> Result<Rc<Loaded>, Missing> {
     let src = ctx.source;
     let (line_start, _) = line_around(src, b.span.start);
     let mut h = std::collections::hash_map::DefaultHasher::new();
-    (src.as_ptr() as usize, src.len(), b.span.start, b.span.end, b.content.map(|c| (c.start, c.end)), info.base, follow).hash(&mut h);
+    (
+        src.as_ptr() as usize,
+        src.len(),
+        b.span.start,
+        b.span.end,
+        b.content.map(|c| (c.start, c.end)),
+        info.base,
+        follow,
+    )
+        .hash(&mut h);
     src.get(line_start..b.span.end).unwrap_or("").hash(&mut h);
     let key = h.finish();
     if let Some(hit) = ctx.scratch().and_then(|s| s.get::<Loaded>("data-block", key)) {
@@ -763,7 +900,10 @@ fn load_block_at(ctx: &mut PluginCtx<'_>, b: &Block, info: &Info, follow: Follow
     // Working days read the document's holidays and may warn while doing so (`days_off`):
     // a load that could warn is not kept, so the warning comes every time, as before.
     let holidays = ctx.settings.values.iter().any(|(k, _)| k == "holidays");
-    let warns = follow == Follow::All && holidays && (loaded.table.columns.iter().any(|c| c.calc.is_some()) || loaded.table.records.iter().any(|r| r.cells.iter().any(|c| c.linked.is_some())));
+    let warns = follow == Follow::All
+        && holidays
+        && (loaded.table.columns.iter().any(|c| c.calc.is_some())
+            || loaded.table.records.iter().any(|r| r.cells.iter().any(|c| c.linked.is_some())));
     if !warns {
         if let Some(s) = ctx.scratch() {
             s.put("data-block", key, Rc::clone(&loaded));
@@ -812,7 +952,9 @@ fn read_block(ctx: &mut PluginCtx<'_>, b: &Block, info: &Info, level: Follow) ->
             }
         }
         table::finish(&mut t);
-        for (in_doc, f) in calculate(ctx, &mut t, level, b.span, own.as_deref()) {
+        for (in_doc, f) in
+            calculate(ctx, &mut t, level, b.span, Me { name: own.as_deref(), file: Some(key.as_str()) })
+        {
             if in_doc {
                 doc_found.push(f);
             } else {
@@ -842,12 +984,22 @@ fn read_block(ctx: &mut PluginCtx<'_>, b: &Block, info: &Info, level: Follow) ->
     let lookups = resolve_lookups(ctx, &mut t, follow);
     t.header_found.extend(lookups.into_iter().map(|(_, f)| f));
     table::finish(&mut t);
-    let calcs = calculate(ctx, &mut t, level, b.span, own.as_deref());
+    let calcs = calculate(ctx, &mut t, level, b.span, Me { name: own.as_deref(), file: None });
     t.header_found.extend(calcs.into_iter().map(|(_, f)| f));
     t.header_found.sort_by_key(|f| f.at);
     let mut found = std::mem::take(&mut t.header_found);
     found.append(&mut t.found);
-    Ok(Loaded { table: t, format, file: None, body, doc, doc_found: found, file_found: None, origin: None, worked_out: false })
+    Ok(Loaded {
+        table: t,
+        format,
+        file: None,
+        body,
+        doc,
+        doc_found: found,
+        file_found: None,
+        origin: None,
+        worked_out: false,
+    })
 }
 
 /// A query (D155): `data NAME from OTHER where TEST`. The block holds no records of its own:
@@ -873,7 +1025,11 @@ fn read_query(
         .ok_or_else(|| {
             // A query that names itself has a source of that name: say what is wrong with it.
             let itself = info.name.as_ref().is_some_and(|(n, _)| n == name);
-            missing(if itself { format!("'{name}' cannot take its records from itself") } else { format!("unknown source '{name}'") })
+            missing(if itself {
+                format!("'{name}' cannot take its records from itself")
+            } else {
+                format!("unknown source '{name}'")
+            })
         })?;
     if DEPTH.with(std::cell::Cell::get) >= 6 {
         return Err(missing(format!("'{name}' {CIRCLE}")));
@@ -904,8 +1060,13 @@ fn read_query(
     // The body's one line: types, rules and calculated columns of the query's own. On a query
     // that totals (`per`), it speaks of the totals, so it is read after them.
     let own = info.name.as_ref().map(|(n, _)| n.clone());
+    // A query that lists keeps the other source's records, so a file that holds them is its
+    // file too (D270); totals are worked out here and kept nowhere.
+    let file = if info.per.is_none() { from.file.clone() } else { None };
     let own_header = |ctx: &mut PluginCtx<'_>, t: &mut Table, doc_found: &mut Vec<Found>| {
-        let Some(l) = lines.iter().find(|l| !src.get(l.start..l.end).unwrap_or("").trim().is_empty()) else { return };
+        let Some(l) = lines.iter().find(|l| !src.get(l.start..l.end).unwrap_or("").trim().is_empty()) else {
+            return;
+        };
         let s = src.get(l.start..l.end).unwrap_or("");
         let (s, base) = match s.strip_prefix('%') {
             Some(r) => (r, l.start + 1),
@@ -913,7 +1074,7 @@ fn read_query(
         };
         *doc_found = table::apply_types(t, &table::header_line_fields(s, base));
         table::finish(t);
-        for (_, f) in calculate(ctx, t, level, b.span, own.as_deref()) {
+        for (_, f) in calculate(ctx, t, level, b.span, Me { name: own.as_deref(), file: file.as_deref() }) {
             doc_found.push(f);
         }
         doc_found.append(&mut t.header_found);
@@ -932,8 +1093,11 @@ fn read_query(
                 Ok(f) => {
                     let today = today(ctx);
                     let off = days_off(ctx, b.span);
-                    let keep: Vec<bool> =
-                        t.records.iter().map(|r| f.terms.iter().all(|(_, e)| filter::eval(e, r, &t, today, &off))).collect();
+                    let keep: Vec<bool> = t
+                        .records
+                        .iter()
+                        .map(|r| f.terms.iter().all(|(_, e)| filter::eval(e, r, &t, today, &off)))
+                        .collect();
                     let mut keep = keep.into_iter();
                     t.records.retain(|_| keep.next().unwrap_or(true));
                 }
@@ -999,7 +1163,9 @@ fn found_diags(found: &[Found]) -> Vec<Diag> {
 /// or file, one day a row, or a span to a date column called `to`. Sorted day numbers. The first
 /// view or data block of the document reports a source that cannot be read, at the `set` line.
 fn days_off(ctx: &mut PluginCtx<'_>, here: Span) -> Vec<i64> {
-    let Some(source) = ctx.settings.values.iter().rev().find(|(k, _)| k == "holidays").map(|(_, v)| v.trim().to_string()) else {
+    let Some(source) =
+        ctx.settings.values.iter().rev().find(|(k, _)| k == "holidays").map(|(_, v)| v.trim().to_string())
+    else {
         return Vec::new();
     };
     let at = set_line(ctx.source, "holidays").unwrap_or(here.start);
@@ -1029,7 +1195,11 @@ fn days_off(ctx: &mut PluginCtx<'_>, here: Span) -> Vec<i64> {
     let mut out = Vec::new();
     for r in &t.records {
         let Some(a) = day(t.cell(r, from)) else { continue };
-        let b = to.filter(|&c| c != from).and_then(|c| day(t.cell(r, c))).filter(|&b| b >= a && b - a < 400).unwrap_or(a);
+        let b = to
+            .filter(|&c| c != from)
+            .and_then(|c| day(t.cell(r, c)))
+            .filter(|&b| b >= a && b - a < 400)
+            .unwrap_or(a);
         out.extend(a..=b);
     }
     out.sort_unstable();
@@ -1142,7 +1312,11 @@ fn plan(t: &Table, spec: &Spec, base: usize, default: Kind, diags: &mut Vec<Diag
                     if is_date(c) {
                         diags.push(Diag::warn(
                             base + spec.kind_at,
-                            format!("a chart leaves out '{} {}': it is not a number column", agg.name(), name(c)),
+                            format!(
+                                "a chart leaves out '{} {}': it is not a number column",
+                                agg.name(),
+                                name(c)
+                            ),
                         ));
                     }
                 }
@@ -1160,7 +1334,12 @@ fn plan(t: &Table, spec: &Spec, base: usize, default: Kind, diags: &mut Vec<Diag
         // `group` makes lanes (D222).
         Kind::Flow => Plan {
             kind,
-            by: spec.by.or_else(|| t.columns.iter().enumerate().position(|(i, c)| matches!(c.ty, ColType::Choice(_)) && Some(i) != spec.group)),
+            by: spec.by.or_else(|| {
+                t.columns
+                    .iter()
+                    .enumerate()
+                    .position(|(i, c)| matches!(c.ty, ColType::Choice(_)) && Some(i) != spec.group)
+            }),
             to: None,
             group: spec.group,
         },
@@ -1288,7 +1467,15 @@ impl Plugin for Data {
             form_peeks(ctx, &mut t);
             t
         });
-        PluginOutput::Raw(render::render(peeked.as_ref().unwrap_or(&loaded.table), &spec, &plan, &source, &wrap, today, &off))
+        PluginOutput::Raw(render::render(
+            peeked.as_ref().unwrap_or(&loaded.table),
+            &spec,
+            &plan,
+            &source,
+            &wrap,
+            today,
+            &off,
+        ))
     }
 }
 
@@ -1318,7 +1505,11 @@ fn fill_fields(text: &str, ctx: &PluginCtx<'_>) -> String {
     while let Some(a) = rest.find("{{") {
         let Some(inside) = rest.get(a + 2..) else { break };
         let Some(b) = inside.find("}}") else { break };
-        let (Some(before), Some(name), Some(field), Some(after)) = (rest.get(..a), inside.get(..b), rest.get(a..a + 2 + b + 2), inside.get(b + 2..)) else { break };
+        let (Some(before), Some(name), Some(field), Some(after)) =
+            (rest.get(..a), inside.get(..b), rest.get(a..a + 2 + b + 2), inside.get(b + 2..))
+        else {
+            break;
+        };
         let name = name.trim();
         out.push_str(before);
         match ctx.var(name).filter(|v| !name.is_empty() && !v.trim().is_empty()) {
@@ -1362,9 +1553,7 @@ impl Plugin for View {
         let word = first.text().unwrap_or("").to_string();
         // The records, the source's name, and what its block says for all its views (D154).
         type Found = (Rc<Loaded>, Option<String>, Option<Spec>);
-        let loaded: Result<Found, Missing> = if word == "sqlite"
-            && matches!(first.tok, Tok::Word(_))
-        {
+        let loaded: Result<Found, Missing> = if word == "sqlite" && matches!(first.tok, Tok::Word(_)) {
             Err(Missing {
                 doc: Vec::new(),
                 error: Some(Diag::warn(
@@ -1378,7 +1567,13 @@ impl Plugin for View {
                     let lookups = resolve_lookups(ctx, &mut t, true);
                     t.header_found.extend(lookups.into_iter().map(|(_, f)| f));
                     table::finish(&mut t);
-                    let calcs = calculate(ctx, &mut t, Follow::All, node.span, None);
+                    let calcs = calculate(
+                        ctx,
+                        &mut t,
+                        Follow::All,
+                        node.span,
+                        Me { name: None, file: Some(key.as_str()) },
+                    );
                     t.header_found.extend(calcs.into_iter().map(|(_, f)| f));
                     t.header_found.sort_by_key(|f| f.at);
                     let mut found = std::mem::take(&mut t.header_found);
@@ -1466,7 +1661,15 @@ impl Plugin for View {
             form_peeks(ctx, &mut t);
             t
         });
-        PluginOutput::Raw(render::render(peeked.as_ref().unwrap_or(&loaded.table), &spec, &plan, &source, &wrap, today, &off))
+        PluginOutput::Raw(render::render(
+            peeked.as_ref().unwrap_or(&loaded.table),
+            &spec,
+            &plan,
+            &source,
+            &wrap,
+            today,
+            &off,
+        ))
     }
 }
 

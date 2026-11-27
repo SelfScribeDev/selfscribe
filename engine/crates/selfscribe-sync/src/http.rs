@@ -24,8 +24,18 @@ const MAX_BODY: u64 = 512 * 1024 * 1024;
 
 /// Sends one request. A status is an answer, not an error: the caller says which ones it
 /// takes (`expect`). Only a place that could not be reached is an error here.
-pub fn send(method: &str, url: &str, headers: &[(&str, &str)], body: Option<&[u8]>) -> Result<Answer, PlaceError> {
-    let agent = ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(20)).timeout_read(Duration::from_secs(120)).timeout_write(Duration::from_secs(120)).redirects(0).build();
+pub fn send(
+    method: &str,
+    url: &str,
+    headers: &[(&str, &str)],
+    body: Option<&[u8]>,
+) -> Result<Answer, PlaceError> {
+    let agent = ureq::AgentBuilder::new()
+        .timeout_connect(Duration::from_secs(20))
+        .timeout_read(Duration::from_secs(120))
+        .timeout_write(Duration::from_secs(120))
+        .redirects(0)
+        .build();
     let mut req = agent.request(method, url);
     for (k, v) in headers {
         req = req.set(k, v);
@@ -39,9 +49,15 @@ pub fn send(method: &str, url: &str, headers: &[(&str, &str)], body: Option<&[u8
         Err(ureq::Error::Transport(t)) => return Err(PlaceError::Offline(t.to_string())),
     };
     let status = resp.status();
-    let headers = ["etag", "last-modified", "content-length", "location", "www-authenticate"].iter().filter_map(|h| resp.header(h).map(|v| ((*h).to_string(), v.to_string()))).collect();
+    let headers = ["etag", "last-modified", "content-length", "location", "www-authenticate"]
+        .iter()
+        .filter_map(|h| resp.header(h).map(|v| ((*h).to_string(), v.to_string())))
+        .collect();
     let mut body = Vec::new();
-    resp.into_reader().take(MAX_BODY).read_to_end(&mut body).map_err(|e| PlaceError::Offline(e.to_string()))?;
+    resp.into_reader()
+        .take(MAX_BODY)
+        .read_to_end(&mut body)
+        .map_err(|e| PlaceError::Offline(e.to_string()))?;
     Ok(Answer { status, body, headers })
 }
 
@@ -50,8 +66,13 @@ pub fn expect(answer: Answer, ok: &[u16], what: &str) -> Result<Answer, PlaceErr
     if ok.contains(&answer.status) {
         return Ok(answer);
     }
-    let said: String = String::from_utf8_lossy(&answer.body).chars().filter(|c| !c.is_control()).take(160).collect();
-    let detail = if said.trim().is_empty() { format!("{what}: status {}", answer.status) } else { format!("{what}: status {} ({})", answer.status, said.trim()) };
+    let said: String =
+        String::from_utf8_lossy(&answer.body).chars().filter(|c| !c.is_control()).take(160).collect();
+    let detail = if said.trim().is_empty() {
+        format!("{what}: status {}", answer.status)
+    } else {
+        format!("{what}: status {} ({})", answer.status, said.trim())
+    };
     Err(match answer.status {
         401 | 403 => PlaceError::Auth(detail),
         404 | 410 => PlaceError::NotFound(what.to_string()),
@@ -116,8 +137,12 @@ fn unescape(text: &str) -> String {
             Some("gt") => Some('>'),
             Some("quot") => Some('"'),
             Some("apos") => Some('\''),
-            Some(n) if n.starts_with("#x") => n.get(2..).and_then(|h| u32::from_str_radix(h, 16).ok()).and_then(char::from_u32),
-            Some(n) if n.starts_with('#') => n.get(1..).and_then(|d| d.parse::<u32>().ok()).and_then(char::from_u32),
+            Some(n) if n.starts_with("#x") => {
+                n.get(2..).and_then(|h| u32::from_str_radix(h, 16).ok()).and_then(char::from_u32)
+            }
+            Some(n) if n.starts_with('#') => {
+                n.get(1..).and_then(|d| d.parse::<u32>().ok()).and_then(char::from_u32)
+            }
             _ => None,
         };
         if let (Some(c), Some(e)) = (known, end) {

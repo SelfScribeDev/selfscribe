@@ -40,7 +40,9 @@ fn fill(out: &mut String, template: &[TPart], src: &str, caps: Option<&Caps>) {
             TPart::Lit(s) => out.push_str(s),
             TPart::Slot(n) => {
                 if let Some(s) = caps.and_then(|c| c.slot(*n)) {
-                    out.push_str(src.get(s.start..s.end).unwrap_or("").trim_matches(|c| c == ' ' || c == '\t'));
+                    out.push_str(
+                        src.get(s.start..s.end).unwrap_or("").trim_matches(|c| c == ' ' || c == '\t'),
+                    );
                 }
             }
         }
@@ -131,11 +133,16 @@ mod tests {
     }
 
     fn find<'n>(nodes: &'n [Node], target: &str) -> Option<&'n Node> {
-        nodes.iter().find_map(|n| if n.target.as_str() == target { Some(n) } else { find(&n.children, target) })
+        nodes
+            .iter()
+            .find_map(|n| if n.target.as_str() == target { Some(n) } else { find(&n.children, target) })
     }
 
     fn body_text(n: &Node) -> String {
-        assert!(matches!(n.children.as_slice(), [t] if t.kind == NodeKind::Text), "not one text child: {n:?}");
+        assert!(
+            matches!(n.children.as_slice(), [t] if t.kind == NodeKind::Text),
+            "not one text child: {n:?}"
+        );
         n.text_content()
     }
 
@@ -218,10 +225,14 @@ mod tests {
     fn shared_through_use_and_replaced_by_the_document() {
         let book = format!("~~~ selfscribe\n{PIPELINE}~~~\n");
         let body = "``` pipeline\napi > db\n```\n";
-        let d = parse_with(&format!("~~~ selfscribe\nuse notation.self\n~~~\n{body}"), &[("notation.self", &book)]);
+        let d = parse_with(
+            &format!("~~~ selfscribe\nuse notation.self\n~~~\n{body}"),
+            &[("notation.self", &book)],
+        );
         assert_eq!(diags(&d), Vec::<String>::new());
         assert_eq!(body_text(find(&d.nodes, "flow").unwrap()), "set direction=LR\napi -> db moving\n");
-        let mine = "use notation.self\nrewrite block ``` pipeline ... ``` -> flow\n  line  _1 > _2  ->  _1 --> _2";
+        let mine =
+            "use notation.self\nrewrite block ``` pipeline ... ``` -> flow\n  line  _1 > _2  ->  _1 --> _2";
         let d = parse_with(&format!("~~~ selfscribe\n{mine}\n~~~\n{body}"), &[("notation.self", &book)]);
         assert_eq!(body_text(find(&d.nodes, "flow").unwrap()), "api --> db\n");
         assert!(d.table.rules.first().is_some_and(|r| r.overridden_by == Some(2)));
@@ -234,7 +245,10 @@ mod tests {
         let line = "x".repeat(1000);
         let body = std::iter::repeat(line.as_str()).take(8).collect::<Vec<_>>().join("\n");
         let d = parse(&format!("~~~ selfscribe\n{rules}\n~~~\n``` big\n{body}\n```\n"));
-        assert_eq!(diags(&d), vec!["warning 5:1 this block rewritten is longer than 1024 KiB, so it is read as written"]);
+        assert_eq!(
+            diags(&d),
+            vec!["warning 5:1 this block rewritten is longer than 1024 KiB, so it is read as written"]
+        );
         let n = find(&d.nodes, "pre").unwrap();
         assert_eq!(body_text(n), format!("{body}\n"));
         assert!(n.attr("data-self-rewrite").is_none());

@@ -24,18 +24,15 @@ matter.
 
 ## Picks from someone without the app
 
-```data inbox plain
-player:choice(Nan|Ana|Tom|Priya|Jo|Sam) required,match:choice(M13|M14) required help 'M13 is Brazil v Spain and M14 is Argentina v Uruguay',home goals:number min 0 required,away goals:number min 0 required
-Jo,M14,1,2
-```
+The form above is the form for everyone else too. Run one of these from the command palette,
+and each pick that comes back is a line at the end of `data/picks.csv`, counted at once.
 
-This small table is the form for everyone else, and Jo's pick came in through it. Cut its
-lines and paste them at the end of `data/picks.csv`, and they count. Before each round,
-change `M13|M14` to the matches that are open.
+- **A page to send.** **Save a table's form as a page…** saves one file that opens in any browser, on a phone too. Its **Get the answers** button gives a .csv: paste its lines at the end of `data/picks.csv`.
+- **A link at home.** In the desktop app, **Share a table's form on your network…** gives an address. Anyone on your Wi-Fi opens it, and each pick is added to the file as they send it.
+- **From anywhere.** While the form is shared, **Collect answers: the shared form from anywhere…** opens it through a Cloudflare Tunnel. **Collect answers: always on, with Cloudflare…** keeps it on your own Cloudflare account, even while your computer is off.
 
-- **A page to send.** Run **Save a table's form as a page…** from the command palette. It saves one file that opens in any browser, on a phone too. Its **Get the answers** button gives a .csv: paste its lines under this table.
-- **A link at home.** In the desktop app, run **Share a table's form on your network…**. Anyone on your Wi-Fi opens the address, and each pick lands in this table as they send it.
-- **From anywhere.** While the form is shared, **Reach the shared form from anywhere…** opens it through a Cloudflare Tunnel. **Put a table's form online…** keeps it on your own Cloudflare account, even while your computer is off.
+On the page, the player and the match are lists to pick from: the names in `data/players.csv`
+and the matches in `data/matches.csv`, as they are when the form is made.
 
 There is one form for everyone, not a link per person. Anyone with the address can send a
 pick under any name, so share it with the family only.
@@ -49,5 +46,6 @@ view: data/picks.csv as table sort match desc columns player, match, pick, point
 ## How this screen works
 
 The form is a view of `data/picks.csv`. Saving it adds a line to the file, and the pick shows
-on the Matches screen at once. `match` picks from the matches in `data/matches.csv`, and a
-pick's points stay empty until its match is over.
+on the Matches screen at once. `player` picks from the names in `data/players.csv` and
+`match` from the matches in `data/matches.csv`. A pick's points stay empty until its match is
+over.

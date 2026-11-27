@@ -147,17 +147,26 @@ pub fn style_block(css: &str) -> String {
     format!("<style>\n{}</style>\n", css.replace("</", "<\\/"))
 }
 
-/// A full HTML page (`--standalone`). `head_css` is a `<style>` block or `<link>`, or empty.
-/// With `page_class` (a document style, D79) the body is the styled page and the document
-/// sits in `<main class="self-doc">`; so does one whose CSS needs it (`in_doc`: a palette or
-/// class styles).
-pub fn standalone(title: &str, head_css: &str, body: &str, page_class: Option<&str>, in_doc: bool) -> String {
+/// A full HTML page (`--standalone`). `head_css` is a `<style>` block or `<link>`, or empty,
+/// and whatever else the head holds. With `page_class` (a document style, D79) the body is the
+/// styled page and the document sits in `<main class="self-doc">`; so does one whose CSS needs
+/// it (`in_doc`: a palette or class styles). `body_attrs` is written into the body tag as it is
+/// (`" data-self-static"`), and is empty for every page but a printed one.
+pub fn standalone_page(
+    title: &str,
+    head_css: &str,
+    body: &str,
+    page_class: Option<&str>,
+    in_doc: bool,
+    body_attrs: &str,
+) -> String {
     let body = match page_class {
-        Some(class) => {
-            format!("<body class=\"{}\">\n<main class=\"self-doc\">\n{body}</main>\n", escape_html(class))
-        }
-        None if in_doc => format!("<body>\n<main class=\"self-doc\">\n{body}</main>\n"),
-        None => format!("<body>\n{body}"),
+        Some(class) => format!(
+            "<body class=\"{}\"{body_attrs}>\n<main class=\"self-doc\">\n{body}</main>\n",
+            escape_html(class)
+        ),
+        None if in_doc => format!("<body{body_attrs}>\n<main class=\"self-doc\">\n{body}</main>\n"),
+        None => format!("<body{body_attrs}>\n{body}"),
     };
     format!(
         "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n\

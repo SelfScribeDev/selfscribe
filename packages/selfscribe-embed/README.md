@@ -145,6 +145,21 @@ const editor = mountFlow(document.getElementById('canvas'), await load(), {
 });
 ```
 
+## Draw a page the engine wrote
+
+`hydrate.js` draws every chart, diagram, score and data view on a page of the engine's own
+HTML, as the app does when it exports a page. `self render --plugins` and `self pdf` link it
+for you. On a page of your own, add it at the end:
+
+```html
+<script src="selfscribe-embed/hydrate.js" defer></script>
+```
+
+It is one classic script with everything inside (8.6 MB, 2.6 MB compressed), so it works on a
+page opened straight from the disk, where browsers refuse module scripts. When every block
+is drawn it sets `data-self-ready` on `<html>`. `plugins.txt` beside it lists the plugin
+names to give the engine (`plugins` in `parse`), so their blocks are left for it to draw.
+
 ## What a tag can and cannot do
 
 - A block's text is drawn as text and SVG; it never runs as script. A whole document is read

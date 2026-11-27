@@ -102,14 +102,23 @@ fn the_name_is_written_by_a_group_a_split_or_a_class_attribute() {
         ("inline ~_~ -> span class=\"x box\"", "span.box", "~a~\n"),
         ("inline ~_~ -> span class=box", "span.box", "~a~\n"),
     ] {
-        let src = format!("~~~ selfscribe\nline !! _ -> div {{ color: red }} as box\n{other}\n~~~\n!! own\n\n{body}");
+        let src = format!(
+            "~~~ selfscribe\nline !! _ -> div {{ color: red }} as box\n{other}\n~~~\n!! own\n\n{body}"
+        );
         let (out, diags) = render(&src);
-        assert_eq!(styled_by(&out, 2), vec![strings(&["box", "self-r1"])], "{other}\n{}\n{}", out.css, out.html);
+        assert_eq!(
+            styled_by(&out, 2),
+            vec![strings(&["box", "self-r1"])],
+            "{other}\n{}\n{}",
+            out.css,
+            out.html
+        );
         assert_eq!(diags.len(), 1, "{diags:?}");
         assert!(diags[0].starts_with(&format!("info 2:1 the style of rule 'box' is for its own elements only; '{on}' from the rule at line 3 ")), "{diags:?}");
     }
     // A slot in `class=` is not a name the rule writes.
-    let src = "~~~ selfscribe\nline !! _ -> div { color: red } as box\ninline ~_~ -> span class=_1\n~~~\n!! own\n";
+    let src =
+        "~~~ selfscribe\nline !! _ -> div { color: red } as box\ninline ~_~ -> span class=_1\n~~~\n!! own\n";
     let (out, diags) = render(src);
     assert_eq!(out.css, "/* document.self:2 */\n.box { color: red }\n");
     assert!(diags.is_empty(), "{diags:?}");
@@ -117,9 +126,11 @@ fn the_name_is_written_by_a_group_a_split_or_a_class_attribute() {
 
 #[test]
 fn a_rule_of_an_imported_rulebook_counts() {
-    let resolver = |key: &str| (key == "house.self").then(|| "~~~ selfscribe\nline ?? _ -> div.box\n~~~\n".to_string());
+    let resolver =
+        |key: &str| (key == "house.self").then(|| "~~~ selfscribe\nline ?? _ -> div.box\n~~~\n".to_string());
     let options = ParseOptions { resolver: Some(&resolver), ..ParseOptions::default() };
-    let src = "~~~ selfscribe\nuse ./house.self\nline !! _ -> div { color: red } as box\n~~~\n!! own\n?? theirs\n";
+    let src =
+        "~~~ selfscribe\nuse ./house.self\nline !! _ -> div { color: red } as box\n~~~\n!! own\n?? theirs\n";
     let d = crate::parse(src, &options);
     let out = crate::render_html(&d);
     assert_eq!(out.html, "<div class=\"box self-r2\">own</div>\n<div class=\"box\">theirs</div>\n");

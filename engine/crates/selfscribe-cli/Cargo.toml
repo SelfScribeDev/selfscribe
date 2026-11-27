@@ -1,6 +1,6 @@
 [package]
 name = "selfscribe-cli"
-description = "The `self` command: render, check, fmt, watch, serve --stdio."
+description = "The `self` command: render, check, fmt, watch, pdf, serve --stdio."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

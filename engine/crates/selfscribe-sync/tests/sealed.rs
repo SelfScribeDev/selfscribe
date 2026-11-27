@@ -11,7 +11,11 @@ use std::sync::atomic::{AtomicU32, Ordering};
 static NEXT: AtomicU32 = AtomicU32::new(0);
 
 fn temp() -> PathBuf {
-    let root = std::env::temp_dir().join(format!("selfscribe-sync-sealed-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::SeqCst)));
+    let root = std::env::temp_dir().join(format!(
+        "selfscribe-sync-sealed-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::SeqCst)
+    ));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).unwrap();
     root
@@ -28,7 +32,12 @@ fn open(there: &Path, passphrase: &str) -> Result<Sealed, PlaceError> {
 }
 
 fn run(here: &Path, place: &mut dyn Place, id: &str) -> selfscribe_sync::Report {
-    let opt = Options { place: "the vault".into(), today: "2026-11-17".into(), waits: vec![], ..Options::default() };
+    let opt = Options {
+        place: "the vault".into(),
+        today: "2026-11-17".into(),
+        waits: vec![],
+        ..Options::default()
+    };
     sync(&mut Folder::new(here), place, &here.join(".selfscribe/sync").join(id), &opt, &mut |_| {}).unwrap()
 }
 
@@ -58,7 +67,10 @@ fn the_place_holds_nothing_it_can_read_and_another_computer_reads_it_all() {
     // Another computer, the same passphrase: the same folder.
     let mut again = open(&there, "correct horse").unwrap();
     assert_eq!(run(&other, &mut again, "vault").count(What::Downloaded), 2);
-    assert_eq!(fs::read_to_string(other.join("clients/Harbour Co.self")).unwrap(), "# Harbour Co\nRate 80, secret terms\n");
+    assert_eq!(
+        fs::read_to_string(other.join("clients/Harbour Co.self")).unwrap(),
+        "# Harbour Co\nRate 80, secret terms\n"
+    );
     // An edit there reaches here, and a second run has nothing to do.
     put(&other.join("plan.self"), "# The plan, changed\n");
     assert_eq!(run(&other, &mut again, "vault").count(What::Uploaded), 1);
@@ -79,7 +91,8 @@ fn a_wrong_passphrase_opens_nothing_and_a_changed_file_is_not_read() {
     assert!(matches!(open(&there, ""), Err(PlaceError::Auth(_))));
 
     // Someone with the place in their hands flips one byte of the file.
-    let sealed = Folder::new(&there).list().unwrap().into_iter().find(|e| e.path != "selfscribe-seal.json").unwrap();
+    let sealed =
+        Folder::new(&there).list().unwrap().into_iter().find(|e| e.path != "selfscribe-seal.json").unwrap();
     let at = there.join(&sealed.path);
     let mut bytes = fs::read(&at).unwrap();
     let middle = bytes.len() / 2;

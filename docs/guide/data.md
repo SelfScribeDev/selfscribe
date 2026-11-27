@@ -246,9 +246,38 @@ Survey, Harbour Co, 12
 `avg(jobs.hours)` takes their average and `count(jobs)` counts them. The other table needs a
 `choice(from clients.…)` column, so the link is written where you can see it.
 
+When the rows are in a file of the folder, name the file in double quotes:
+
+````
+name, points = sum("data/picks.csv".points), picks = count("data/picks.csv")
+````
+
+That is the first line of `data/players.csv`. Each pick in `data/picks.csv` names its player
+with `player:choice(from data/players.csv)`, so the link points at the players' file. A block
+that reads a file (`data players from data/players.csv`) is that file: a `choice(from
+data/players.csv)` column points at it too. The picks' own calculated columns are worked out
+first, so a pick's points count.
+
 A calculated column shows in every view, sorts and filters like any other (`filter due <
 today+1w`), and can be a calendar's or a timeline's date. You cannot type in it: change the
 columns it comes from.
+
+### Keep a helper column out of sight
+
+A column that is there only for others to read, such as `guess` below, takes `hidden` after
+its sum:
+
+````
+```data picks
+player, home:number, away:number, guess = if(home > away; 'home'; 'away') hidden, points = if(guess = 'home'; 3; 0)
+Ana, 2, 1
+```
+````
+
+A view leaves `guess` out unless its `columns` names it. After a sum you can also write
+`readonly`, `help 'TEXT'` and `if TEST`, which say how the column shows. Rules about what is
+typed, such as `required` or `default`, do not apply: the column is said to be calculated,
+and the rule is dropped.
 
 ## Rules for a column
 
@@ -275,7 +304,8 @@ Brief, todo, 2026-10-01, , 1
 
 A column needs a type to carry rules: write `:text` for plain text. A view that refuses a
 change says why under itself ("task is required."). Text you type by hand is not stopped; it
-is underlined, with the same reason.
+is underlined, with the same reason. A calculated column takes its rules after its sum:
+`total = hours * rate hidden` (see [Keep a helper column out of sight](#keep-a-helper-column-out-of-sight)).
 
 ### When something changes, set something else
 
@@ -779,9 +809,18 @@ They fill it in as often as they like, then press **Get the answers**, which sav
 `.csv`. Its first line is your table's own, so when it comes back you paste its records
 into the table (Manager → Data → New → Text you paste, or under the table's last line).
 
-The page keeps to `required`, `min`, `max` and `pattern`. It does not have fields shown
-on a test, choices read from another table, or lines of records, and it sends nothing by
-itself: the file comes back by mail or a shared folder.
+The page keeps to `required`, `min`, `max` and `pattern`. A choice from another table
+(`client:choice(from clients.name)`) is a list of that table's values as they are when the
+page is made. The page does not have fields shown on a test or lines of records, and it sends
+nothing by itself: the file comes back by mail or a shared folder.
+
+### A form for a table kept in a file
+
+When the table is a `.csv` file the document shows, put the caret on the line that shows it,
+`view: data/picks.csv as table`, and run any of the form commands below. The form asks for
+the file's columns, and each answer is a line at the end of the file. A document with no table
+of its own makes the form of the first `.csv` file it shows. Answers that come back as a
+`.csv` page paste at the end of the file.
 
 ### A form people nearby fill in from a link
 
@@ -789,7 +828,7 @@ In the desktop app, put the caret in a table and run **Share a table's form on y
 network…**. It gives an address such as `http://192.168.1.20:47420/live/K7M2QX` and
 copies it. Anyone on the same Wi-Fi or network opens it in a browser, on a phone too,
 fills the form in and presses **Send**. Each answer is added to the table as a record
-while you watch.
+while you watch, or to the end of the table's file when the table is a file.
 
 Windows may ask once whether Selfscribe may be reached on private networks: say yes.
 Sharing ends when you run **Stop sharing the form** or close the document. Whoever has the
@@ -798,8 +837,8 @@ across the internet.
 
 ### The same form from anywhere, through a Cloudflare Tunnel
 
-While a form is shared, press **Also reach it from anywhere…** on the notice, or run **Reach
-the shared form from anywhere…**. Choose how, then press **Reach it from anywhere**. The
+While a form is shared, press **Also reach it from anywhere…** on the notice, or run **Collect
+answers: the shared form from anywhere…**. Choose how, then press **Reach it from anywhere**. The
 dialog shows the public address, copies it, and counts the answers that came through it.
 
 - **Quick, no account.** The address looks like
@@ -817,7 +856,7 @@ downloads it.
 Answers arrive only while this app is open and the form is shared. Nothing is kept on any
 server: each answer goes straight into your document. **Stop the tunnel**, **Stop sharing**, closing
 the document and quitting the app all stop `cloudflared`. For a form that must stay up while
-your computer is off, use **Put a table's form online…** instead.
+your computer is off, use **Collect answers: always on, with Cloudflare…** instead.
 
 **What the internet can reach.** Only the form's page and its answers come through the tunnel.
 The live-document sharing of this app does not. Each answer is checked before it reaches the
@@ -829,10 +868,10 @@ document:
 
 ### A form anyone can fill in, online
 
-In the desktop app, put the caret in a table and run **Put a table's form online…**. The form
-goes to a public address on your own Cloudflare account, such as
+In the desktop app, put the caret in a table and run **Collect answers: always on, with
+Cloudflare…**. The form goes to a public address on your own Cloudflare account, such as
 `https://harbour-signup-form.pages.dev`. Anyone with the address fills it in, from anywhere,
-and each answer comes back to the table as a record.
+and each answer comes back to the table as a record, or as a line at the end of its file.
 
 The first time, make a Cloudflare API token with **Account › Cloudflare Pages › Edit** and
 **Account › D1 › Edit**, paste it with your **Account ID**, and press **Put online**. The free
@@ -1014,7 +1053,9 @@ More:
 ## Data kept in files
 
 In a folder, a view can show a `.csv`, `.tsv` or `.json` file next to the document:
-`view: expenses.csv as table sum amount`. Edits go back into that file.
+`view: expenses.csv as table sum amount`. Edits go back into that file. A table in a file
+can total another file's rows (`sum("data/picks.csv".points)`), and the form commands make a
+form of a `.csv` file whose line the caret is on.
 
 The **Data** section of the Manager lists the data files of the folder, with how many
 records each holds and its columns. **Show it here** writes the `view:` line for you.

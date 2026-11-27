@@ -2,6 +2,12 @@
 //!
 //! Accepts `--name`, `--name value`, `--name=value`, `-x`, `-x value`, `-` as a positional
 //! (stdin) and `--` to end options. Every command also accepts `-h` / `--help`.
+//!
+//! A folder option (`--plugins[=DIR]`) is a flag that may name a folder: `--plugins=DIR`, or
+//! `--plugins DIR` when the next word is a folder that exists. A command's FILE is a file, so
+//! the two never read the same.
+
+use std::path::Path;
 
 use crate::error::CliError;
 
@@ -14,17 +20,24 @@ pub struct Opt {
     pub short: Option<char>,
     /// Whether the option takes a value.
     pub value: bool,
+    /// A flag that may name a folder (see the module comment). Its value is empty when it does not.
+    pub folder: bool,
 }
 
 impl Opt {
     /// A flag without a value.
     pub const fn flag(long: &'static str) -> Self {
-        Opt { long, short: None, value: false }
+        Opt { long, short: None, value: false, folder: false }
     }
 
     /// An option with a value.
     pub const fn value(long: &'static str) -> Self {
-        Opt { long, short: None, value: true }
+        Opt { long, short: None, value: true, folder: false }
+    }
+
+    /// A flag that may name a folder: `--name`, `--name=DIR`, or `--name DIR` for a folder that exists.
+    pub const fn folder(long: &'static str) -> Self {
+        Opt { long, short: None, value: false, folder: true }
     }
 
     /// Adds a one-letter alias.
@@ -53,7 +66,7 @@ impl Parsed {
     }
 }
 
-const HELP: Opt = Opt { long: "help", short: Some('h'), value: false };
+const HELP: Opt = Opt { long: "help", short: Some('h'), value: false, folder: false };
 
 /// Parses `args` (the words after the command name) against `spec`.
 pub fn parse(args: &[String], spec: &[Opt]) -> Result<Parsed, CliError> {
@@ -61,7 +74,7 @@ pub fn parse(args: &[String], spec: &[Opt]) -> Result<Parsed, CliError> {
     let find_short =
         |c: char| spec.iter().chain(std::iter::once(&HELP)).find(|o| o.short == Some(c)).copied();
     let mut out = Parsed::default();
-    let mut it = args.iter();
+    let mut it = args.iter().peekable();
     while let Some(arg) = it.next() {
         if arg == "--" {
             out.positionals.extend(it.by_ref().cloned());
@@ -94,6 +107,17 @@ pub fn parse(args: &[String], spec: &[Opt]) -> Result<Parsed, CliError> {
                 }
             };
             out.opts.push((opt.long, value));
+        } else if opt.folder {
+            let value = match inline {
+                Some(v) => v,
+                None => match it.peek() {
+                    Some(next) if !next.starts_with('-') && Path::new(next.as_str()).is_dir() => {
+                        it.next().cloned().unwrap_or_default()
+                    }
+                    _ => String::new(),
+                },
+            };
+            out.opts.push((opt.long, value));
         } else if inline.is_some() {
             return Err(CliError::Usage(format!("{shown} takes no value")));
         } else {
@@ -124,6 +148,38 @@ mod tests {
         assert_eq!(p.value("css"), Some("inline"));
         assert_eq!(p.value("output"), Some("out.html"));
         assert!(p.has("help"));
+    }
+
+    #[test]
+    fn a_folder_option_takes_a_folder_only() {
+        const SPEC: &[Opt] = &[Opt::folder("plugins"), Opt::value("output").short('o')];
+        let dir = std::env::temp_dir();
+        let dir_s = dir.to_string_lossy().into_owned();
+        let file = dir.join("selfscribe-args-test-file.self");
+        std::fs::write(&file, "x").unwrap();
+        let file_s = file.to_string_lossy().into_owned();
+        // Bare: on, with no folder; the next word is the document, not a folder.
+        let p = parse(&[s("--plugins"), file_s.clone()], SPEC).unwrap();
+        assert!(p.has("plugins"));
+        assert_eq!(p.value("plugins"), Some(""));
+        assert_eq!(p.positionals, vec![file_s.clone()]);
+        // A folder that exists is taken, with a space or with `=`.
+        let p = parse(&[file_s.clone(), s("--plugins"), dir_s.clone(), s("-o"), s("x.html")], SPEC).unwrap();
+        assert_eq!(p.value("plugins"), Some(dir_s.as_str()));
+        assert_eq!(p.positionals, vec![file_s.clone()]);
+        let p = parse(&[format!("--plugins={dir_s}")], SPEC).unwrap();
+        assert_eq!(p.value("plugins"), Some(dir_s.as_str()));
+        // A folder that does not exist is a positional; an option after it stays an option.
+        let p = parse(&words("--plugins no-such-folder-here -o out.html"), SPEC).unwrap();
+        assert_eq!((p.value("plugins"), p.value("output")), (Some(""), Some("out.html")));
+        assert_eq!(p.positionals, vec!["no-such-folder-here"]);
+        let p = parse(&words("--plugins -o out.html"), SPEC).unwrap();
+        assert_eq!((p.value("plugins"), p.value("output")), (Some(""), Some("out.html")));
+        let _ = std::fs::remove_file(&file);
+    }
+
+    fn s(text: &str) -> String {
+        text.to_string()
     }
 
     #[test]

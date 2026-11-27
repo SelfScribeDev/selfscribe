@@ -1,0 +1,4 @@
+player:choice(from 161-players.csv),guess:number,goals:number,points = if(guess = goals; 3; 0)
+Nan,2,2
+Ana,1,2
+Nan,0,0

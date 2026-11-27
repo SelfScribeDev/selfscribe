@@ -40,6 +40,12 @@ Settings › App and updates › Updates.
 Every platform gets each release at the same time, built from the same source. Each release
 lists what changed.
 
+## Make pages and PDFs from the command line
+
+`selfscribe-cli`, in the same release, has one zip for Windows, macOS and Linux. Unzip it
+anywhere and run `self pdf report.self`. [The command line](./guide-command-line.html) shows
+the rest.
+
 ## Use the engine in your own code
 
 The engine alone, as WebAssembly with its JavaScript, is `selfscribe-wasm` in the same release.

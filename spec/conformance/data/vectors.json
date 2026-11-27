@@ -97,6 +97,21 @@
       ["concat('it''s '; name)", ["it's a", "it's b", "it's c"]]
     ]
   },
+  "calcRules": [
+    ["a + b hidden", "a + b", "hidden"],
+    ["if(\"home goals\" > 0; 'home'; 'away') hidden help 'Who wins'", "if(\"home goals\" > 0; 'home'; 'away')", "hidden help 'Who wins'"],
+    ["sum(\"data/picks.csv\".points) readonly", "sum(\"data/picks.csv\".points)", "readonly"],
+    ["start + 3w hidden", "start + 3w", "hidden"],
+    ["n * 2 if done", "n * 2", "if done"],
+    ["hidden", "hidden", null],
+    ["a + hidden", "a + hidden", null],
+    ["a and hidden", "a and hidden", null],
+    ["client.hidden", "client.hidden", null],
+    ["concat('a hidden'; b)", "concat('a hidden'; b)", null],
+    ["min(a; b)", "min(a; b)", null],
+    ["if(a; hidden; b)", "if(a; hidden; b)", null],
+    ["'open hidden", "'open hidden", null]
+  ],
   "filters": {
     "columns": "name, n:number, d:date, ok:bool, s:choice(lo|mid|hi), tags:list, u:url",
     "records": [

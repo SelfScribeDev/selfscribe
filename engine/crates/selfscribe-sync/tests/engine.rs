@@ -17,7 +17,11 @@ struct World {
 
 impl World {
     fn new() -> World {
-        let root = std::env::temp_dir().join(format!("selfscribe-sync-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::SeqCst)));
+        let root = std::env::temp_dir().join(format!(
+            "selfscribe-sync-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::SeqCst)
+        ));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(root.join("here")).unwrap();
         fs::create_dir_all(root.join("there")).unwrap();
@@ -50,7 +54,8 @@ fn put(at: &Path, text: &str) {
     fs::create_dir_all(at.parent().unwrap()).unwrap();
     fs::write(at, text).unwrap();
     // A later write of the same length must not look like the same file.
-    let later = std::time::SystemTime::now() + std::time::Duration::from_millis(u64::from(NEXT.fetch_add(1, Ordering::SeqCst)) * 10);
+    let later = std::time::SystemTime::now()
+        + std::time::Duration::from_millis(u64::from(NEXT.fetch_add(1, Ordering::SeqCst)) * 10);
     fs::File::options().write(true).open(at).unwrap().set_modified(later).unwrap();
 }
 
@@ -146,7 +151,10 @@ fn what_both_changed_is_merged_or_both_kept() {
     let r = w.run();
     assert_eq!(did(&r), vec![("clash.self".into(), What::Conflict), ("tasks.self".into(), What::Merged)]);
     let merged = "```data tasks\ntask, done\nWater, yes\nBook, no\nRenew, no\n```\n";
-    assert_eq!((read(&w.here("tasks.self")), read(&w.there("tasks.self"))), (merged.to_string(), merged.to_string()));
+    assert_eq!(
+        (read(&w.here("tasks.self")), read(&w.there("tasks.self"))),
+        (merged.to_string(), merged.to_string())
+    );
     // The folder keeps its own; the other version is beside it; the place has both.
     let copy = "clash (from the NAS 2026-11-17).self";
     assert_eq!(r.done[0].note, format!("the other version is kept as {copy}"));
@@ -261,7 +269,8 @@ fn a_place_that_drops_out_is_asked_again_and_one_file_failing_does_not_stop_the_
     let mut folder = Folder::new(w.root.join("here"));
     // Two failures, then it answers: with two more tries allowed, everything goes through.
     let mut place = Shaky { inner: Folder::new(w.root.join("there")), fails: 2, asked: 0, stray: false };
-    let r = sync(&mut folder, &mut place, &state, &Options { waits: vec![1, 1], ..options() }, &mut |_| {}).unwrap();
+    let r = sync(&mut folder, &mut place, &state, &Options { waits: vec![1, 1], ..options() }, &mut |_| {})
+        .unwrap();
     assert_eq!(r.count(What::Uploaded), 2);
     // With no further tries, the first file fails, the second is still sent, and the next
     // run sends the first.
@@ -269,7 +278,13 @@ fn a_place_that_drops_out_is_asked_again_and_one_file_failing_does_not_stop_the_
     put(&w.here("d.self"), "d\n");
     let mut place = Shaky { inner: Folder::new(w.root.join("there")), fails: 0, asked: 0, stray: false };
     place.fails = 0;
-    let listed = sync(&mut folder, &mut Shaky { inner: Folder::new(w.root.join("there")), fails: 1, asked: 0, stray: false }, &state, &options(), &mut |_| {});
+    let listed = sync(
+        &mut folder,
+        &mut Shaky { inner: Folder::new(w.root.join("there")), fails: 1, asked: 0, stray: false },
+        &state,
+        &options(),
+        &mut |_| {},
+    );
     assert_eq!(listed, Err(SyncError::Place(PlaceError::Offline("no route".into()))));
     let r = sync(&mut folder, &mut place, &state, &options(), &mut |_| {}).unwrap();
     assert_eq!(did(&r), vec![("c.self".into(), What::Uploaded), ("d.self".into(), What::Uploaded)]);
@@ -281,7 +296,8 @@ fn a_place_is_not_followed_out_of_the_folder() {
     put(&w.there("ok.self"), "ok\n");
     let mut folder = Folder::new(w.root.join("here"));
     let mut place = Shaky { inner: Folder::new(w.root.join("there")), fails: 0, asked: 0, stray: true };
-    let r = sync(&mut folder, &mut place, &w.root.join("here/.selfscribe/sync/nas"), &options(), &mut |_| {}).unwrap();
+    let r = sync(&mut folder, &mut place, &w.root.join("here/.selfscribe/sync/nas"), &options(), &mut |_| {})
+        .unwrap();
     assert_eq!(did(&r), vec![("ok.self".into(), What::Downloaded)]);
     assert!(!w.root.join("outside.self").exists());
 }

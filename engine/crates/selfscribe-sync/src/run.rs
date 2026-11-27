@@ -50,7 +50,13 @@ pub struct Options {
 
 impl Default for Options {
     fn default() -> Options {
-        Options { dry_run: false, allow_many_removals: false, place: "the other place".into(), today: String::new(), waits: vec![300, 1500, 4000] }
+        Options {
+            dry_run: false,
+            allow_many_removals: false,
+            place: "the other place".into(),
+            today: String::new(),
+            waits: vec![300, 1500, 4000],
+        }
     }
 }
 
@@ -112,7 +118,9 @@ impl fmt::Display for SyncError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             SyncError::Place(e) => write!(f, "{e}"),
-            SyncError::ManyRemovals(n) => write!(f, "this would remove {n} files, more than half of them: nothing was removed"),
+            SyncError::ManyRemovals(n) => {
+                write!(f, "this would remove {n} files, more than half of them: nothing was removed")
+            }
             SyncError::State(m) => write!(f, "the record of the last sync: {m}"),
         }
     }
@@ -145,8 +153,12 @@ impl State {
     fn load(dir: &Path) -> Result<State, SyncError> {
         let file = dir.join("manifest.json");
         let manifest = match fs::read_to_string(&file) {
-            Ok(text) => serde_json::from_str(&text).map_err(|e| SyncError::State(format!("{} does not read ({e}); remove it to start again", file.display())))?,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Manifest { version: 1, files: BTreeMap::new() },
+            Ok(text) => serde_json::from_str(&text).map_err(|e| {
+                SyncError::State(format!("{} does not read ({e}); remove it to start again", file.display()))
+            })?,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                Manifest { version: 1, files: BTreeMap::new() }
+            }
             Err(e) => return Err(SyncError::State(format!("{}: {e}", file.display()))),
         };
         Ok(State { dir: dir.to_path_buf(), manifest })
@@ -154,9 +166,12 @@ impl State {
 
     fn save(&self) -> Result<(), SyncError> {
         let text = serde_json::to_string(&self.manifest).map_err(|e| SyncError::State(e.to_string()))?;
-        fs::create_dir_all(&self.dir).map_err(|e| SyncError::State(format!("{}: {e}", self.dir.display())))?;
+        fs::create_dir_all(&self.dir)
+            .map_err(|e| SyncError::State(format!("{}: {e}", self.dir.display())))?;
         let part = self.dir.join("manifest.json.part");
-        fs::write(&part, text).and_then(|()| fs::rename(&part, self.dir.join("manifest.json"))).map_err(|e| SyncError::State(format!("{}: {e}", self.dir.display())))
+        fs::write(&part, text)
+            .and_then(|()| fs::rename(&part, self.dir.join("manifest.json")))
+            .map_err(|e| SyncError::State(format!("{}: {e}", self.dir.display())))
     }
 
     fn base(&self, hash: &str) -> Option<String> {
@@ -173,7 +188,9 @@ impl State {
                 let _ = fs::write(dir.join(&hash), data);
             }
         }
-        self.manifest.files.insert(path.to_string(), Known { hash, local: local.to_string(), remote: remote.to_string() });
+        self.manifest
+            .files
+            .insert(path.to_string(), Known { hash, local: local.to_string(), remote: remote.to_string() });
     }
 
     /// Drops the kept versions no file is known by any more.
@@ -235,7 +252,11 @@ fn conflict_name(path: &str, opt: &Options) -> String {
         Some((s, e)) if !s.is_empty() => (s, format!(".{e}")),
         _ => (name, String::new()),
     };
-    let place: String = opt.place.chars().filter(|c| !matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|') && !c.is_control()).collect();
+    let place: String = opt
+        .place
+        .chars()
+        .filter(|c| !matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|') && !c.is_control())
+        .collect();
     let copy = format!("{stem} (from {} {}){ext}", place.trim(), opt.today).replace("  ", " ");
     if dir.is_empty() {
         copy
@@ -271,7 +292,13 @@ pub const MOVED_TWICE: &str = "The repository's branch moved on twice while this
 /// meanwhile, the run goes again once, from that record and what the place holds now: what
 /// the folder was given on the first go is found the same on both sides, and what it sent
 /// is sent again.
-pub fn sync(folder: &mut Folder, place: &mut dyn Place, state: &Path, opt: &Options, tell: &mut dyn FnMut(&Done)) -> Result<Report, SyncError> {
+pub fn sync(
+    folder: &mut Folder,
+    place: &mut dyn Place,
+    state: &Path,
+    opt: &Options,
+    tell: &mut dyn FnMut(&Done),
+) -> Result<Report, SyncError> {
     let mut st = State::load(state)?;
     let gathers = place.gathers();
     let before = st.manifest.clone();
@@ -297,7 +324,9 @@ pub fn sync(folder: &mut Folder, place: &mut dyn Place, state: &Path, opt: &Opti
             };
             match place.finish() {
                 Ok(Finished::Done) => joined(first, second),
-                Ok(Finished::Moved) => return undo(&mut st, SyncError::Place(PlaceError::Other(MOVED_TWICE.into()))),
+                Ok(Finished::Moved) => {
+                    return undo(&mut st, SyncError::Place(PlaceError::Other(MOVED_TWICE.into())))
+                }
                 Err(e) => return undo(&mut st, SyncError::Place(e)),
             }
         }
@@ -311,7 +340,14 @@ pub fn sync(folder: &mut Folder, place: &mut dyn Place, state: &Path, opt: &Opti
 /// One report of a run that went twice: what the first go did in the folder (it stays), and
 /// all the second did.
 fn joined(first: Report, second: Report) -> Report {
-    let here: Vec<Done> = first.done.into_iter().filter(|d| matches!(d.what, What::Downloaded | What::RemovedHere | What::Merged | What::Conflict) && !second.done.iter().any(|s| s.path == d.path)).collect();
+    let here: Vec<Done> = first
+        .done
+        .into_iter()
+        .filter(|d| {
+            matches!(d.what, What::Downloaded | What::RemovedHere | What::Merged | What::Conflict)
+                && !second.done.iter().any(|s| s.path == d.path)
+        })
+        .collect();
     let same = second.same.saturating_sub(here.len());
     let mut done = here;
     done.extend(second.done);
@@ -320,8 +356,16 @@ fn joined(first: Report, second: Report) -> Report {
 
 /// One go over every file. `saves`: the record is written as the run goes, so a run that is
 /// cut short keeps what it did (not for a place that gathers).
-fn pass(folder: &mut Folder, place: &mut dyn Place, st: &mut State, opt: &Options, tell: &mut dyn FnMut(&Done), saves: bool) -> Result<Report, SyncError> {
-    let local: BTreeMap<String, Entry> = folder.list().map_err(SyncError::Place)?.into_iter().map(|e| (e.path.clone(), e)).collect();
+fn pass(
+    folder: &mut Folder,
+    place: &mut dyn Place,
+    st: &mut State,
+    opt: &Options,
+    tell: &mut dyn FnMut(&Done),
+    saves: bool,
+) -> Result<Report, SyncError> {
+    let local: BTreeMap<String, Entry> =
+        folder.list().map_err(SyncError::Place)?.into_iter().map(|e| (e.path.clone(), e)).collect();
     // A place is not followed outside the folder, nor into what is never synced.
     let remote: BTreeMap<String, Entry> = again(&opt.waits, || place.list())
         .map_err(SyncError::Place)?
@@ -329,10 +373,21 @@ fn pass(folder: &mut Folder, place: &mut dyn Place, st: &mut State, opt: &Option
         .filter(|e| safe_path(&e.path) && !ignored(&e.path))
         .map(|e| (e.path.clone(), e))
         .collect();
-    let paths: BTreeSet<&String> = local.keys().chain(remote.keys()).chain(st.manifest.files.keys()).collect();
-    let plan: Vec<(String, Todo)> = paths.into_iter().map(|p| (p.clone(), todo(local.get(p), remote.get(p), st.manifest.files.get(p)))).collect();
+    let paths: BTreeSet<&String> =
+        local.keys().chain(remote.keys()).chain(st.manifest.files.keys()).collect();
+    let plan: Vec<(String, Todo)> = paths
+        .into_iter()
+        .map(|p| (p.clone(), todo(local.get(p), remote.get(p), st.manifest.files.get(p))))
+        .collect();
 
-    let removals = plan.iter().filter(|(p, t)| *t == Todo::RemoveThere || (*t == Todo::RemoveHere && local.get(p).zip(st.manifest.files.get(p)).is_some_and(|(l, k)| l.tag == k.local))).count();
+    let removals = plan
+        .iter()
+        .filter(|(p, t)| {
+            *t == Todo::RemoveThere
+                || (*t == Todo::RemoveHere
+                    && local.get(p).zip(st.manifest.files.get(p)).is_some_and(|(l, k)| l.tag == k.local))
+        })
+        .count();
     if !opt.allow_many_removals && removals > 10 && removals * 2 > st.manifest.files.len() {
         return Err(SyncError::ManyRemovals(removals));
     }
@@ -393,10 +448,21 @@ fn pass(folder: &mut Folder, place: &mut dyn Place, st: &mut State, opt: &Option
 
 /// One file. `Ok(None)`: both sides turned out to hold the same.
 #[allow(clippy::too_many_arguments)]
-fn one(folder: &mut Folder, place: &mut dyn Place, st: &mut State, opt: &Options, path: &str, t: Todo, local: Option<&Entry>, remote: Option<&Entry>) -> Result<Option<(What, String)>, PlaceError> {
+fn one(
+    folder: &mut Folder,
+    place: &mut dyn Place,
+    st: &mut State,
+    opt: &Options,
+    path: &str,
+    t: Todo,
+    local: Option<&Entry>,
+    remote: Option<&Entry>,
+) -> Result<Option<(What, String)>, PlaceError> {
     let waits = opt.waits.as_slice();
     // The folder's tag for the file as it is right now.
-    let stamp = |folder: &Folder| -> Result<String, PlaceError> { Ok(folder.stat(path)?.map(|e| e.tag).unwrap_or_default()) };
+    let stamp = |folder: &Folder| -> Result<String, PlaceError> {
+        Ok(folder.stat(path)?.map(|e| e.tag).unwrap_or_default())
+    };
     match t {
         Todo::Same => Ok(None),
         Todo::Forget => {
@@ -467,7 +533,10 @@ fn one(folder: &mut Folder, place: &mut dyn Place, st: &mut State, opt: &Options
                     return Ok(Some((What::Uploaded, String::new())));
                 }
             }
-            let merged = known.as_ref().and_then(|k| st.base(&k.hash)).and_then(|base| merge3(&base, mergeable(&mine)?, mergeable(&theirs)?));
+            let merged = known
+                .as_ref()
+                .and_then(|k| st.base(&k.hash))
+                .and_then(|base| merge3(&base, mergeable(&mine)?, mergeable(&theirs)?));
             if let Some(text) = merged {
                 let here = folder.write(path, text.as_bytes())?;
                 let up = again(waits, || place.write(path, text.as_bytes()))?;

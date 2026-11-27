@@ -65,21 +65,50 @@ fn plain(code: Option<i32>, said: &str, url: &str) -> PlaceError {
     }
     let low = said.to_lowercase();
     let has = |words: &[&str]| words.iter().any(|w| low.contains(w));
-    if has(&["could not resolve host", "failed to connect", "connection timed out", "connection refused", "network is unreachable", "operation timed out", "could not connect", "connection reset", "temporary failure in name resolution", "unable to access"])
-        && !has(&["403", "401", "authentication"])
+    if has(&[
+        "could not resolve host",
+        "failed to connect",
+        "connection timed out",
+        "connection refused",
+        "network is unreachable",
+        "operation timed out",
+        "could not connect",
+        "connection reset",
+        "temporary failure in name resolution",
+        "unable to access",
+    ]) && !has(&["403", "401", "authentication"])
     {
         return PlaceError::Offline(format!("The repository could not be reached: {said}"));
     }
-    if has(&["authentication failed", "could not read username", "could not read password", "terminal prompts disabled", "permission denied (publickey", "host key verification failed", "invalid username or password", "access denied", "the requested url returned error: 403", "the requested url returned error: 401"]) {
+    if has(&[
+        "authentication failed",
+        "could not read username",
+        "could not read password",
+        "terminal prompts disabled",
+        "permission denied (publickey",
+        "host key verification failed",
+        "invalid username or password",
+        "access denied",
+        "the requested url returned error: 403",
+        "the requested url returned error: 401",
+    ]) {
         return PlaceError::Auth(format!(
             "Git on this computer is not signed in to {url}. Sign in once the way git does here (clone or push the repository in a terminal, or let Git Credential Manager sign you in), or add your SSH key to the server, then sync again. ({said})"
         ));
     }
-    if has(&["repository not found", "does not appear to be a git repository", "not found", "no such file or directory", "does not exist"]) {
+    if has(&[
+        "repository not found",
+        "does not appear to be a git repository",
+        "not found",
+        "no such file or directory",
+        "does not exist",
+    ]) {
         return PlaceError::Other(format!("No repository was found at {url}. Check the address; a private repository this computer is not signed in to looks the same. ({said})"));
     }
     if has(&["hook declined", "protected branch", "pre-receive hook", "remote rejected"]) {
-        return PlaceError::Other(format!("The repository refused the changes (a protected branch, or a rule of the server's): {said}"));
+        return PlaceError::Other(format!(
+            "The repository refused the changes (a protected branch, or a rule of the server's): {said}"
+        ));
     }
     PlaceError::Other(if said.is_empty() { "git ended with an error".into() } else { format!("git: {said}") })
 }
@@ -87,22 +116,40 @@ fn plain(code: Option<i32>, said: &str, url: &str) -> PlaceError {
 /// True when git's answer to a push means the remote moved on since it was fetched.
 fn moved(said: &str) -> bool {
     let low = said.to_lowercase();
-    low.contains("[rejected]") && (low.contains("fetch first") || low.contains("non-fast-forward") || low.contains("stale info"))
+    low.contains("[rejected]")
+        && (low.contains("fetch first") || low.contains("non-fast-forward") || low.contains("stale info"))
 }
 
 /// This computer's name, as the system tells it.
 pub fn device_name() -> String {
-    ["COMPUTERNAME", "HOSTNAME"].iter().find_map(|k| std::env::var(k).ok().filter(|v| !v.trim().is_empty())).map_or_else(|| "this computer".into(), |v| v.trim().to_string())
+    ["COMPUTERNAME", "HOSTNAME"]
+        .iter()
+        .find_map(|k| std::env::var(k).ok().filter(|v| !v.trim().is_empty()))
+        .map_or_else(|| "this computer".into(), |v| v.trim().to_string())
 }
 
 /// The commit's message: when, from where, and how many files.
 pub fn message(device: &str, secs: u64, added: usize, changed: usize, removed: usize) -> String {
     let (date, _) = crate::s3::stamps(secs);
-    let day = format!("{}-{}-{}", date.get(..4).unwrap_or(""), date.get(4..6).unwrap_or(""), date.get(6..8).unwrap_or(""));
+    let day = format!(
+        "{}-{}-{}",
+        date.get(..4).unwrap_or(""),
+        date.get(4..6).unwrap_or(""),
+        date.get(6..8).unwrap_or("")
+    );
     let rest = secs % 86_400;
     let files = |n: usize| if n == 1 { "file" } else { "files" };
-    let parts: Vec<String> = [(changed, "changed"), (added, "added"), (removed, "removed")].iter().filter(|(n, _)| *n > 0).map(|(n, w)| format!("{n} {} {w}", files(*n))).collect();
-    format!("Sync from {device}, {day} {:02}:{:02} UTC: {}", rest / 3600, rest % 3600 / 60, if parts.is_empty() { "nothing changed".into() } else { parts.join(", ") })
+    let parts: Vec<String> = [(changed, "changed"), (added, "added"), (removed, "removed")]
+        .iter()
+        .filter(|(n, _)| *n > 0)
+        .map(|(n, w)| format!("{n} {} {w}", files(*n)))
+        .collect();
+    format!(
+        "Sync from {device}, {day} {:02}:{:02} UTC: {}",
+        rest / 3600,
+        rest % 3600 / 60,
+        if parts.is_empty() { "nothing changed".into() } else { parts.join(", ") }
+    )
 }
 
 impl Git {
@@ -123,7 +170,13 @@ impl Git {
     }
 
     /// Runs git on the place's repository. `index`: a file of its own to stage in.
-    fn run(&mut self, args: &[&str], input: Option<&[u8]>, index: Option<&Path>, env: &[(&str, String)]) -> Result<Vec<u8>, (Option<i32>, String)> {
+    fn run(
+        &mut self,
+        args: &[&str],
+        input: Option<&[u8]>,
+        index: Option<&Path>,
+        env: &[(&str, String)],
+    ) -> Result<Vec<u8>, (Option<i32>, String)> {
         let mut cmd = Command::new(&self.program);
         let dir = format!("--git-dir={}", self.repo.to_string_lossy());
         // Never ask a person anything; never run a program a remote's address names; speak
@@ -135,7 +188,10 @@ impl Git {
         }
         cmd.env("GIT_TERMINAL_PROMPT", "0").env("LC_ALL", "C").env("LANGUAGE", "");
         if self.ssh_set == Some(false) {
-            cmd.env("GIT_SSH_COMMAND", "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20");
+            cmd.env(
+                "GIT_SSH_COMMAND",
+                "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20",
+            );
         }
         if let Some(i) = index {
             cmd.env("GIT_INDEX_FILE", i);
@@ -149,7 +205,12 @@ impl Git {
             use std::os::windows::process::CommandExt as _;
             cmd.creation_flags(0x0800_0000);
         }
-        let mut child = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| (None, format!("{} could not be started: {e}", self.program.display())))?;
+        let mut child = cmd
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| (None, format!("{} could not be started: {e}", self.program.display())))?;
         let feeder = child.stdin.take().map(|mut stdin| {
             let data = input.map(<[u8]>::to_vec).unwrap_or_default();
             // Written from a thread of its own: git may answer before it has read it all.
@@ -164,7 +225,11 @@ impl Git {
         if out.status.success() {
             Ok(out.stdout)
         } else {
-            let said = format!("{}\n{}", String::from_utf8_lossy(&out.stderr).trim(), String::from_utf8_lossy(&out.stdout).trim());
+            let said = format!(
+                "{}\n{}",
+                String::from_utf8_lossy(&out.stderr).trim(),
+                String::from_utf8_lossy(&out.stdout).trim()
+            );
             Err((out.status.code(), said.trim().to_string()))
         }
     }
@@ -181,25 +246,34 @@ impl Git {
     /// The repository of the place's own is there, and git is ready to be run on it.
     fn ready(&mut self) -> Result<(), PlaceError> {
         if !self.repo.join("HEAD").exists() {
-            std::fs::create_dir_all(&self.repo).map_err(|e| PlaceError::Other(format!("{}: {e}", self.repo.display())))?;
+            std::fs::create_dir_all(&self.repo)
+                .map_err(|e| PlaceError::Other(format!("{}: {e}", self.repo.display())))?;
             let at = self.repo.to_string_lossy().into_owned();
             let url = self.url.clone();
             // Made without `--git-dir`, which would name a repository not yet there.
             let mut cmd = Command::new(&self.program);
-            cmd.args(["init", "--bare", "--quiet", "--", at.as_str()]).env("LC_ALL", "C").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+            cmd.args(["init", "--bare", "--quiet", "--", at.as_str()])
+                .env("LC_ALL", "C")
+                .stdin(Stdio::null())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped());
             #[cfg(windows)]
             {
                 use std::os::windows::process::CommandExt as _;
                 cmd.creation_flags(0x0800_0000);
             }
-            let out = cmd.output().map_err(|e| plain(None, &format!("{} could not be started: {e}", self.program.display()), &url))?;
+            let out = cmd.output().map_err(|e| {
+                plain(None, &format!("{} could not be started: {e}", self.program.display()), &url)
+            })?;
             if !out.status.success() {
                 return Err(plain(out.status.code(), String::from_utf8_lossy(&out.stderr).trim(), &url));
             }
         }
         if self.ssh_set.is_none() {
             // git's own setting is kept; without one, ssh is told never to ask.
-            let set = matches!(self.run(&["config", "--get", "core.sshCommand"], None, None, &[]), Ok(out) if !out.is_empty()) || std::env::var_os("GIT_SSH_COMMAND").is_some() || std::env::var_os("GIT_SSH").is_some();
+            let set = matches!(self.run(&["config", "--get", "core.sshCommand"], None, None, &[]), Ok(out) if !out.is_empty())
+                || std::env::var_os("GIT_SSH_COMMAND").is_some()
+                || std::env::var_os("GIT_SSH").is_some();
             self.ssh_set = Some(set);
         }
         Ok(())
@@ -209,7 +283,10 @@ impl Git {
     fn default_branch(&mut self) -> Result<String, PlaceError> {
         let url = self.url.clone();
         let said = self.text(&["ls-remote", "--symref", "--", url.as_str(), "HEAD"])?;
-        Ok(said.lines().find_map(|l| l.strip_prefix("ref: refs/heads/").and_then(|r| r.split('\t').next())).map_or_else(|| DEFAULT_BRANCH.to_string(), str::to_string))
+        Ok(said
+            .lines()
+            .find_map(|l| l.strip_prefix("ref: refs/heads/").and_then(|r| r.split('\t').next()))
+            .map_or_else(|| DEFAULT_BRANCH.to_string(), str::to_string))
     }
 
     /// Fetches the branch, once a run: what the remote holds now.
@@ -222,8 +299,15 @@ impl Git {
         let local = format!("refs/sync/{branch}");
         let spec = format!("+refs/heads/{branch}:{local}");
         let url = self.url.clone();
-        let tip = match self.run(&["fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--", url.as_str(), spec.as_str()], None, None, &[]) {
-            Ok(_) => Some(self.text(&["rev-parse", "--verify", "--quiet", &format!("{local}^{{commit}}")])?),
+        let tip = match self.run(
+            &["fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--", url.as_str(), spec.as_str()],
+            None,
+            None,
+            &[],
+        ) {
+            Ok(_) => {
+                Some(self.text(&["rev-parse", "--verify", "--quiet", &format!("{local}^{{commit}}")])?)
+            }
             // A repository with nothing in it, or without this branch yet: the first sync makes it.
             Err((Some(_), said)) if said.to_lowercase().contains("couldn't find remote ref") => None,
             Err((code, said)) => return Err(plain(code, &said, &url)),
@@ -235,12 +319,18 @@ impl Git {
                 let item = String::from_utf8_lossy(item);
                 let Some((head, path)) = item.split_once('\t') else { continue };
                 let mut f = head.split_whitespace();
-                let (Some(mode), Some(kind), Some(id), Some(size)) = (f.next(), f.next(), f.next(), f.next()) else { continue };
+                let (Some(mode), Some(kind), Some(id), Some(size)) = (f.next(), f.next(), f.next(), f.next())
+                else {
+                    continue;
+                };
                 // Links and submodules stay as they are in the tree; only files are synced.
                 if kind != "blob" || !matches!(mode, "100644" | "100755") || !safe_path(path) {
                     continue;
                 }
-                files.insert(path.to_string(), Blob { mode: mode.to_string(), id: id.to_string(), size: size.parse().unwrap_or(0) });
+                files.insert(
+                    path.to_string(),
+                    Blob { mode: mode.to_string(), id: id.to_string(), size: size.parse().unwrap_or(0) },
+                );
             }
         }
         self.fetched = Some(Fetched { branch, tip, files });
@@ -304,7 +394,9 @@ impl Git {
                 None => self.run(&["read-tree", "--empty"], None, Some(&index), &[])?,
             };
             self.run(&["update-index", "-z", "--index-info"], Some(&lines), Some(&index), &[])?;
-            Ok(String::from_utf8_lossy(&self.run(&["write-tree"], None, Some(&index), &[])?).trim().to_string())
+            Ok(String::from_utf8_lossy(&self.run(&["write-tree"], None, Some(&index), &[])?)
+                .trim()
+                .to_string())
         })();
         let _ = std::fs::remove_file(&index);
         let tree = staged.map_err(|(code, said)| plain(code, &said, &url))?;
@@ -317,12 +409,15 @@ impl Git {
             who.push(("GIT_COMMITTER_NAME", self.device.clone()));
         }
         if email.is_empty() {
-            let host: String = self.device.to_lowercase().chars().filter(char::is_ascii_alphanumeric).collect();
-            let address = format!("sync@{}.selfscriber.local", if host.is_empty() { "computer" } else { &host });
+            let host: String =
+                self.device.to_lowercase().chars().filter(char::is_ascii_alphanumeric).collect();
+            let address =
+                format!("sync@{}.selfscriber.local", if host.is_empty() { "computer" } else { &host });
             who.push(("GIT_AUTHOR_EMAIL", address.clone()));
             who.push(("GIT_COMMITTER_EMAIL", address));
         }
-        let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+        let secs =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
         let text = message(&self.device, secs, added, changed, removed);
         let mut args = vec!["commit-tree", tree.as_str()];
         if let Some(t) = &tip {
@@ -330,13 +425,20 @@ impl Git {
             args.push(t.as_str());
         }
         args.extend(["-F", "-"]);
-        let commit = self.run(&args, Some(text.as_bytes()), None, &who).map_err(|(code, said)| plain(code, &said, &url))?;
+        let commit = self
+            .run(&args, Some(text.as_bytes()), None, &who)
+            .map_err(|(code, said)| plain(code, &said, &url))?;
         let commit = String::from_utf8_lossy(&commit).trim().to_string();
         let to = format!("{commit}:refs/heads/{branch}");
         match self.run(&["push", "--porcelain", "--", url.as_str(), to.as_str()], None, None, &[]) {
             Ok(_) => {
                 // The next fetch starts from here.
-                let _ = self.run(&["update-ref", &format!("refs/sync/{branch}"), commit.as_str()], None, None, &[]);
+                let _ = self.run(
+                    &["update-ref", &format!("refs/sync/{branch}"), commit.as_str()],
+                    None,
+                    None,
+                    &[],
+                );
                 Ok(Finished::Done)
             }
             Err((_, said)) if moved(&said) => Ok(Finished::Moved),
@@ -353,7 +455,10 @@ impl Place for Git {
         for (p, b) in &self.changes {
             all.insert(p, b.as_ref());
         }
-        Ok(all.into_iter().filter_map(|(p, b)| b.map(|b| Entry { path: p.clone(), size: b.size, tag: b.id.clone() })).collect())
+        Ok(all
+            .into_iter()
+            .filter_map(|(p, b)| b.map(|b| Entry { path: p.clone(), size: b.size, tag: b.id.clone() }))
+            .collect())
     }
 
     fn read(&mut self, path: &str) -> Result<Vec<u8>, PlaceError> {
@@ -368,7 +473,9 @@ impl Place for Git {
         }
         self.fetch()?;
         let url = self.url.clone();
-        let id = self.run(&["hash-object", "-w", "--stdin"], Some(data), None, &[]).map_err(|(code, said)| plain(code, &said, &url))?;
+        let id = self
+            .run(&["hash-object", "-w", "--stdin"], Some(data), None, &[])
+            .map_err(|(code, said)| plain(code, &said, &url))?;
         let id = String::from_utf8_lossy(&id).trim().to_string();
         let mode = self.blob(path).map_or_else(|| "100644".to_string(), |b| b.mode);
         self.changes.insert(path.to_string(), Some(Blob { mode, id: id.clone(), size: data.len() as u64 }));
@@ -487,7 +594,11 @@ mod tests {
         assert_eq!(r.count(What::Uploaded), 2);
         let commits = log(&url, DEFAULT_BRANCH);
         assert_eq!(commits.len(), 1, "{commits:?}");
-        assert!(commits[0].starts_with("Sync from ana-pc, ") && commits[0].ends_with(" UTC: 2 files added"), "{}", commits[0]);
+        assert!(
+            commits[0].starts_with("Sync from ana-pc, ") && commits[0].ends_with(" UTC: 2 files added"),
+            "{}",
+            commits[0]
+        );
         // What a file holds is sent byte for byte, line endings too.
         assert_eq!(show(&url, "main:notes/b.md"), "line\r\nkept as written");
         // Nothing new: no empty commit.
@@ -611,7 +722,10 @@ mod tests {
         assert_eq!(show(&url, "main:shared.self"), "A\nb\nc\nd\ne");
         // Ana's commit sits on top of Bo's: history is a line, nothing forced.
         let commits = log(&url, DEFAULT_BRANCH);
-        assert!(commits[0].starts_with("Sync from ana-pc") && commits[1].starts_with("Sync from bo-laptop"), "{commits:?}");
+        assert!(
+            commits[0].starts_with("Sync from ana-pc") && commits[1].starts_with("Sync from bo-laptop"),
+            "{commits:?}"
+        );
         // And a sync after it finds nothing to do on either side.
         assert_eq!(ana.sync().unwrap().done, vec![]);
         assert_eq!(bo.sync().unwrap().count(What::Uploaded), 0);
@@ -664,7 +778,8 @@ mod tests {
         assert_eq!(sh(&ana.folder, &["status", "--porcelain"]), "M a.self");
         assert_eq!(show(&url, "main:a.self"), "not committed yet");
         // The folder's .git is never sent.
-        assert!(!sh(Path::new("."), &["--git-dir", &url, "ls-tree", "-r", "--name-only", "main"]).contains(".git"));
+        assert!(!sh(Path::new("."), &["--git-dir", &url, "ls-tree", "-r", "--name-only", "main"])
+            .contains(".git"));
     }
 
     #[test]
@@ -684,19 +799,42 @@ mod tests {
             other => panic!("{other:?}"),
         }
         // What git says is read the same way whatever it was.
-        assert!(matches!(plain(Some(128), "fatal: Authentication failed for 'https://github.com/a/b.git/'", "u"), PlaceError::Auth(_)));
-        assert!(matches!(plain(Some(128), "git@github.com: Permission denied (publickey).", "u"), PlaceError::Auth(_)));
-        assert!(matches!(plain(Some(128), "fatal: could not read Username for 'https://github.com': terminal prompts disabled", "u"), PlaceError::Auth(_)));
-        assert!(matches!(plain(Some(128), "fatal: unable to access 'https://x/': Could not resolve host: x", "u"), PlaceError::Offline(_)));
-        assert!(matches!(plain(Some(128), "remote: Repository not found.", "u"), PlaceError::Other(m) if m.starts_with("No repository")));
-        assert!(matches!(plain(Some(1), "! [remote rejected] main -> main (protected branch hook declined)", "u"), PlaceError::Other(m) if m.contains("refused")));
+        assert!(matches!(
+            plain(Some(128), "fatal: Authentication failed for 'https://github.com/a/b.git/'", "u"),
+            PlaceError::Auth(_)
+        ));
+        assert!(matches!(
+            plain(Some(128), "git@github.com: Permission denied (publickey).", "u"),
+            PlaceError::Auth(_)
+        ));
+        assert!(matches!(
+            plain(
+                Some(128),
+                "fatal: could not read Username for 'https://github.com': terminal prompts disabled",
+                "u"
+            ),
+            PlaceError::Auth(_)
+        ));
+        assert!(matches!(
+            plain(Some(128), "fatal: unable to access 'https://x/': Could not resolve host: x", "u"),
+            PlaceError::Offline(_)
+        ));
+        assert!(
+            matches!(plain(Some(128), "remote: Repository not found.", "u"), PlaceError::Other(m) if m.starts_with("No repository"))
+        );
+        assert!(
+            matches!(plain(Some(1), "! [remote rejected] main -> main (protected branch hook declined)", "u"), PlaceError::Other(m) if m.contains("refused"))
+        );
         assert!(moved("To x\n!\tabc:refs/heads/main\t[rejected] (fetch first)\nDone"));
         assert!(!moved("! [remote rejected] main (pre-receive hook declined)"));
     }
 
     #[test]
     fn the_message_says_when_where_and_how_many() {
-        assert_eq!(message("ANA-PC", 1_795_000_000, 1, 2, 0), "Sync from ANA-PC, 2026-11-18 11:06 UTC: 2 files changed, 1 file added");
+        assert_eq!(
+            message("ANA-PC", 1_795_000_000, 1, 2, 0),
+            "Sync from ANA-PC, 2026-11-18 11:06 UTC: 2 files changed, 1 file added"
+        );
         assert_eq!(message("bo", 0, 0, 0, 3), "Sync from bo, 1970-01-01 00:00 UTC: 3 files removed");
     }
 }

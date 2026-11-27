@@ -1,0 +1,7 @@
+player:text unique,points = sum("data/picks.csv".points),exact scores = sum("data/picks.csv".exact),right results = sum("data/picks.csv".right)
+Nan
+Ana
+Tom
+Priya
+Jo
+Sam

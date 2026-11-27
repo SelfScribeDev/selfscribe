@@ -92,7 +92,12 @@ pub fn safe_path(path: &str) -> bool {
     !path.is_empty()
         && path.len() <= 1024
         && path.split('/').all(|part| {
-            !part.is_empty() && part != "." && part != ".." && !part.chars().any(|c| c == '\\' || c == ':' || c.is_control()) && !part.ends_with(' ') && !part.ends_with('.')
+            !part.is_empty()
+                && part != "."
+                && part != ".."
+                && !part.chars().any(|c| c == '\\' || c == ':' || c.is_control())
+                && !part.ends_with(' ')
+                && !part.ends_with('.')
         })
 }
 
@@ -173,7 +178,9 @@ impl Folder {
 fn io_error(at: &Path, e: &std::io::Error) -> PlaceError {
     match e.kind() {
         std::io::ErrorKind::NotFound => PlaceError::NotFound(at.display().to_string()),
-        std::io::ErrorKind::PermissionDenied => PlaceError::Other(format!("{} cannot be opened: {e}", at.display())),
+        std::io::ErrorKind::PermissionDenied => {
+            PlaceError::Other(format!("{} cannot be opened: {e}", at.display()))
+        }
         _ => PlaceError::Other(format!("{}: {e}", at.display())),
     }
 }
@@ -261,14 +268,24 @@ mod tests {
         for ok in ["a.self", "notes/a b.self", "a/b/c.csv", "é/ü.md"] {
             assert!(safe_path(ok), "{ok}");
         }
-        for bad in ["", "/a", "a/", "a//b", "../a", "a/../b", "a/./b", "c:/a", "a\\b", "a/b.", "a /b", "a\nb"] {
+        for bad in ["", "/a", "a/", "a//b", "../a", "a/../b", "a/./b", "c:/a", "a\\b", "a/b.", "a /b", "a\nb"]
+        {
             assert!(!safe_path(bad), "{bad}");
         }
     }
 
     #[test]
     fn what_is_left_out() {
-        for yes in [".selfscribe/state.json", ".trash/a.self", ".git/HEAD", "x/node_modules/y.js", "~$a.docx", "a/.~b.self.part", "a.tmp", "Thumbs.db"] {
+        for yes in [
+            ".selfscribe/state.json",
+            ".trash/a.self",
+            ".git/HEAD",
+            "x/node_modules/y.js",
+            "~$a.docx",
+            "a/.~b.self.part",
+            "a.tmp",
+            "Thumbs.db",
+        ] {
             assert!(ignored(yes), "{yes}");
         }
         for no in ["a.self", "notes/.hidden.md", "trash/a.self", "git.md"] {

@@ -111,7 +111,8 @@ pub fn pen_path(pts: &[(u32, u32)]) -> String {
 
 /// The day a signature was signed as people write it (`21 Nov 2026`), as `signedOn`.
 pub fn signed_on(written: &str) -> String {
-    const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const MONTHS: [&str; 12] =
+        ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     let (Some(y), Some(m), Some(d)) = (written.get(0..4), written.get(5..7), written.get(8..10)) else {
         return written.to_string();
     };
@@ -158,7 +159,10 @@ mod tests {
         let sig = parse(GOOD).unwrap();
         assert_eq!(sig.strokes, vec![vec![(12, 96), (40, 60), (61, 92), (88, 57)], vec![(300, 61)]]);
         assert_eq!(sig.signed, "2026-11-21 14:05");
-        assert_eq!(pen_path(&[(12, 96), (40, 60), (61, 92), (88, 57)]), "M12 96Q40 60 50.5 76Q61 92 74.5 74.5L88 57");
+        assert_eq!(
+            pen_path(&[(12, 96), (40, 60), (61, 92), (88, 57)]),
+            "M12 96Q40 60 50.5 76Q61 92 74.5 74.5L88 57"
+        );
         assert_eq!(pen_path(&[(300, 61)]), "M300 61l0.01 0");
         assert_eq!(pen_path(&[(1, 2), (3, 4)]), "M1 2L3 4");
         assert_eq!(signed_on("2026-11-21 14:05"), "21 Nov 2026");

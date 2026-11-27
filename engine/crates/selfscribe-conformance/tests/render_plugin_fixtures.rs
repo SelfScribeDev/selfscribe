@@ -105,7 +105,11 @@ impl Env {
             folds: Vec::new(),
             diagnostics: Vec::new(),
             settings: self.settings.clone(),
-            table: RuleTable { rules: Vec::new(), scopes: vec![ScopeTable::default()], ..RuleTable::default() },
+            table: RuleTable {
+                rules: Vec::new(),
+                scopes: vec![ScopeTable::default()],
+                ..RuleTable::default()
+            },
             imports: Vec::new(),
             rules_span: None,
             extra_decorations: Vec::new(),
@@ -222,7 +226,10 @@ fn f085_emoji() {
             plugin("emoji", Inline, 2, spans[4], &["big", "self-r2"], "rocket"),
         ])],
     );
-    assert_eq!(env.host.diagnostics, [] as [(selfscribe_core::Severity, selfscribe_core::Span, std::string::String); 0]);
+    assert_eq!(
+        env.host.diagnostics,
+        [] as [(selfscribe_core::Severity, selfscribe_core::Span, std::string::String); 0]
+    );
 }
 
 #[test]

@@ -601,7 +601,9 @@ impl Parser<'_> {
     fn limits(&mut self, at: usize, spec: &mut Spec) {
         spec.limits.clear();
         loop {
-            let number = |t: Option<&Token>| t.and_then(Token::word).and_then(|w| w.parse::<usize>().ok()).filter(|n| *n >= 1);
+            let number = |t: Option<&Token>| {
+                t.and_then(Token::word).and_then(|w| w.parse::<usize>().ok()).filter(|n| *n >= 1)
+            };
             if let Some(n) = number(self.peek()) {
                 self.i += 1;
                 spec.limits.push((None, n));
@@ -653,7 +655,10 @@ impl Parser<'_> {
         let text = self.text.get(first.start..last.end).unwrap_or("").trim().to_string();
         match text.split_once("->") {
             Some((test, look)) if !test.trim().is_empty() && !look.trim().is_empty() => spec.when.push(text),
-            _ => self.problem(first.start, format!("'when {text}' needs a test, ->, and what it does: when total > 1000 -> red")),
+            _ => self.problem(
+                first.start,
+                format!("'when {text}' needs a test, ->, and what it does: when total > 1000 -> red"),
+            ),
         }
     }
 
@@ -682,7 +687,10 @@ impl Parser<'_> {
             Some(name) if !label.trim().is_empty() && !name.trim().is_empty() => {
                 spec.buttons.push((label.trim().to_string(), name.trim().to_string()));
             }
-            _ => self.problem(at, "'button' needs a label, 'runs' and an action: button Watered runs watered".into()),
+            _ => self.problem(
+                at,
+                "'button' needs a label, 'runs' and an action: button Watered runs watered".into(),
+            ),
         }
     }
 
@@ -711,7 +719,10 @@ impl Parser<'_> {
                     }
                     // `as form steps` (D174): how the form's groups are gone through.
                     if spec.kind == Some(Kind::Form) {
-                        let flow = self.peek().and_then(Token::word).and_then(|w| ["sections", "steps"].into_iter().find(|f| *f == w));
+                        let flow = self
+                            .peek()
+                            .and_then(Token::word)
+                            .and_then(|w| ["sections", "steps"].into_iter().find(|f| *f == w));
                         if flow.is_some() {
                             self.i += 1;
                             spec.flow = flow;
@@ -719,7 +730,10 @@ impl Parser<'_> {
                     }
                     // `as flow down` (D250): which way the arrows run.
                     if spec.kind == Some(Kind::Flow) {
-                        let way = self.peek().and_then(Token::word).and_then(|w| ["down", "across"].into_iter().find(|f| *f == w));
+                        let way = self
+                            .peek()
+                            .and_then(Token::word)
+                            .and_then(|w| ["down", "across"].into_iter().find(|f| *f == w));
                         if way.is_some() {
                             self.i += 1;
                             spec.direction = way;
@@ -727,7 +741,8 @@ impl Parser<'_> {
                     }
                     // `as chart line` (D134): the chart's type is the next bare word.
                     if spec.kind == Some(Kind::Chart) {
-                        if let Some(t) = self.peek().filter(|t| t.word().is_some() && !is_option(t)).cloned() {
+                        if let Some(t) = self.peek().filter(|t| t.word().is_some() && !is_option(t)).cloned()
+                        {
                             self.i += 1;
                             let w = t.word().unwrap_or("");
                             match ChartType::parse(w) {
@@ -855,7 +870,10 @@ impl Parser<'_> {
                             Some(test) => match super::table::when_test(self.table, &test) {
                                 Ok(_) => Some(test),
                                 Err(e) => {
-                                    self.problem(at, format!("the group '{name}' has a test that cannot be read: {e}"));
+                                    self.problem(
+                                        at,
+                                        format!("the group '{name}' has a test that cannot be read: {e}"),
+                                    );
                                     None
                                 }
                             },
@@ -865,11 +883,18 @@ impl Parser<'_> {
                     }
                     // A name alone on its line that is no column: another table's records (D172).
                     if let Some(t) = self.peek().cloned() {
-                        let alone = self.toks.get(self.i + 1).map_or(true, |n|n.tok == Tok::Comma || self.ends(n));
-                        let other = t.text().filter(|n| alone && !self.ends(&t) && self.table.column(n).is_none());
+                        let alone =
+                            self.toks.get(self.i + 1).map_or(true, |n| n.tok == Tok::Comma || self.ends(n));
+                        let other =
+                            t.text().filter(|n| alone && !self.ends(&t) && self.table.column(n).is_none());
                         if let Some(name) = other {
                             self.i += 1;
-                            lines.push(FormLine { group: group.clone(), cols: Vec::new(), records: Some((name.to_string(), t.start)), only: only.clone() });
+                            lines.push(FormLine {
+                                group: group.clone(),
+                                cols: Vec::new(),
+                                records: Some((name.to_string(), t.start)),
+                                only: only.clone(),
+                            });
                             if !self.list_continues() {
                                 break;
                             }
@@ -883,7 +908,8 @@ impl Parser<'_> {
                             None => break,
                             Some(None) => {}
                             Some(Some(c)) if used.contains(&c) => {
-                                let name = self.table.columns.get(c).map_or("", |col| col.name.as_str()).to_string();
+                                let name =
+                                    self.table.columns.get(c).map_or("", |col| col.name.as_str()).to_string();
                                 self.problem(start, format!("'{name}' is in the layout twice"));
                             }
                             Some(Some(c)) => {
@@ -898,7 +924,12 @@ impl Parser<'_> {
                         }
                     }
                     if !cols.is_empty() {
-                        lines.push(FormLine { group: group.clone(), cols, records: None, only: only.clone() });
+                        lines.push(FormLine {
+                            group: group.clone(),
+                            cols,
+                            records: None,
+                            only: only.clone(),
+                        });
                     }
                     if !self.list_continues() {
                         break;
@@ -907,7 +938,10 @@ impl Parser<'_> {
                 spec.layout = Some(lines).filter(|l| !l.is_empty());
             }
             "linked" => {
-                let how = self.peek().and_then(Token::word).and_then(|w| ["card", "line", "none"].into_iter().find(|f| *f == w));
+                let how = self
+                    .peek()
+                    .and_then(Token::word)
+                    .and_then(|w| ["card", "line", "none"].into_iter().find(|f| *f == w));
                 match how {
                     Some(_) => {
                         self.i += 1;

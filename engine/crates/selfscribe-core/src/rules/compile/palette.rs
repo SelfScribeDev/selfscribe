@@ -12,13 +12,15 @@ use crate::safety;
 /// A palette name: a lower-case letter, then lower-case letters, digits and `-`.
 fn valid_palette_name(s: &str) -> bool {
     let mut chars = s.chars();
-    chars.next().is_some_and(|c| c.is_ascii_lowercase()) && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+    chars.next().is_some_and(|c| c.is_ascii_lowercase())
+        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
 }
 
 /// A class name: a letter, then letters, digits, `-` and `_`.
 fn valid_class_name(s: &str) -> bool {
     let mut chars = s.chars();
-    chars.next().is_some_and(|c| c.is_ascii_alphabetic()) && chars.all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+    chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+        && chars.all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
 /// Pseudo-classes a `class` selector may use (D130 addendum); `nth-child` takes an argument.
@@ -70,7 +72,8 @@ fn valid_pseudos(s: &str, last: bool) -> bool {
 /// and digits (`p`, `h3`, `li`).
 fn valid_element(s: &str) -> bool {
     let mut chars = s.chars();
-    chars.next().is_some_and(|c| c.is_ascii_lowercase()) && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+    chars.next().is_some_and(|c| c.is_ascii_lowercase())
+        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
 }
 
 /// Splits `name:pseudos` at its first `:`.
@@ -129,14 +132,24 @@ impl Compiler<'_, '_> {
         let pos = lc.pos(name_tok);
         let name = name_tok.text(lc.text);
         if !valid_palette_name(name) {
-            let msg = format!("palette name '{name}': use lower-case letters, digits and -, starting with a letter");
+            let msg = format!(
+                "palette name '{name}': use lower-case letters, digits and -, starting with a letter"
+            );
             self.diag(fr.file.as_ref(), Severity::Warning, pos, msg);
             return;
         }
         // The editor's own tokens (its colours, syntax colours and faces) are set on the same
         // elements in hybrid mode; a palette entry of that name would restyle the editor.
-        if let Some(prefix) = ["ui-", "syn-", "font-", "ed-", "cm-", "pg-", "self-", "selfp-"].into_iter().find(|p| name.starts_with(p)) {
-            self.diag(fr.file.as_ref(), Severity::Warning, pos, format!("palette '{name}': names starting with {prefix} belong to the editor"));
+        if let Some(prefix) = ["ui-", "syn-", "font-", "ed-", "cm-", "pg-", "self-", "selfp-"]
+            .into_iter()
+            .find(|p| name.starts_with(p))
+        {
+            self.diag(
+                fr.file.as_ref(),
+                Severity::Warning,
+                pos,
+                format!("palette '{name}': names starting with {prefix} belong to the editor"),
+            );
             return;
         }
         self.deco(fr, lc.span(name_tok.start, name_tok.end), "self-rb-attr", None);
@@ -151,13 +164,23 @@ impl Compiler<'_, '_> {
             return;
         }
         if !value_ok(value) {
-            self.diag(fr.file.as_ref(), Severity::Warning, pos, format!("palette '{name}': unsafe or invalid value '{value}'"));
+            self.diag(
+                fr.file.as_ref(),
+                Severity::Warning,
+                pos,
+                format!("palette '{name}': unsafe or invalid value '{value}'"),
+            );
             return;
         }
         let mut dark = dark.map(str::to_string);
         if let Some(d) = dark.as_deref() {
             if !value_ok(d) {
-                self.diag(fr.file.as_ref(), Severity::Warning, pos, format!("palette '{name}': unsafe or invalid dark value '{d}'"));
+                self.diag(
+                    fr.file.as_ref(),
+                    Severity::Warning,
+                    pos,
+                    format!("palette '{name}': unsafe or invalid dark value '{d}'"),
+                );
                 dark = None;
             } else if d.contains("gradient(") || value.contains("gradient(") {
                 let msg = format!("palette '{name}': a dark value works for colours only; make the gradient from palette colours instead");
@@ -165,14 +188,22 @@ impl Compiler<'_, '_> {
                 dark = None;
             }
         }
-        let entry = PaletteEntry { name: name.to_string(), value: value.to_string(), dark, origin: Self::origin(fr, pos) };
+        let entry = PaletteEntry {
+            name: name.to_string(),
+            value: value.to_string(),
+            dark,
+            origin: Self::origin(fr, pos),
+        };
         let mine = self.palette_main.iter().find(|(n, _)| n == name).map(|(_, p)| *p);
         if let Some(old) = self.palette.iter().find(|e| e.name == entry.name) {
             if !fr.main {
                 // A rulebook `use`d below the document's own entry replaces it (the later one
                 // wins); say so where the document wrote it.
                 if let Some(at) = mine {
-                    let msg = format!("palette '{name}' is replaced by {} (line {}): write this entry after the `use` line", entry.origin.file, entry.origin.line);
+                    let msg = format!(
+                        "palette '{name}' is replaced by {} (line {}): write this entry after the `use` line",
+                        entry.origin.file, entry.origin.line
+                    );
                     self.diag(None, Severity::Warning, at, msg);
                 }
             } else if old.dark.is_some() && entry.dark.is_none() {
@@ -206,13 +237,23 @@ impl Compiler<'_, '_> {
             return;
         }
         if name.starts_with("self-") {
-            self.diag(fr.file.as_ref(), Severity::Warning, npos, format!("class '{name}': names starting with self- belong to Selfscribe"));
+            self.diag(
+                fr.file.as_ref(),
+                Severity::Warning,
+                npos,
+                format!("class '{name}': names starting with self- belong to Selfscribe"),
+            );
             return;
         }
         // The editor's own elements sit around and inside the document (CodeMirror's `cm-`,
         // the app's `ed-` and `pg-`); a class of that name would restyle the app.
         if let Some(prefix) = ["cm-", "ed-", "pg-"].into_iter().find(|p| name.starts_with(p)) {
-            self.diag(fr.file.as_ref(), Severity::Warning, npos, format!("class '{name}': names starting with {prefix} belong to the editor"));
+            self.diag(
+                fr.file.as_ref(),
+                Severity::Warning,
+                npos,
+                format!("class '{name}': names starting with {prefix} belong to the editor"),
+            );
             return;
         }
         // The name as a target, its pseudos (`:hover`, `::after`) as modifiers (D130 addendum).
@@ -227,12 +268,22 @@ impl Compiler<'_, '_> {
         let part = lx.toks.get(2).map(|t| t.text(lc.text)).filter(|t| !t.starts_with('{'));
         let (selector, css_at) = if let Some(part) = part {
             let child = part == ">";
-            let elem = if child { lx.toks.get(3).map(|t| t.text(lc.text)).filter(|t| !t.starts_with('{')) } else { Some(part) };
+            let elem = if child {
+                lx.toks.get(3).map(|t| t.text(lc.text)).filter(|t| !t.starts_with('{'))
+            } else {
+                Some(part)
+            };
             let (el, el_pseudos) = split_pseudos(elem.unwrap_or(""));
             let at = if child { 4 } else { 3 };
             let more = lx.toks.get(at).is_some_and(|t| !t.text(lc.text).starts_with('{'));
-            if more || !valid_element(el) || !valid_pseudos(el_pseudos, true) || !valid_pseudos(head_pseudos, false) {
-                let msg = format!("class '{name}': after the name only an element (h3, > p) and {PSEUDO_HELP} may follow");
+            if more
+                || !valid_element(el)
+                || !valid_pseudos(el_pseudos, true)
+                || !valid_pseudos(head_pseudos, false)
+            {
+                let msg = format!(
+                    "class '{name}': after the name only an element (h3, > p) and {PSEUDO_HELP} may follow"
+                );
                 self.diag(fr.file.as_ref(), Severity::Warning, npos, msg);
                 return;
             }
@@ -266,7 +317,12 @@ impl Compiler<'_, '_> {
         };
         let css = css_tok.text(lc.text);
         let Some(inner) = css.strip_prefix('{').map(|s| s.strip_suffix('}').unwrap_or(s)) else {
-            self.diag(fr.file.as_ref(), Severity::Warning, lc.pos(css_tok), format!("class '{name}': expected {{ css }} after the name"));
+            self.diag(
+                fr.file.as_ref(),
+                Severity::Warning,
+                lc.pos(css_tok),
+                format!("class '{name}': expected {{ css }} after the name"),
+            );
             return;
         };
         self.deco(fr, lc.span(css_tok.start, css_tok.end), "self-rb-style", None);
@@ -275,17 +331,29 @@ impl Compiler<'_, '_> {
             if safety::css_decl_safe(&decl) {
                 style.push(decl);
             } else {
-                self.diag(fr.file.as_ref(), Severity::Warning, lc.pos(css_tok), format!("unsafe css dropped: '{decl}'"));
+                self.diag(
+                    fr.file.as_ref(),
+                    Severity::Warning,
+                    lc.pos(css_tok),
+                    format!("unsafe css dropped: '{decl}'"),
+                );
             }
         }
         if lx.toks.len() > css_at + 1 {
             let extra = lx.rest(lc.text, css_at + 1);
-            self.diag(fr.file.as_ref(), Severity::Warning, npos, format!("class '{name}': unexpected '{extra}' after the css"));
+            self.diag(
+                fr.file.as_ref(),
+                Severity::Warning,
+                npos,
+                format!("class '{name}': unexpected '{extra}' after the css"),
+            );
         }
         self.class_at.retain(|(n, k, _, _)| !(n == name && *k == fr.key));
         self.class_at.push((name.to_string(), fr.key.clone(), fr.file.clone(), npos));
         let entry = ClassStyle { name: name.to_string(), selector, style, origin: Self::origin(fr, npos) };
-        if let Some(old) = self.classes.iter_mut().find(|c| c.name == entry.name && c.selector == entry.selector) {
+        if let Some(old) =
+            self.classes.iter_mut().find(|c| c.name == entry.name && c.selector == entry.selector)
+        {
             *old = entry;
         } else {
             self.classes.push(entry);
@@ -301,8 +369,14 @@ mod tests {
     fn dark_is_found_outside_parentheses_only() {
         assert_eq!(split_dark("#7c5cff dark #b197fc"), ("#7c5cff", Some("#b197fc")));
         assert_eq!(split_dark("#7c5cff"), ("#7c5cff", None));
-        assert_eq!(split_dark("color-mix(in srgb, dark 5%, red)"), ("color-mix(in srgb, dark 5%, red)", None));
-        assert_eq!(split_dark("rgb(0 0 0 / 50%)  dark  rgb(255 255 255 / 50%)"), ("rgb(0 0 0 / 50%)", Some("rgb(255 255 255 / 50%)")));
+        assert_eq!(
+            split_dark("color-mix(in srgb, dark 5%, red)"),
+            ("color-mix(in srgb, dark 5%, red)", None)
+        );
+        assert_eq!(
+            split_dark("rgb(0 0 0 / 50%)  dark  rgb(255 255 255 / 50%)"),
+            ("rgb(0 0 0 / 50%)", Some("rgb(255 255 255 / 50%)"))
+        );
         assert_eq!(split_dark("darkblue dark navy"), ("darkblue", Some("navy")));
         assert_eq!(split_dark("#fff dark"), ("#fff", None));
     }

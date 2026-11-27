@@ -10,6 +10,8 @@ shows problems where they are. Here is what works today and what is on the way.
 
 ```
 self render notes.self            # HTML (or --text, --tree, --ast)
+self render notes.self --plugins -o notes.html   # a page that draws its charts and diagrams
+self pdf notes.self               # notes.pdf, plugins drawn, printed by Edge or Chrome
 self check notes.self             # problems, exit 1 on errors
 self fmt --full -w notes.self     # the rules block in full form (or --short), in place
 self watch notes.self             # render again whenever the file or its imports change
@@ -20,6 +22,7 @@ Use `serve` to talk to the engine from another program without linking it. Send 
 and get the HTML and the problems back. Imports resolve from disk, under the folder you give
 with `--root`. Without it, `self` uses the nearest folder
 above it that holds a `selfscribe.self`, or else the folder it runs in.
+[The command line](./guide-command-line.html) has the rest.
 
 ## Visual Studio Code (planned)
 

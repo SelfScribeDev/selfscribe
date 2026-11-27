@@ -124,7 +124,10 @@ fn gen_rule(r: &mut Rng) -> String {
             format!("rule x\n  where inline\n  match {pat}\n  out {}\n  {}", r.pick(TARGETS), r.pick(MODS))
         }
         "use" => {
-            format!("use {}", r.pick(&["markdown", "./x.self", "../y.self", "nope", "https://e/x.self", "form"]))
+            format!(
+                "use {}",
+                r.pick(&["markdown", "./x.self", "../y.self", "nope", "https://e/x.self", "form"])
+            )
         }
         "set" => format!(
             "set {} {}",
@@ -194,7 +197,9 @@ fn fuzz_smoke() {
     let registry = selfscribe_plugins::builtins();
     let resolver = |key: &str| -> Option<String> {
         match key {
-            "x.self" => Some("~~~ selfscribe\nuse ./x.self\ninline *_* -> em\n~~~\n!include ./x.self\n*b*".to_string()),
+            "x.self" => Some(
+                "~~~ selfscribe\nuse ./x.self\ninline *_* -> em\n~~~\n!include ./x.self\n*b*".to_string(),
+            ),
             _ => None,
         }
     };

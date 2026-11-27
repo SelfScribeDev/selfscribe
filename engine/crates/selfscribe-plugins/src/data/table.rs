@@ -2,7 +2,9 @@
 
 use super::calc::{self, Calc};
 use super::json::{self, JNode, JVal};
-use super::types::{header_field, list_items, split_rules, strict_bool, ColType, DateVal, Dec, Rules};
+use super::types::{
+    header_field, list_items, parse_rules, split_rules, strict_bool, ColType, DateVal, Dec, Rules,
+};
 use selfscribe_core::Span;
 
 /// The formats of D80.
@@ -100,7 +102,8 @@ pub struct Peek {
 pub fn is_table_key(key: &str) -> bool {
     let Some((db, table)) = key.rsplit_once('/') else { return false };
     let lower = db.to_ascii_lowercase();
-    table.to_ascii_lowercase().ends_with(".csv") && [".sqlite", ".sqlite3", ".db", ".db3"].iter().any(|e| lower.ends_with(e))
+    table.to_ascii_lowercase().ends_with(".csv")
+        && [".sqlite", ".sqlite3", ".db", ".db3"].iter().any(|e| lower.ends_with(e))
 }
 
 /// `from NAME.COLUMN`, `from NAME`, `from PATH` or `from PATH COLUMN` (D111): a source and
@@ -298,7 +301,7 @@ pub fn split_fields(line: &str, base: usize, delimiter: char) -> Vec<Field> {
 fn header_columns(fields: &[Field], found: &mut Vec<Found>) -> Vec<Column> {
     let mut cols: Vec<Column> = Vec::new();
     for f in fields {
-        let (head, calc) = split_calc(f, false);
+        let (head, calc, after) = split_calc(f, false);
         let h = header_field(head);
         if let Some(word) = &h.unknown {
             found.push(Found::warn(f.at, format!("unknown type '{word}'")));
@@ -308,27 +311,51 @@ fn header_columns(fields: &[Field], found: &mut Vec<Found>) -> Vec<Column> {
         }
         let declared = h.ty.is_some();
         let from = h.from.map(|r| Lookup::parse(&r, f.at, false));
-        let mut rules = h.rules;
+        let mut rules = calc_rules(after, &h.name).unwrap_or(h.rules);
         rules.at = f.at;
         for e in rules.errors.drain(..) {
             found.push(Found::warn(f.at, e));
         }
-        cols.push(Column { name: h.name, ty: h.ty.unwrap_or(ColType::Text), declared, from, calc, rules, links: None });
+        cols.push(Column {
+            name: h.name,
+            ty: h.ty.unwrap_or(ColType::Text),
+            declared,
+            from,
+            calc,
+            rules,
+            links: None,
+        });
     }
     cols
 }
 
-/// A header field's head (`NAME[:TYPE]`) and, for `NAME[:TYPE] = EXPRESSION`, its calculation.
-/// A field with rules (`NAME:TYPE when a = b then c`, D153) is not a calculation: its `=`
-/// belongs to the rule's test.
-fn split_calc(f: &Field, doc: bool) -> (&str, Option<Calc>) {
+/// A header field's head (`NAME[:TYPE]`) and, for `NAME[:TYPE] = EXPRESSION`, its calculation
+/// and the rules written after it (`points = a + b hidden`, D270). A field with rules after its
+/// type (`NAME:TYPE when a = b then c`, D153) is not a calculation: its `=` belongs to the
+/// rule's test.
+fn split_calc(f: &Field, doc: bool) -> (&str, Option<Calc>, Option<&str>) {
     if split_rules(&f.value).is_some() {
-        return (f.value.as_str(), None);
+        return (f.value.as_str(), None, None);
     }
     match calc::split(&f.value) {
-        Some((head, text, off)) => (head, Some(Calc { text: text.to_string(), at: f.at + off, doc })),
-        None => (f.value.as_str(), None),
+        Some((head, text, off)) => {
+            let (expr, after) = match calc::rules_at(text) {
+                Some(at) => (text.get(..at).unwrap_or(text).trim_end(), text.get(at..)),
+                None => (text, None),
+            };
+            (head, Some(Calc { text: expr.to_string(), at: f.at + off, doc }), after)
+        }
+        None => (f.value.as_str(), None, None),
     }
+}
+
+/// The rules written after a calculated column's expression (D270), with those it cannot have
+/// taken off and said in its errors; `None` when nothing follows the expression.
+fn calc_rules(after: Option<&str>, name: &str) -> Option<Rules> {
+    let mut rules = parse_rules(after?);
+    let off = rules.for_calculated(name);
+    rules.errors.extend(off);
+    Some(rules)
 }
 
 /// Splits a header line: tab-separated when it has a tab, else comma-separated.
@@ -375,10 +402,14 @@ fn read_delimited(text: &str, lines: &[Line], delim: char) -> Table {
             continue;
         }
         // A calculated column takes no field (D120): the fields fill the others in order.
-        let data: Vec<usize> = (0..t.columns.len()).filter(|&c| t.columns.get(c).is_some_and(|c| c.calc.is_none())).collect();
+        let data: Vec<usize> =
+            (0..t.columns.len()).filter(|&c| t.columns.get(c).is_some_and(|c| c.calc.is_none())).collect();
         if fields.len() > data.len() {
             let at = fields.first().map_or(l.start, |f| f.at);
-            t.found.push(Found::warn(at, format!("record has {} fields, header has {}", fields.len(), data.len())));
+            t.found.push(Found::warn(
+                at,
+                format!("record has {} fields, header has {}", fields.len(), data.len()),
+            ));
         }
         let mut cells: Vec<Cell> = vec![Cell { at: l.end, ..Cell::default() }; t.columns.len()];
         for (f, &c) in fields.into_iter().zip(&data) {
@@ -409,7 +440,15 @@ fn column_for(t: &mut Table, k: &str) -> usize {
     if let Some(i) = t.columns.iter().position(|c| c.name == k) {
         return i;
     }
-    t.columns.push(Column { name: k.to_string(), ty: ColType::Text, declared: false, from: None, calc: None, rules: Rules::default(), links: None });
+    t.columns.push(Column {
+        name: k.to_string(),
+        ty: ColType::Text,
+        declared: false,
+        from: None,
+        calc: None,
+        rules: Rules::default(),
+        links: None,
+    });
     for r in &mut t.records {
         r.cells.push(Cell { at: r.span.end, ..Cell::default() });
     }
@@ -574,8 +613,11 @@ pub fn finish(t: &mut Table) {
             ColType::List
         } else if cells.iter().all(|c| Dec::parse(&c.text).is_some()) {
             ColType::Number
-        } else if cells.iter().all(|c| DateVal::parse(&c.text).is_some() || super::schedule::parse_link(&c.text).is_some())
-            && (cells.iter().any(|c| DateVal::parse(&c.text).is_some()) || super::schedule::date_name(&col.name))
+        } else if cells
+            .iter()
+            .all(|c| DateVal::parse(&c.text).is_some() || super::schedule::parse_link(&c.text).is_some())
+            && (cells.iter().any(|c| DateVal::parse(&c.text).is_some())
+                || super::schedule::date_name(&col.name))
         {
             // A plan's dates may be links to others (`&+2d`, D225): with one real date, or a
             // name that says dates (`end`), so a column of votes (`+1`) stays text.
@@ -600,14 +642,26 @@ pub fn apply_types(t: &mut Table, fields: &[Field]) -> Vec<Found> {
         if f.value.trim().is_empty() {
             continue;
         }
-        let (head, calc) = split_calc(f, true);
+        let (head, calc, after) = split_calc(f, true);
         let h = header_field(head);
         if let Some(word) = &h.unknown {
             found.push(Found::warn(f.at, format!("unknown type '{word}'")));
         }
-        // A calculated column (D120) joins the file's columns.
+        // A calculated column (D120) joins the file's columns, with the rules after it (D270).
         if calc.is_some() {
-            t.columns.push(Column { name: h.name, ty: h.ty.clone().unwrap_or(ColType::Text), declared: h.ty.is_some(), from: None, calc, rules: Rules::default(), links: None });
+            let mut rules = calc_rules(after, &h.name).unwrap_or_default();
+            rules.at = f.at;
+            rules.doc = true;
+            found.extend(rules.errors.drain(..).map(|e| Found::warn(f.at, e)));
+            t.columns.push(Column {
+                name: h.name,
+                ty: h.ty.clone().unwrap_or(ColType::Text),
+                declared: h.ty.is_some(),
+                from: None,
+                calc,
+                rules,
+                links: None,
+            });
             for r in &mut t.records {
                 r.cells.push(Cell::default());
             }
@@ -655,7 +709,8 @@ pub fn when_test(t: &Table, test: &str) -> Result<super::filter::Expr, String> {
 fn rule_problems(t: &Table, doc: bool) -> Vec<Found> {
     let mut out = Vec::new();
     // A date takes short forms (`today`, `2w`), read where it is typed: not checked here.
-    let fits = |col: &Column, v: &str| v.trim().is_empty() || col.ty == ColType::Date || col.ty.accepts(v.trim());
+    let fits =
+        |col: &Column, v: &str| v.trim().is_empty() || col.ty == ColType::Date || col.ty.accepts(v.trim());
     for col in &t.columns {
         let r = &col.rules;
         if r.doc != doc || !r.any() {

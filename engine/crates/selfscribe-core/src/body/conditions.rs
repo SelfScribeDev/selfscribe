@@ -160,7 +160,9 @@ pub(crate) fn holds(condition: &str, values: &Values<'_>) -> bool {
                     // More and less (D164): numbers as numbers (`cost > 2000`), anything else in
                     // text order, which is right for dates written year first. An empty value
                     // is neither more nor less.
-                    let bare = |s: &str| s.chars().filter(|ch| !ch.is_whitespace() && *ch != ',').collect::<String>();
+                    let bare = |s: &str| {
+                        s.chars().filter(|ch| !ch.is_whitespace() && *ch != ',').collect::<String>()
+                    };
                     let order = if left.is_empty() || right.is_empty() {
                         None
                     } else if let (Some(a), Some(b)) = (number(&bare(&left)), number(&bare(&right))) {
@@ -213,8 +215,13 @@ enum Kind {
     EndUnless,
 }
 
-const KEYWORDS: [(&str, Kind); 5] =
-    [("#if", Kind::If), ("#unless", Kind::Unless), ("else", Kind::Else), ("/if", Kind::EndIf), ("/unless", Kind::EndUnless)];
+const KEYWORDS: [(&str, Kind); 5] = [
+    ("#if", Kind::If),
+    ("#unless", Kind::Unless),
+    ("else", Kind::Else),
+    ("/if", Kind::EndIf),
+    ("/unless", Kind::EndUnless),
+];
 
 #[derive(Clone, Copy, Debug)]
 struct Token<'t> {
@@ -424,7 +431,8 @@ mod tests {
         let settings = Settings::default();
         let split = kernel::split(text);
         let start = if split.has_block() { split.body_start } else { 0 };
-        choose(text, start, &Values { host: &host, settings: &settings }, keep_length).unwrap_or_else(|| text.to_string())
+        choose(text, start, &Values { host: &host, settings: &settings }, keep_length)
+            .unwrap_or_else(|| text.to_string())
     }
 
     #[test]
@@ -446,7 +454,8 @@ mod tests {
         assert!(!holds_in("missing", &r));
         assert!(holds_in("city = oslo", &r));
         // More and less: numbers as numbers, the rest in text order (dates written year first).
-        let bill = [("cost", "3360"), ("hours", "4.5"), ("due", "2026-11-30"), ("none", ""), ("big", "1,250")];
+        let bill =
+            [("cost", "3360"), ("hours", "4.5"), ("due", "2026-11-30"), ("none", ""), ("big", "1,250")];
         let h = |c: &str| holds_in(c, &bill);
         assert_eq!(
             [h("cost > 2000"), h("cost < 2000"), h("cost >= 3360"), h("cost <= 3359")],
@@ -496,7 +505,10 @@ mod tests {
             apply(&t, &[("vip", "y"), ("late", "y")], false),
             "# Invoice\n## Lounge\n\n- Free coffee\nLate check-in.\nThanks.\n"
         );
-        assert_eq!(apply(&t, &[("vip", "y"), ("late", "")], false), "# Invoice\n## Lounge\n\n- Free coffee\nThanks.\n");
+        assert_eq!(
+            apply(&t, &[("vip", "y"), ("late", "")], false),
+            "# Invoice\n## Lounge\n\n- Free coffee\nThanks.\n"
+        );
         assert_eq!(apply(&t, &[("vip", ""), ("late", "y")], false), "# Invoice\nStandard seats.\nThanks.\n");
     }
 
@@ -537,7 +549,10 @@ mod tests {
             // The text after the last marker stays where it was.
             assert_eq!(out.as_bytes()[out.len() - 9..], t.as_bytes()[t.len() - 9..]);
             // No kept line gains an indent: what is left out goes to the end of the line before.
-            assert!(!out.split('\n').skip(1).any(|l| l.starts_with("   ") && !l.trim().is_empty()), "{out:?}");
+            assert!(
+                !out.split('\n').skip(1).any(|l| l.starts_with("   ") && !l.trim().is_empty()),
+                "{out:?}"
+            );
             // And it reads like the export.
             assert_eq!(norm(&out), norm(&apply(t, &r, false)));
         }
@@ -586,11 +601,14 @@ mod tests {
         d.diagnostics.iter().map(crate::Diagnostic::to_fixture_line).collect()
     }
 
-    const FIELDS: &str = "~~~ selfscribe\nuse markdown\ninline {{_}} -> var\nset paid no\nset name Ada\n~~~\n";
+    const FIELDS: &str =
+        "~~~ selfscribe\nuse markdown\ninline {{_}} -> var\nset paid no\nset name Ada\n~~~\n";
 
     #[test]
     fn a_document_with_fields_chooses_from_its_settings_and_the_host() {
-        let src = format!("{FIELDS}Dear {{{{name}}}}, {{{{#if paid}}}}thank you.{{{{else}}}}please pay.{{{{/if}}}}\n");
+        let src = format!(
+            "{FIELDS}Dear {{{{name}}}}, {{{{#if paid}}}}thank you.{{{{else}}}}please pay.{{{{/if}}}}\n"
+        );
         let d = parse_with(&src, &[], &[]);
         assert_eq!(squash(&text_of(&d.nodes)), "Dear Ada, please pay.");
         // The host's values come first, as for `{{name}}`.
@@ -599,7 +617,8 @@ mod tests {
         // Spans still point at what was written.
         let p = &d.nodes[0];
         assert_eq!(&src[p.span.start..p.span.start + 5], "Dear ");
-        let thanks = p.children.iter().find(|c| c.kind == NodeKind::Text && c.text.contains("thank")).unwrap();
+        let thanks =
+            p.children.iter().find(|c| c.kind == NodeKind::Text && c.text.contains("thank")).unwrap();
         let at = thanks.span.start + thanks.text.find("thank").unwrap();
         assert_eq!(&src[at..at + 10], "thank you.");
     }
@@ -640,7 +659,8 @@ mod tests {
 
     #[test]
     fn an_included_body_chooses_with_the_including_document() {
-        let src = format!("{FIELDS}!include part.self\n").replace("~~~\n!include", "line !include _ -> include\n~~~\n!include");
+        let src = format!("{FIELDS}!include part.self\n")
+            .replace("~~~\n!include", "line !include _ -> include\n~~~\n!include");
         let d = parse_with(&src, &[("part.self", "{{#if paid}}Paid.{{else}}Due.{{/if}}\n")], &[]);
         assert_eq!(squash(&text_of(&d.nodes)), "Due.");
         let d = parse_with(&src, &[("part.self", "x\n{{#if paid}}\ny\n{{/if}}\n@end\n")], &[]);

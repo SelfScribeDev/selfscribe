@@ -19,18 +19,59 @@ pub enum Where {
     /// Another folder: a second disk, a network share, a folder another program syncs.
     Folder { path: String },
     /// WebDAV: Nextcloud, ownCloud, a NAS. `secret`: the password.
-    Webdav { url: String, #[serde(default)] user: String },
+    Webdav {
+        url: String,
+        #[serde(default)]
+        user: String,
+    },
     /// S3-compatible storage. `secret`: the secret access key.
-    S3 { endpoint: String, #[serde(default)] region: String, bucket: String, #[serde(default)] prefix: String, key: String },
+    S3 {
+        endpoint: String,
+        #[serde(default)]
+        region: String,
+        bucket: String,
+        #[serde(default)]
+        prefix: String,
+        key: String,
+    },
     /// A server reached over SSH, with a key. No secret.
-    Sftp { host: String, #[serde(default)] port: u16, #[serde(default)] user: String, #[serde(default)] path: String, #[serde(default)] key_file: String },
+    Sftp {
+        host: String,
+        #[serde(default)]
+        port: u16,
+        #[serde(default)]
+        user: String,
+        #[serde(default)]
+        path: String,
+        #[serde(default)]
+        key_file: String,
+    },
     /// FTP, encrypted unless `plain`. `secret`: the password.
-    Ftp { host: String, #[serde(default)] port: u16, #[serde(default)] user: String, #[serde(default)] path: String, #[serde(default)] plain: bool },
+    Ftp {
+        host: String,
+        #[serde(default)]
+        port: u16,
+        #[serde(default)]
+        user: String,
+        #[serde(default)]
+        path: String,
+        #[serde(default)]
+        plain: bool,
+    },
     /// A folder of Google Drive. `secret`: the refresh token the sign-in gave.
-    Drive { folder: String, client_id: String, #[serde(default)] client_secret: String },
+    Drive {
+        folder: String,
+        client_id: String,
+        #[serde(default)]
+        client_secret: String,
+    },
     /// A git repository (D252): GitHub, GitLab, any remote. No secret: git signs in as it
     /// does on this computer. `branch` empty: the remote's own default.
-    Git { url: String, #[serde(default)] branch: String },
+    Git {
+        url: String,
+        #[serde(default)]
+        branch: String,
+    },
 }
 
 /// One place of a folder, as its `.selfscribe/sync/places.json` lists it.
@@ -62,11 +103,25 @@ impl Where {
         match self {
             Where::Folder { path } => format!("Folder {path}"),
             Where::Webdav { url, .. } => format!("WebDAV {url}"),
-            Where::S3 { endpoint, bucket, prefix, .. } => format!("S3 {bucket}{}{} at {endpoint}", if prefix.is_empty() { "" } else { "/" }, prefix.trim_matches('/')),
-            Where::Sftp { host, user, path, .. } => format!("SFTP {}{host}:{path}", if user.is_empty() { String::new() } else { format!("{user}@") }),
-            Where::Ftp { host, path, plain, .. } => format!("{} {host}/{}", if *plain { "FTP (not encrypted)" } else { "FTPS" }, path.trim_matches('/')),
+            Where::S3 { endpoint, bucket, prefix, .. } => format!(
+                "S3 {bucket}{}{} at {endpoint}",
+                if prefix.is_empty() { "" } else { "/" },
+                prefix.trim_matches('/')
+            ),
+            Where::Sftp { host, user, path, .. } => format!(
+                "SFTP {}{host}:{path}",
+                if user.is_empty() { String::new() } else { format!("{user}@") }
+            ),
+            Where::Ftp { host, path, plain, .. } => format!(
+                "{} {host}/{}",
+                if *plain { "FTP (not encrypted)" } else { "FTPS" },
+                path.trim_matches('/')
+            ),
             Where::Drive { folder, .. } => format!("Google Drive folder {folder}"),
-            Where::Git { url, branch } => format!("Git {url}{}", if branch.is_empty() { String::new() } else { format!(", branch {branch}") }),
+            Where::Git { url, branch } => format!(
+                "Git {url}{}",
+                if branch.is_empty() { String::new() } else { format!(", branch {branch}") }
+            ),
         }
     }
 
@@ -78,7 +133,9 @@ impl Where {
         };
         match self {
             Where::Folder { path } if path.trim().is_empty() => Some("Choose the folder.".into()),
-            Where::Webdav { url, .. } if web(url).is_none() => Some("The address starts with https:// (or http:// on your own network).".into()),
+            Where::Webdav { url, .. } if web(url).is_none() => {
+                Some("The address starts with https:// (or http:// on your own network).".into())
+            }
             Where::S3 { endpoint, bucket, key, .. } => {
                 if web(endpoint).is_none() {
                     Some("The endpoint starts with https://.".into())
@@ -88,8 +145,16 @@ impl Where {
                     None
                 }
             }
-            Where::Sftp { host, .. } | Where::Ftp { host, .. } if host.trim().is_empty() || host.contains(['/', ' ', '@']) => Some("The server's name, such as files.example.org, with nothing before or after it.".into()),
-            Where::Drive { folder, client_id, .. } if folder.trim().is_empty() || client_id.trim().is_empty() => Some("The folder's id and the client id are needed.".into()),
+            Where::Sftp { host, .. } | Where::Ftp { host, .. }
+                if host.trim().is_empty() || host.contains(['/', ' ', '@']) =>
+            {
+                Some("The server's name, such as files.example.org, with nothing before or after it.".into())
+            }
+            Where::Drive { folder, client_id, .. }
+                if folder.trim().is_empty() || client_id.trim().is_empty() =>
+            {
+                Some("The folder's id and the client id are needed.".into())
+            }
             Where::Git { url, branch } => git_problem(url, branch),
             _ => None,
         }
@@ -103,7 +168,12 @@ impl Where {
     }
 
     /// As `open`, with `work`: a folder of the app's own for this place (its git repository).
-    pub fn open_in(&self, secret: &str, passphrase: Option<&str>, work: &Path) -> Result<Box<dyn Place>, PlaceError> {
+    pub fn open_in(
+        &self,
+        secret: &str,
+        passphrase: Option<&str>,
+        work: &Path,
+    ) -> Result<Box<dyn Place>, PlaceError> {
         if let Some(why) = self.problem() {
             return Err(PlaceError::Other(why));
         }
@@ -113,10 +183,22 @@ impl Where {
         let place: Box<dyn Place> = match self {
             Where::Folder { path } => Box::new(Folder::new(PathBuf::from(path))),
             Where::Webdav { url, user } => Box::new(WebDav::new(url, user, secret)),
-            Where::S3 { endpoint, region, bucket, prefix, key } => Box::new(S3::new(endpoint, region, bucket, prefix, key, secret)),
-            Where::Sftp { host, port, user, path, key_file } => Box::new(Sftp::new(host, *port, user, path, (!key_file.is_empty()).then(|| PathBuf::from(key_file)))),
-            Where::Ftp { host, port, user, path, plain } => Box::new(Ftp::new(host, *port, user, secret, path, !plain)),
-            Where::Drive { folder, client_id, client_secret } => Box::new(Drive::new(folder, client_id, client_secret, secret)),
+            Where::S3 { endpoint, region, bucket, prefix, key } => {
+                Box::new(S3::new(endpoint, region, bucket, prefix, key, secret))
+            }
+            Where::Sftp { host, port, user, path, key_file } => Box::new(Sftp::new(
+                host,
+                *port,
+                user,
+                path,
+                (!key_file.is_empty()).then(|| PathBuf::from(key_file)),
+            )),
+            Where::Ftp { host, port, user, path, plain } => {
+                Box::new(Ftp::new(host, *port, user, secret, path, !plain))
+            }
+            Where::Drive { folder, client_id, client_secret } => {
+                Box::new(Drive::new(folder, client_id, client_secret, secret))
+            }
             Where::Git { url, branch } => Box::new(Git::new(url, branch, work)),
         };
         match passphrase {
@@ -138,7 +220,10 @@ fn git_problem(url: &str, branch: &str) -> Option<String> {
     let low = url.to_lowercase();
     // `transport::address` asks git for a helper program by name (`ext::`, `fd::` and others).
     if url.starts_with('-') || url.chars().any(char::is_control) || low.contains("::") {
-        return Some("That is not the address of a repository: it starts with https://, ssh://, git@ or a folder.".into());
+        return Some(
+            "That is not the address of a repository: it starts with https://, ssh://, git@ or a folder."
+                .into(),
+        );
     }
     let b = branch.trim();
     let bad_branch = b.starts_with(['-', '/', '.'])
@@ -147,7 +232,9 @@ fn git_problem(url: &str, branch: &str) -> Option<String> {
         || b.contains("..")
         || b.contains("//")
         || b.contains("@{")
-        || b.chars().any(|c| c.is_control() || c.is_whitespace() || matches!(c, '~' | '^' | ':' | '?' | '*' | '[' | '\\'));
+        || b.chars().any(|c| {
+            c.is_control() || c.is_whitespace() || matches!(c, '~' | '^' | ':' | '?' | '*' | '[' | '\\')
+        });
     if !b.is_empty() && bad_branch {
         return Some("The branch's name is letters, digits, - _ . and /, such as main or notes/sync.".into());
     }
@@ -156,7 +243,10 @@ fn git_problem(url: &str, branch: &str) -> Option<String> {
 
 /// True for an id that is safe as a folder's name and a keychain entry's.
 pub fn valid_id(id: &str) -> bool {
-    !id.is_empty() && id.len() <= 40 && id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') && !id.starts_with('-')
+    !id.is_empty()
+        && id.len() <= 40
+        && id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        && !id.starts_with('-')
 }
 
 #[cfg(test)]
@@ -166,13 +256,32 @@ mod tests {
 
     #[test]
     fn a_place_is_written_down_without_its_secret() {
-        let s = Setup { id: "nas".into(), name: "The NAS".into(), at: Where::Webdav { url: "https://nas.local/dav/notes".into(), user: "ana".into() }, sealed: true, auto: 0 };
+        let s = Setup {
+            id: "nas".into(),
+            name: "The NAS".into(),
+            at: Where::Webdav { url: "https://nas.local/dav/notes".into(), user: "ana".into() },
+            sealed: true,
+            auto: 0,
+        };
         let text = serde_json::to_string(&s).unwrap();
-        assert_eq!(text, r#"{"id":"nas","name":"The NAS","kind":"webdav","url":"https://nas.local/dav/notes","user":"ana","sealed":true}"#);
+        assert_eq!(
+            text,
+            r#"{"id":"nas","name":"The NAS","kind":"webdav","url":"https://nas.local/dav/notes","user":"ana","sealed":true}"#
+        );
         assert_eq!(serde_json::from_str::<Setup>(&text).unwrap(), s);
         // What was not written takes its usual value.
-        let short: Setup = serde_json::from_str(r#"{"id":"vps","name":"VPS","kind":"sftp","host":"vps.example"}"#).unwrap();
-        assert_eq!(short.at, Where::Sftp { host: "vps.example".into(), port: 0, user: String::new(), path: String::new(), key_file: String::new() });
+        let short: Setup =
+            serde_json::from_str(r#"{"id":"vps","name":"VPS","kind":"sftp","host":"vps.example"}"#).unwrap();
+        assert_eq!(
+            short.at,
+            Where::Sftp {
+                host: "vps.example".into(),
+                port: 0,
+                user: String::new(),
+                path: String::new(),
+                key_file: String::new()
+            }
+        );
         assert!(!short.sealed);
         assert_eq!(short.auto, 0);
         // A place that syncs by itself says how often.
@@ -184,28 +293,73 @@ mod tests {
     #[test]
     fn what_cannot_work_is_said_before_it_is_tried() {
         assert!(Where::Webdav { url: "nas.local/dav".into(), user: String::new() }.problem().is_some());
-        assert!(Where::S3 { endpoint: "https://x".into(), region: String::new(), bucket: String::new(), prefix: String::new(), key: "k".into() }.problem().is_some());
-        assert!(Where::Sftp { host: "ana@vps".into(), port: 0, user: String::new(), path: String::new(), key_file: String::new() }.problem().is_some());
-        assert!(Where::Ftp { host: "ftp.example.org".into(), port: 0, user: "a".into(), path: "/x".into(), plain: false }.problem().is_none());
-        assert_eq!(Where::Ftp { host: "nas".into(), port: 0, user: String::new(), path: "/x/".into(), plain: true }.label(), "FTP (not encrypted) nas/x");
+        assert!(Where::S3 {
+            endpoint: "https://x".into(),
+            region: String::new(),
+            bucket: String::new(),
+            prefix: String::new(),
+            key: "k".into()
+        }
+        .problem()
+        .is_some());
+        assert!(Where::Sftp {
+            host: "ana@vps".into(),
+            port: 0,
+            user: String::new(),
+            path: String::new(),
+            key_file: String::new()
+        }
+        .problem()
+        .is_some());
+        assert!(Where::Ftp {
+            host: "ftp.example.org".into(),
+            port: 0,
+            user: "a".into(),
+            path: "/x".into(),
+            plain: false
+        }
+        .problem()
+        .is_none());
+        assert_eq!(
+            Where::Ftp { host: "nas".into(), port: 0, user: String::new(), path: "/x/".into(), plain: true }
+                .label(),
+            "FTP (not encrypted) nas/x"
+        );
         assert!(valid_id("my-nas-2") && !valid_id("My NAS") && !valid_id("../x") && !valid_id(""));
     }
 
     #[test]
     fn a_git_place_is_its_address_and_its_branch_and_is_never_sealed() {
-        let s: Setup = serde_json::from_str(r#"{"id":"gh","name":"GitHub","kind":"git","url":"git@github.com:ana/notes.git"}"#).unwrap();
+        let s: Setup = serde_json::from_str(
+            r#"{"id":"gh","name":"GitHub","kind":"git","url":"git@github.com:ana/notes.git"}"#,
+        )
+        .unwrap();
         assert_eq!(s.at, Where::Git { url: "git@github.com:ana/notes.git".into(), branch: String::new() });
         assert_eq!(s.at.label(), "Git git@github.com:ana/notes.git");
-        assert_eq!(Where::Git { url: "https://gitlab.com/a/b.git".into(), branch: "notes/sync".into() }.label(), "Git https://gitlab.com/a/b.git, branch notes/sync");
-        for ok in ["https://github.com/ana/notes.git", "ssh://git@host:2222/srv/notes.git", "git@github.com:ana/notes.git", "D:/Shared/notes.git", "//nas/share/notes.git"] {
+        assert_eq!(
+            Where::Git { url: "https://gitlab.com/a/b.git".into(), branch: "notes/sync".into() }.label(),
+            "Git https://gitlab.com/a/b.git, branch notes/sync"
+        );
+        for ok in [
+            "https://github.com/ana/notes.git",
+            "ssh://git@host:2222/srv/notes.git",
+            "git@github.com:ana/notes.git",
+            "D:/Shared/notes.git",
+            "//nas/share/notes.git",
+        ] {
             assert_eq!(Where::Git { url: ok.into(), branch: "main".into() }.problem(), None, "{ok}");
         }
         for bad in ["", "  ", "-uhack", "ext::sh -c touch% /tmp/x", "fd::17", "https://x\ny"] {
             assert!(Where::Git { url: bad.into(), branch: String::new() }.problem().is_some(), "{bad:?}");
         }
         for bad in ["-x", "a..b", "a b", "x.lock", "a:b", "/main", "main/", "a@{1}"] {
-            assert!(Where::Git { url: "https://x/y.git".into(), branch: bad.into() }.problem().is_some(), "{bad:?}");
+            assert!(
+                Where::Git { url: "https://x/y.git".into(), branch: bad.into() }.problem().is_some(),
+                "{bad:?}"
+            );
         }
-        assert!(matches!(Where::Git { url: "https://x/y.git".into(), branch: String::new() }.open("", Some("a passphrase")), Err(PlaceError::Other(m)) if m.starts_with("A git place cannot be sealed")));
+        assert!(
+            matches!(Where::Git { url: "https://x/y.git".into(), branch: String::new() }.open("", Some("a passphrase")), Err(PlaceError::Other(m)) if m.starts_with("A git place cannot be sealed"))
+        );
     }
 }

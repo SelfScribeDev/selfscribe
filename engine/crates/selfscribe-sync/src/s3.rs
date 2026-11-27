@@ -75,11 +75,25 @@ impl S3 {
 
     /// One signed request. `object` is a key in the bucket (empty: the bucket itself);
     /// `query` is the query's pairs, which are sorted and encoded here.
-    fn ask(&self, method: &str, object: &str, query: &[(&str, &str)], body: Option<&[u8]>) -> Result<crate::http::Answer, PlaceError> {
+    fn ask(
+        &self,
+        method: &str,
+        object: &str,
+        query: &[(&str, &str)],
+        body: Option<&[u8]>,
+    ) -> Result<crate::http::Answer, PlaceError> {
         let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
         let (date, time) = stamps(now);
         let host = self.endpoint.split_once("://").map_or(self.endpoint.as_str(), |(_, h)| h);
-        let uri = if object.is_empty() { format!("/{}", encode(&self.bucket)) } else { format!("/{}/{}", encode(&self.bucket), object.split('/').map(encode).collect::<Vec<_>>().join("/")) };
+        let uri = if object.is_empty() {
+            format!("/{}", encode(&self.bucket))
+        } else {
+            format!(
+                "/{}/{}",
+                encode(&self.bucket),
+                object.split('/').map(encode).collect::<Vec<_>>().join("/")
+            )
+        };
         let mut pairs: Vec<(String, String)> = query.iter().map(|(k, v)| (encode(k), encode(v))).collect();
         pairs.sort();
         let query_text = pairs.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("&");
@@ -93,8 +107,17 @@ impl S3 {
         }
         let signature = hex(&hmac(&k, &to_sign));
         let auth = format!("AWS4-HMAC-SHA256 Credential={}/{scope}, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature={signature}", self.key);
-        let url = if query_text.is_empty() { format!("{}{uri}", self.endpoint) } else { format!("{}{uri}?{query_text}", self.endpoint) };
-        send(method, &url, &[("Authorization", &auth), ("x-amz-content-sha256", &payload), ("x-amz-date", &time)], body)
+        let url = if query_text.is_empty() {
+            format!("{}{uri}", self.endpoint)
+        } else {
+            format!("{}{uri}?{query_text}", self.endpoint)
+        };
+        send(
+            method,
+            &url,
+            &[("Authorization", &auth), ("x-amz-content-sha256", &payload), ("x-amz-date", &time)],
+            body,
+        )
     }
 }
 
@@ -133,7 +156,11 @@ impl Place for S3 {
 
     fn write(&mut self, path: &str, data: &[u8]) -> Result<Entry, PlaceError> {
         let answer = expect(self.ask("PUT", &self.object(path), &[], Some(data))?, &[200, 201, 204], path)?;
-        Ok(Entry { path: path.to_string(), size: data.len() as u64, tag: answer.header("etag").unwrap_or("").to_string() })
+        Ok(Entry {
+            path: path.to_string(),
+            size: data.len() as u64,
+            tag: answer.header("etag").unwrap_or("").to_string(),
+        })
     }
 
     fn remove(&mut self, path: &str) -> Result<(), PlaceError> {

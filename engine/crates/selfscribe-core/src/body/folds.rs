@@ -57,10 +57,13 @@ pub(crate) fn region_folds(src: &str, rules_span: Span) -> Vec<Fold> {
     // Leave out the opening fence, and the closing one when there is one.
     let body = lines.get(1..).unwrap_or(&[]);
     let body = match body.split_last() {
-        Some((last, rest)) if src.get(last.0..last.1).is_some_and(|l| l.trim_start().starts_with("~~~")) => rest,
+        Some((last, rest)) if src.get(last.0..last.1).is_some_and(|l| l.trim_start().starts_with("~~~")) => {
+            rest
+        }
         _ => body,
     };
-    let blank = |k: usize| body.get(k).and_then(|&(a, b)| src.get(a..b)).map_or(true, |l| l.trim().is_empty());
+    let blank =
+        |k: usize| body.get(k).and_then(|&(a, b)| src.get(a..b)).map_or(true, |l| l.trim().is_empty());
     // The last non-blank line at or before `k`, not before `head`.
     let last_text = |head: usize, k: usize| {
         let mut j = k;

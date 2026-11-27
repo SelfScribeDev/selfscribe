@@ -136,15 +136,26 @@ impl Sealed {
             return Err(PlaceError::Auth("a sealed place needs a passphrase".into()));
         }
         let seal = match inner.read(SEAL_FILE) {
-            Ok(data) => Some(serde_json::from_slice::<Seal>(&data).map_err(|e| PlaceError::Other(format!("{SEAL_FILE} does not read: {e}")))?),
+            Ok(data) => Some(
+                serde_json::from_slice::<Seal>(&data)
+                    .map_err(|e| PlaceError::Other(format!("{SEAL_FILE} does not read: {e}")))?,
+            ),
             Err(PlaceError::NotFound(_)) => None,
             Err(e) => return Err(e),
         };
         if let Some(seal) = seal {
-            if seal.version != 1 || seal.kdf != "pbkdf2-sha256" || seal.rounds == 0 || seal.rounds > 50_000_000 {
-                return Err(PlaceError::Other(format!("{SEAL_FILE} is of a kind this version does not know")));
+            if seal.version != 1
+                || seal.kdf != "pbkdf2-sha256"
+                || seal.rounds == 0
+                || seal.rounds > 50_000_000
+            {
+                return Err(PlaceError::Other(format!(
+                    "{SEAL_FILE} is of a kind this version does not know"
+                )));
             }
-            let salt = B64.decode(&seal.salt).map_err(|_| PlaceError::Other(format!("{SEAL_FILE} does not read")))?;
+            let salt = B64
+                .decode(&seal.salt)
+                .map_err(|_| PlaceError::Other(format!("{SEAL_FILE} does not read")))?;
             let keys = Keys::from(passphrase, &salt, seal.rounds);
             let check = B64.decode(&seal.check).unwrap_or_default();
             if !mac_is(&keys.mac, &[b"selfscribe-seal-check"], &check) {
@@ -155,12 +166,21 @@ impl Sealed {
             // Sealing a place that already holds files in the open would hide them from
             // every later listing: said, not done.
             if inner.list()?.iter().any(|e| e.path != SEAL_FILE) {
-                return Err(PlaceError::Other("the place already holds files that are not sealed: seal an empty one".into()));
+                return Err(PlaceError::Other(
+                    "the place already holds files that are not sealed: seal an empty one".into(),
+                ));
             }
             let mut salt = [0u8; 16];
-            getrandom::getrandom(&mut salt).map_err(|e| PlaceError::Other(format!("no random numbers: {e}")))?;
+            getrandom::getrandom(&mut salt)
+                .map_err(|e| PlaceError::Other(format!("no random numbers: {e}")))?;
             let keys = Keys::from(passphrase, &salt, rounds.max(1));
-            let seal = Seal { version: 1, kdf: "pbkdf2-sha256".into(), rounds: rounds.max(1), salt: B64.encode(salt), check: B64.encode(mac(&keys.mac, &[b"selfscribe-seal-check"])) };
+            let seal = Seal {
+                version: 1,
+                kdf: "pbkdf2-sha256".into(),
+                rounds: rounds.max(1),
+                salt: B64.encode(salt),
+                check: B64.encode(mac(&keys.mac, &[b"selfscribe-seal-check"])),
+            };
             let text = serde_json::to_vec(&seal).map_err(|e| PlaceError::Other(e.to_string()))?;
             inner.write(SEAL_FILE, &text)?;
             Ok(Sealed { inner, keys })
@@ -180,9 +200,12 @@ impl Sealed {
         let name = NAMES.encode(all);
         // Most storage takes names of 255 bytes.
         if name.len() > 240 {
-            return Err(PlaceError::Other(format!("'{path}' is too long a path for a sealed place (about 160 characters fit)")));
+            return Err(PlaceError::Other(format!(
+                "'{path}' is too long a path for a sealed place (about 160 characters fit)"
+            )));
         }
-        let shelf: String = name.chars().filter(char::is_ascii_alphanumeric).take(2).collect::<String>().to_lowercase();
+        let shelf: String =
+            name.chars().filter(char::is_ascii_alphanumeric).take(2).collect::<String>().to_lowercase();
         Ok(format!("{shelf}/{name}"))
     }
 
@@ -217,7 +240,11 @@ impl Sealed {
     }
 
     fn unseal(&self, path: &str, sealed: &[u8]) -> Result<Vec<u8>, PlaceError> {
-        let broken = || PlaceError::Other(format!("{path} was changed in the place, or was not sealed with this passphrase: it is not read"));
+        let broken = || {
+            PlaceError::Other(format!(
+                "{path} was changed in the place, or was not sealed with this passphrase: it is not read"
+            ))
+        };
         if sealed.len() < 54 || sealed.get(..6) != Some(&MAGIC[..]) {
             return Err(broken());
         }
@@ -237,7 +264,18 @@ impl Sealed {
 
 impl Place for Sealed {
     fn list(&mut self) -> Result<Vec<Entry>, PlaceError> {
-        Ok(self.inner.list()?.into_iter().filter_map(|e| self.open_name(&e.path).map(|path| Entry { path, size: e.size.saturating_sub(54), tag: e.tag })).collect())
+        Ok(self
+            .inner
+            .list()?
+            .into_iter()
+            .filter_map(|e| {
+                self.open_name(&e.path).map(|path| Entry {
+                    path,
+                    size: e.size.saturating_sub(54),
+                    tag: e.tag,
+                })
+            })
+            .collect())
     }
 
     fn read(&mut self, path: &str) -> Result<Vec<u8>, PlaceError> {
@@ -287,7 +325,8 @@ mod tests {
     #[test]
     fn counter_mode_is_nists() {
         // NIST SP 800-38A, F.5.5 CTR-AES256.Encrypt, all four blocks.
-        let key: [u8; 32] = unhex("603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4").try_into().unwrap();
+        let key: [u8; 32] =
+            unhex("603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4").try_into().unwrap();
         let nonce: [u8; 16] = unhex("f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff").try_into().unwrap();
         let mut data = unhex("6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710");
         ctr(&key, &nonce, &mut data);

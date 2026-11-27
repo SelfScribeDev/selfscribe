@@ -7,6 +7,7 @@
 - [guide/rules.md](guide/rules.md): inventing a syntax, step by step
 - [guide/data.md](guide/data.md): tables you can sort, filter, edit and show as boards, calendars or charts
 - [guide/pages-and-export.md](guide/pages-and-export.md): pages, slides, paper, printing and export
+- [guide/command-line.md](guide/command-line.md): web pages and PDFs from the command line, plugins drawn
 - [guide/folders.md](guide/folders.md): folders of documents, Obsidian vaults, the graph and workbooks
 - [guide/plugins.md](guide/plugins.md): charts, diagrams, maths and plugins you install
 - [guide/unsaved-work.md](guide/unsaved-work.md): drafts, Put back, earlier versions, word goals

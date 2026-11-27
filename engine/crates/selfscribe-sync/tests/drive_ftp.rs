@@ -28,7 +28,11 @@ struct Here {
 
 impl Here {
     fn new() -> Here {
-        let root = std::env::temp_dir().join(format!("selfscribe-sync-more-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::SeqCst)));
+        let root = std::env::temp_dir().join(format!(
+            "selfscribe-sync-more-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::SeqCst)
+        ));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         Here { root }
@@ -39,7 +43,12 @@ impl Here {
         fs::write(at, text).unwrap();
     }
     fn run(&self, place: &mut dyn Place) -> Result<selfscribe_sync::Report, SyncError> {
-        let opt = Options { place: "the server".into(), today: "2026-11-18".into(), waits: vec![], ..Options::default() };
+        let opt = Options {
+            place: "the server".into(),
+            today: "2026-11-18".into(),
+            waits: vec![],
+            ..Options::default()
+        };
         sync(&mut Folder::new(&self.root), place, &self.root.join(".selfscribe/sync/p"), &opt, &mut |_| {})
     }
 }
@@ -69,7 +78,12 @@ fn journey(here: &Here, place: &mut dyn Place, there: &dyn There) {
     let r = here.run(place).unwrap();
     assert_eq!(
         did(&r),
-        vec![("a.self".into(), What::Uploaded), ("from there.self".into(), What::Downloaded), ("notes/deep/b c.self".into(), What::Uploaded), ("notes/é.self".into(), What::Uploaded)]
+        vec![
+            ("a.self".into(), What::Uploaded),
+            ("from there.self".into(), What::Downloaded),
+            ("notes/deep/b c.self".into(), What::Uploaded),
+            ("notes/é.self".into(), What::Uploaded)
+        ]
     );
     assert_eq!(there.get("notes/deep/b c.self").unwrap(), b"# B\n");
     assert_eq!(there.get("notes/é.self").unwrap(), b"# E\n");
@@ -81,7 +95,10 @@ fn journey(here: &Here, place: &mut dyn Place, there: &dyn There) {
     there.put("a.self", b"# A, changed there\n");
     fs::remove_file(here.root.join("notes/é.self")).unwrap();
     let r = here.run(place).unwrap();
-    assert_eq!(did(&r), vec![("a.self".into(), What::Downloaded), ("notes/é.self".into(), What::RemovedThere)]);
+    assert_eq!(
+        did(&r),
+        vec![("a.self".into(), What::Downloaded), ("notes/é.self".into(), What::RemovedThere)]
+    );
     assert_eq!(fs::read_to_string(here.root.join("a.self")).unwrap(), "# A, changed there\n");
     assert!(there.get("notes/é.self").is_none());
     assert_eq!(here.run(place).unwrap().done.len(), 0);
@@ -134,10 +151,23 @@ impl FakeDrive {
     fn folder(&mut self, dir: &str) -> String {
         let mut parent = "ROOT".to_string();
         for name in dir.split('/').filter(|n| !n.is_empty()) {
-            let found = self.files.iter().find(|f| f.folder && !f.trashed && f.parent == parent && f.name == name).map(|f| f.id.clone());
-            parent = if let Some(id) = found { id } else {
+            let found = self
+                .files
+                .iter()
+                .find(|f| f.folder && !f.trashed && f.parent == parent && f.name == name)
+                .map(|f| f.id.clone());
+            parent = if let Some(id) = found {
+                id
+            } else {
                 let id = self.id();
-                self.files.push(DriveFile { id: id.clone(), name: name.to_string(), parent: parent.clone(), folder: true, data: vec![], trashed: false });
+                self.files.push(DriveFile {
+                    id: id.clone(),
+                    name: name.to_string(),
+                    parent: parent.clone(),
+                    folder: true,
+                    data: vec![],
+                    trashed: false,
+                });
                 id
             };
         }
@@ -159,10 +189,18 @@ impl FakeDrive {
     fn json(f: &DriveFile) -> String {
         let sum = f.data.iter().fold(7u32, |a, b| a.wrapping_mul(31).wrapping_add(u32::from(*b)));
         if f.folder {
-            format!(r#"{{"id":"{}","name":{},"mimeType":"application/vnd.google-apps.folder"}}"#, f.id, serde_json::to_string(&f.name).unwrap())
+            format!(
+                r#"{{"id":"{}","name":{},"mimeType":"application/vnd.google-apps.folder"}}"#,
+                f.id,
+                serde_json::to_string(&f.name).unwrap()
+            )
         } else if f.id.starts_with("doc") {
             // One of Google's own kinds: it has no content to fetch.
-            format!(r#"{{"id":"{}","name":{},"mimeType":"application/vnd.google-apps.document"}}"#, f.id, serde_json::to_string(&f.name).unwrap())
+            format!(
+                r#"{{"id":"{}","name":{},"mimeType":"application/vnd.google-apps.document"}}"#,
+                f.id,
+                serde_json::to_string(&f.name).unwrap()
+            )
         } else {
             format!(
                 r#"{{"id":"{}","name":{},"mimeType":"text/plain","md5Checksum":"{:08x}{}","size":"{}","modifiedTime":"2026-11-18T10:00:00Z"}}"#,
@@ -183,11 +221,20 @@ impl There for DriveThere {
         let mut d = self.0.lock().unwrap();
         let (dir, name) = path.rsplit_once('/').map_or(("", path), |(a, b)| (a, b));
         let parent = d.folder(dir);
-        if let Some(f) = d.files.iter_mut().find(|f| !f.folder && !f.trashed && f.parent == parent && f.name == name) {
+        if let Some(f) =
+            d.files.iter_mut().find(|f| !f.folder && !f.trashed && f.parent == parent && f.name == name)
+        {
             f.data = data.to_vec();
         } else {
             let id = d.id();
-            d.files.push(DriveFile { id, name: name.to_string(), parent, folder: false, data: data.to_vec(), trashed: false });
+            d.files.push(DriveFile {
+                id,
+                name: name.to_string(),
+                parent,
+                folder: false,
+                data: data.to_vec(),
+                trashed: false,
+            });
         }
     }
     fn get(&self, path: &str) -> Option<Vec<u8>> {
@@ -217,8 +264,11 @@ fn http_request(stream: &mut TcpStream) -> Option<HttpRequest> {
     let mut first = lines.next()?.split(' ');
     let method = first.next()?.to_string();
     let target = first.next()?.to_string();
-    let headers: Vec<(String, String)> = lines.filter_map(|l| l.split_once(':').map(|(k, v)| (k.trim().to_ascii_lowercase(), v.trim().to_string()))).collect();
-    let length: usize = headers.iter().find(|(k, _)| k == "content-length").and_then(|(_, v)| v.parse().ok()).unwrap_or(0);
+    let headers: Vec<(String, String)> = lines
+        .filter_map(|l| l.split_once(':').map(|(k, v)| (k.trim().to_ascii_lowercase(), v.trim().to_string())))
+        .collect();
+    let length: usize =
+        headers.iter().find(|(k, _)| k == "content-length").and_then(|(_, v)| v.parse().ok()).unwrap_or(0);
     let mut body = data[head_end + 4..].to_vec();
     while body.len() < length {
         let n = stream.read(&mut buf).ok()?;
@@ -227,7 +277,9 @@ fn http_request(stream: &mut TcpStream) -> Option<HttpRequest> {
         }
         body.extend_from_slice(&buf[..n]);
     }
-    let (path, query) = target.split_once('?').map_or((target.clone(), String::new()), |(p, q)| (p.to_string(), q.to_string()));
+    let (path, query) = target
+        .split_once('?')
+        .map_or((target.clone(), String::new()), |(p, q)| (p.to_string(), q.to_string()));
     Some((method, decode(&path), query, headers, body))
 }
 
@@ -235,7 +287,14 @@ fn param(query: &str, name: &str) -> Option<String> {
     query.split('&').filter_map(|p| p.split_once('=')).find(|(k, _)| *k == name).map(|(_, v)| decode(v))
 }
 
-fn drive_answer(d: &mut FakeDrive, method: &str, path: &str, query: &str, headers: &[(String, String)], body: &[u8]) -> (u16, String, Vec<u8>) {
+fn drive_answer(
+    d: &mut FakeDrive,
+    method: &str,
+    path: &str,
+    query: &str,
+    headers: &[(String, String)],
+    body: &[u8],
+) -> (u16, String, Vec<u8>) {
     let json = |text: String| (200, "application/json".to_string(), text.into_bytes());
     if path == "/token" {
         let form = String::from_utf8_lossy(body);
@@ -256,13 +315,21 @@ fn drive_answer(d: &mut FakeDrive, method: &str, path: &str, query: &str, header
         let all: Vec<&DriveFile> = d.files.iter().filter(|f| f.parent == parent && !f.trashed).collect();
         let from: usize = param(query, "pageToken").and_then(|t| t.parse().ok()).unwrap_or(0);
         let page: Vec<String> = all.iter().skip(from).take(2).map(|f| FakeDrive::json(f)).collect();
-        let next = if from + 2 < all.len() { format!(r#""nextPageToken":"{}","#, from + 2) } else { String::new() };
+        let next =
+            if from + 2 < all.len() { format!(r#""nextPageToken":"{}","#, from + 2) } else { String::new() };
         return json(format!(r#"{{{next}"files":[{}]}}"#, page.join(",")));
     }
     if method == "POST" && path == "/drive/v3/files" {
         let v: serde_json::Value = serde_json::from_slice(body).unwrap();
         let id = d.id();
-        d.files.push(DriveFile { id: id.clone(), name: v["name"].as_str().unwrap().to_string(), parent: v["parents"][0].as_str().unwrap().to_string(), folder: true, data: vec![], trashed: false });
+        d.files.push(DriveFile {
+            id: id.clone(),
+            name: v["name"].as_str().unwrap().to_string(),
+            parent: v["parents"][0].as_str().unwrap().to_string(),
+            folder: true,
+            data: vec![],
+            trashed: false,
+        });
         return json(format!(r#"{{"id":"{id}"}}"#));
     }
     if method == "POST" && path == "/upload/drive/v3/files" {
@@ -271,7 +338,9 @@ fn drive_answer(d: &mut FakeDrive, method: &str, path: &str, query: &str, header
         let boundary = kind.split("boundary=").nth(1).unwrap();
         let mark = format!("--{boundary}");
         let text = body;
-        let find = |hay: &[u8], needle: &[u8], from: usize| hay[from..].windows(needle.len()).position(|w| w == needle).map(|p| p + from);
+        let find = |hay: &[u8], needle: &[u8], from: usize| {
+            hay[from..].windows(needle.len()).position(|w| w == needle).map(|p| p + from)
+        };
         let first = find(text, mark.as_bytes(), 0).unwrap();
         let meta_at = find(text, b"\r\n\r\n", first).unwrap() + 4;
         let second = find(text, mark.as_bytes(), meta_at).unwrap();
@@ -279,20 +348,31 @@ fn drive_answer(d: &mut FakeDrive, method: &str, path: &str, query: &str, header
         let data_at = find(text, b"\r\n\r\n", second).unwrap() + 4;
         let end = find(text, format!("\r\n{mark}--").as_bytes(), data_at).unwrap();
         let id = d.id();
-        let file = DriveFile { id, name: meta["name"].as_str().unwrap().to_string(), parent: meta["parents"][0].as_str().unwrap().to_string(), folder: false, data: text[data_at..end].to_vec(), trashed: false };
+        let file = DriveFile {
+            id,
+            name: meta["name"].as_str().unwrap().to_string(),
+            parent: meta["parents"][0].as_str().unwrap().to_string(),
+            folder: false,
+            data: text[data_at..end].to_vec(),
+            trashed: false,
+        };
         let out = FakeDrive::json(&file);
         d.files.push(file);
         return json(out);
     }
     if let Some(id) = path.strip_prefix("/upload/drive/v3/files/") {
         if method == "PATCH" {
-            let Some(f) = d.files.iter_mut().find(|f| f.id == id) else { return (404, "text/plain".into(), vec![]) };
+            let Some(f) = d.files.iter_mut().find(|f| f.id == id) else {
+                return (404, "text/plain".into(), vec![]);
+            };
             f.data = body.to_vec();
             return json(FakeDrive::json(f));
         }
     }
     if let Some(id) = path.strip_prefix("/drive/v3/files/") {
-        let Some(f) = d.files.iter_mut().find(|f| f.id == id) else { return (404, "text/plain".into(), vec![]) };
+        let Some(f) = d.files.iter_mut().find(|f| f.id == id) else {
+            return (404, "text/plain".into(), vec![]);
+        };
         if method == "GET" && param(query, "alt").as_deref() == Some("media") {
             return (200, "application/octet-stream".into(), f.data.clone());
         }
@@ -338,7 +418,14 @@ fn drive_goes_the_whole_journey_through_folders_pages_and_a_new_sign_in() {
     let here = Here::new();
     let mut place = drive_at(port, "r1");
     // Something of Google's own in the folder (a Doc) is not a file to sync.
-    drive.lock().unwrap().files.push(DriveFile { id: "doc1".into(), name: "A Google Doc".into(), parent: "ROOT".into(), folder: false, data: vec![], trashed: false });
+    drive.lock().unwrap().files.push(DriveFile {
+        id: "doc1".into(),
+        name: "A Google Doc".into(),
+        parent: "ROOT".into(),
+        folder: false,
+        data: vec![],
+        trashed: false,
+    });
     journey(&here, &mut place, &DriveThere(drive.clone()));
     // The folders were made on the way, each once.
     let d = drive.lock().unwrap();
@@ -386,7 +473,9 @@ struct FakeFtp {
 
 impl FakeFtp {
     fn has_dir(&self, dir: &str) -> bool {
-        dir.is_empty() || self.dirs.iter().any(|d| d == dir) || self.files.keys().any(|f| f.starts_with(&format!("{dir}/")))
+        dir.is_empty()
+            || self.dirs.iter().any(|d| d == dir)
+            || self.files.keys().any(|f| f.starts_with(&format!("{dir}/")))
     }
 
     /// A folder's listing as `ls -l` writes it.
@@ -398,7 +487,13 @@ impl FakeFtp {
             let Some(rest) = path.strip_prefix(&prefix) else { continue };
             match rest.split_once('/') {
                 None if names_only => write!(out, "{rest}\r\n").unwrap(),
-                None => write!(out, "-rw-r--r--   1 ana  staff  {:>8} Nov 18 10:{:02} {rest}\r\n", data.len(), data.len() % 60).unwrap(),
+                None => write!(
+                    out,
+                    "-rw-r--r--   1 ana  staff  {:>8} Nov 18 10:{:02} {rest}\r\n",
+                    data.len(),
+                    data.len() % 60
+                )
+                .unwrap(),
                 Some((sub, _)) => {
                     if !seen.iter().any(|s| s == sub) {
                         seen.push(sub.to_string());
@@ -437,7 +532,8 @@ impl There for FtpThere {
 
 /// Where `arg` leads from `cwd`: an absolute path or one below the folder we are in.
 fn resolve(cwd: &str, arg: &str) -> String {
-    let mut parts: Vec<&str> = if arg.starts_with('/') { vec![] } else { cwd.split('/').filter(|p| !p.is_empty()).collect() };
+    let mut parts: Vec<&str> =
+        if arg.starts_with('/') { vec![] } else { cwd.split('/').filter(|p| !p.is_empty()).collect() };
     for p in arg.split('/').filter(|p| !p.is_empty()) {
         if p == ".." {
             parts.pop();
@@ -500,7 +596,10 @@ fn ftp_session(mut control: TcpStream, ftp: &Arc<Mutex<FakeFtp>>) {
             }
             "EPSV" => {
                 let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-                say(&format!("229 Entering Extended Passive Mode (|||{}|)", listener.local_addr().unwrap().port()));
+                say(&format!(
+                    "229 Entering Extended Passive Mode (|||{}|)",
+                    listener.local_addr().unwrap().port()
+                ));
                 data = Some(listener);
             }
             "PASV" => {
@@ -514,7 +613,8 @@ fn ftp_session(mut control: TcpStream, ftp: &Arc<Mutex<FakeFtp>>) {
                     say("425 no way to send it");
                     continue;
                 };
-                let dir = if arg.is_empty() || arg.starts_with('-') { cwd.clone() } else { resolve(&cwd, arg) };
+                let dir =
+                    if arg.is_empty() || arg.starts_with('-') { cwd.clone() } else { resolve(&cwd, arg) };
                 say("150 here it comes");
                 let listing = ftp.lock().unwrap().list(&dir, verb == "NLST");
                 if let Ok((mut stream, _)) = listener.accept() {
@@ -579,7 +679,12 @@ fn serve_ftp(ftp: Arc<Mutex<FakeFtp>>) -> u16 {
 
 /// True when this computer has the `curl` the app would use; without it there is nothing to try.
 fn has_curl() -> bool {
-    std::process::Command::new("curl").arg("--version").stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).status().is_ok_and(|s| s.success())
+    std::process::Command::new("curl")
+        .arg("--version")
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .is_ok_and(|s| s.success())
 }
 
 #[test]
@@ -646,7 +751,8 @@ fn local_sftp_server() -> Option<PathBuf> {
     let git = PathBuf::from(std::env::var("ProgramFiles").ok()?).join("Git");
     let server = git.join("usr").join("lib").join("ssh").join("sftp-server.exe");
     // Looked for, not run: asked for its version where there is no console, `sftp` never ends.
-    let has_sftp = std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|dir| dir.join("sftp.exe").is_file()));
+    let has_sftp = std::env::var_os("PATH")
+        .is_some_and(|p| std::env::split_paths(&p).any(|dir| dir.join("sftp.exe").is_file()));
     if !server.exists() || !has_sftp {
         return None;
     }
@@ -662,7 +768,15 @@ fn local_sftp_server() -> Option<PathBuf> {
 
 #[cfg(not(windows))]
 fn local_sftp_server() -> Option<PathBuf> {
-    ["/usr/lib/openssh/sftp-server", "/usr/libexec/sftp-server", "/usr/lib/ssh/sftp-server", "/usr/libexec/openssh/sftp-server"].iter().map(PathBuf::from).find(|p| p.exists())
+    [
+        "/usr/lib/openssh/sftp-server",
+        "/usr/libexec/sftp-server",
+        "/usr/lib/ssh/sftp-server",
+        "/usr/libexec/openssh/sftp-server",
+    ]
+    .iter()
+    .map(PathBuf::from)
+    .find(|p| p.exists())
 }
 
 /// A folder of this computer as the local `sftp-server` names it.
@@ -710,7 +824,10 @@ fn ftp_with_a_wrong_password_says_so_and_a_server_that_is_not_there_is_offline()
     let here = Here::new();
     here.put("a.self", "# A\n");
     let mut wrong = Ftp::new("127.0.0.1", port, "ana", "not it", "site", false);
-    assert!(matches!(here.run(&mut wrong), Err(SyncError::Place(PlaceError::Auth(_)))), "a wrong password is a sign-in to redo");
+    assert!(
+        matches!(here.run(&mut wrong), Err(SyncError::Place(PlaceError::Auth(_)))),
+        "a wrong password is a sign-in to redo"
+    );
     assert!(ftp.lock().unwrap().files.is_empty());
     let nowhere = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
     let mut away = Ftp::new("127.0.0.1", nowhere, "ana", "s3cret", "site", false);

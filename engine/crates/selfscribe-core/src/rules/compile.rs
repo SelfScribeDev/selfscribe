@@ -16,9 +16,9 @@ use crate::span::Span;
 use crate::templates;
 
 mod build;
-mod palette;
 #[cfg(test)]
 mod fixture_tests;
+mod palette;
 mod rewrite;
 mod scopes;
 #[cfg(test)]
@@ -305,7 +305,13 @@ impl<'o, 'a> Compiler<'o, 'a> {
         }
     }
 
-    fn line<'s>(&mut self, fr: &mut Frame<'s>, lc: LineCtx<'s>, pending: &mut Option<FullForm<'s>>, in_palette: &mut bool) {
+    fn line<'s>(
+        &mut self,
+        fr: &mut Frame<'s>,
+        lc: LineCtx<'s>,
+        pending: &mut Option<FullForm<'s>>,
+        in_palette: &mut bool,
+    ) {
         if lex::is_blank(lc.text) {
             return;
         }
@@ -415,8 +421,12 @@ impl<'o, 'a> Compiler<'o, 'a> {
             },
             "blanklines" | "linebreaks" | "rules" | "project" => {
                 let flag = match (key, value) {
-                    ("blanklines" | "linebreaks", "keep") | ("rules", "hide") | ("project", "off") => Some(true),
-                    ("blanklines" | "linebreaks", "collapse") | ("rules", "show") | ("project", "on") => Some(false),
+                    ("blanklines" | "linebreaks", "keep") | ("rules", "hide") | ("project", "off") => {
+                        Some(true)
+                    }
+                    ("blanklines" | "linebreaks", "collapse") | ("rules", "show") | ("project", "on") => {
+                        Some(false)
+                    }
                     _ => None,
                 };
                 if let Some(on) = flag {
@@ -712,9 +722,15 @@ impl<'o, 'a> Compiler<'o, 'a> {
         // elements too. Info, not a warning: restyling a rulebook's class can be the point.
         let mut clashes = Vec::new();
         for (name, key, file, pos) in &self.class_at {
-            let hit = self.rules.iter().find(|r| r.is_active() && r.origin.file != *key && r.classes.iter().any(|c| c == name));
+            let hit = self
+                .rules
+                .iter()
+                .find(|r| r.is_active() && r.origin.file != *key && r.classes.iter().any(|c| c == name));
             if let Some(r) = hit {
-                let on = std::iter::once(r.target.as_str()).chain(r.classes.iter().map(String::as_str)).collect::<Vec<_>>().join(".");
+                let on = std::iter::once(r.target.as_str())
+                    .chain(r.classes.iter().map(String::as_str))
+                    .collect::<Vec<_>>()
+                    .join(".");
                 let msg = format!("class '{name}' is also on '{on}' from {} (line {}), so this CSS styles those too; pick another name if that is not meant", r.origin.file, r.origin.line);
                 clashes.push((file.clone(), *pos, msg));
             }
@@ -724,7 +740,12 @@ impl<'o, 'a> Compiler<'o, 'a> {
         }
         self.decos.sort_by(|a, b| a.span.start.cmp(&b.span.start).then(b.span.end.cmp(&a.span.end)));
         Compiled {
-            table: RuleTable { rules: self.rules, scopes: tables, palette: self.palette, classes: self.classes },
+            table: RuleTable {
+                rules: self.rules,
+                scopes: tables,
+                palette: self.palette,
+                classes: self.classes,
+            },
             settings: self.settings,
             diagnostics: self.diags,
             imports: self.imports,

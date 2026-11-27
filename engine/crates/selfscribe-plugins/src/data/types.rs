@@ -200,7 +200,62 @@ impl Rules {
 }
 
 /// The words that start a rule.
-const RULE_WORDS: &[&str] = &["required", "unique", "readonly", "hidden", "default", "when", "help", "placeholder", "if", "follows", "on", "editors", "min", "max", "pattern", "warn"];
+pub(super) const RULE_WORDS: &[&str] = &[
+    "required",
+    "unique",
+    "readonly",
+    "hidden",
+    "default",
+    "when",
+    "help",
+    "placeholder",
+    "if",
+    "follows",
+    "on",
+    "editors",
+    "min",
+    "max",
+    "pattern",
+    "warn",
+];
+
+impl Rules {
+    /// Keeps the rules a calculated column can have (D270): `hidden`, `readonly`, `help` and
+    /// `if`, which say how it shows. The others are about what is typed in a cell, and nothing
+    /// is typed in a calculated one: each is taken off, with a message saying so.
+    pub fn for_calculated(&mut self, column: &str) -> Vec<String> {
+        let typed = [
+            (self.required, "required"),
+            (self.unique, "unique"),
+            (self.default.is_some(), "default"),
+            (self.when.is_some(), "when"),
+            (self.placeholder.is_some(), "placeholder"),
+            (self.follows.is_some(), "follows"),
+            (self.starts.is_some(), "on"),
+            (!self.editors.is_empty(), "editors"),
+            (self.min.is_some(), "min"),
+            (self.max.is_some(), "max"),
+            (self.pattern.is_some(), "pattern"),
+            (self.warn, "warn"),
+        ];
+        let out: Vec<String> = typed
+            .iter()
+            .filter(|(on, _)| *on)
+            .map(|(_, word)| format!("'{word}' does not apply to a calculated column, which nothing is typed in (column '{column}')"))
+            .collect();
+        *self = Rules {
+            hidden: self.hidden,
+            readonly: self.readonly,
+            help: self.help.take(),
+            only: self.only.take(),
+            errors: std::mem::take(&mut self.errors),
+            at: self.at,
+            doc: self.doc,
+            ..Rules::default()
+        };
+        out
+    }
+}
 
 impl Rules {
     /// Why `v` (not empty) breaks the column's `min`, `max` or `pattern` (D179), or `None`.
@@ -209,16 +264,24 @@ impl Rules {
         for (limit, low) in [(self.min.as_deref(), true), (self.max.as_deref(), false)] {
             let Some(limit) = limit else { continue };
             let order = match ty {
-                ColType::Number | ColType::Rating(_) => Dec::parse(v).zip(Dec::parse(limit)).map(|(a, b)| a.cmp(&b)),
+                ColType::Number | ColType::Rating(_) => {
+                    Dec::parse(v).zip(Dec::parse(limit)).map(|(a, b)| a.cmp(&b))
+                }
                 ColType::Date => DateVal::parse(v).zip(DateVal::parse(limit)).map(|(a, b)| a.key.cmp(&b.key)),
                 _ => limit.parse::<usize>().ok().map(|n| v.chars().count().cmp(&n)),
             };
             let text = !matches!(ty, ColType::Number | ColType::Rating(_) | ColType::Date);
             match (order, low) {
-                (Some(std::cmp::Ordering::Less), true) if text => return Some(format!("'{v}' is shorter than {limit} characters")),
+                (Some(std::cmp::Ordering::Less), true) if text => {
+                    return Some(format!("'{v}' is shorter than {limit} characters"))
+                }
                 (Some(std::cmp::Ordering::Less), true) => return Some(format!("'{v}' is less than {limit}")),
-                (Some(std::cmp::Ordering::Greater), false) if text => return Some(format!("'{v}' is longer than {limit} characters")),
-                (Some(std::cmp::Ordering::Greater), false) => return Some(format!("'{v}' is more than {limit}")),
+                (Some(std::cmp::Ordering::Greater), false) if text => {
+                    return Some(format!("'{v}' is longer than {limit} characters"))
+                }
+                (Some(std::cmp::Ordering::Greater), false) => {
+                    return Some(format!("'{v}' is more than {limit}"))
+                }
                 _ => {}
             }
         }
@@ -313,8 +376,12 @@ pub fn parse_rules(text: &str) -> Rules {
                 }
             }
             "editors" => {
-                let names: Vec<String> =
-                    take(&mut i, RULE_WORDS).join(" ").split('|').map(|n| n.trim().to_string()).filter(|n| !n.is_empty()).collect();
+                let names: Vec<String> = take(&mut i, RULE_WORDS)
+                    .join(" ")
+                    .split('|')
+                    .map(|n| n.trim().to_string())
+                    .filter(|n| !n.is_empty())
+                    .collect();
                 if names.is_empty() {
                     r.errors.push("'editors' needs names: editors ana|tom".into());
                 } else {
@@ -460,7 +527,13 @@ pub fn header_field(field: &str) -> HeaderField {
             };
         }
         if let Some(t) = ColType::parse(ty) {
-            return HeaderField { name: name.trim().to_string(), ty: Some(t), unknown: None, from: None, rules };
+            return HeaderField {
+                name: name.trim().to_string(),
+                ty: Some(t),
+                unknown: None,
+                from: None,
+                rules,
+            };
         }
         if looks_like_type(ty) {
             return HeaderField {

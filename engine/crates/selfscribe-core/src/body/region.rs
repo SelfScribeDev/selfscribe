@@ -187,7 +187,11 @@ impl<'a> Engine<'a> {
         let p = if let Some(p) = para {
             let join = Span::new(p.span.end, subj.start);
             // `set linebreaks keep` (D123): the line ends where it was written.
-            p.children.push(if self.settings.linebreaks_keep() { Node::element("br", MadeBy::Break, join) } else { Node::text("\n", join) });
+            p.children.push(if self.settings.linebreaks_keep() {
+                Node::element("br", MadeBy::Break, join)
+            } else {
+                Node::text("\n", join)
+            });
             p
         } else {
             let mut p = Node::element("p", MadeBy::Paragraph, subj);
@@ -217,7 +221,9 @@ impl<'a> Engine<'a> {
         if Self::line_matches(fx, line, elems) {
             return true;
         }
-        let Some((kept, _)) = (!line.blank).then(|| block_options(fx.src, line.subject())).flatten() else { return false };
+        let Some((kept, _)) = (!line.blank).then(|| block_options(fx.src, line.subject())).flatten() else {
+            return false;
+        };
         let lc = LineCtx::new(fx.src, line.span, line.backslash, 0, false);
         match_whole(elems, &lc, kept).is_some()
     }
@@ -228,7 +234,8 @@ impl<'a> Engine<'a> {
         for o in opts.iter().filter(|o| o.css.is_none()) {
             self.diag(fx, Severity::Warning, o.span, format!("invalid size word '{}'", o.word));
         }
-        let existing = node.attrs.iter().find(|(k, _)| k.as_str() == "style").map(|(_, v)| v.as_str().to_string());
+        let existing =
+            node.attrs.iter().find(|(k, _)| k.as_str() == "style").map(|(_, v)| v.as_str().to_string());
         if let Some(style) = style_of(existing.as_deref(), opts) {
             node.attrs.retain(|(k, _)| k.as_str() != "style");
             node.attrs.push(("style".into(), style.into()));
@@ -326,8 +333,12 @@ impl<'a> Engine<'a> {
         let opts = block_options(fx.src, subj);
         for &id in idx.scope(at.scope).block.get(first) {
             let Some(cr) = idx.rule(id) else { continue };
-            let with_opts = opts.as_ref().and_then(|(kept, o)| match_whole(&cr.open, lc, *kept).map(|c| (c, o.as_slice())));
-            if let Some((caps, words)) = with_opts.or_else(|| match_whole(&cr.open, lc, subj).map(|c| (c, &[][..]))) {
+            let with_opts = opts
+                .as_ref()
+                .and_then(|(kept, o)| match_whole(&cr.open, lc, *kept).map(|c| (c, o.as_slice())));
+            if let Some((caps, words)) =
+                with_opts.or_else(|| match_whole(&cr.open, lc, subj).map(|c| (c, &[][..])))
+            {
                 if let Some(j) = Self::find_closer(fx, lines, i, cr, cache) {
                     let mut node = self.build_block(fx, lines, (i, j), cr, &caps, lc, at);
                     if !words.is_empty() {

@@ -123,7 +123,13 @@ fn sort_rows(t: &Table, rows: &mut [&Record], keys: &[(usize, bool)]) {
 }
 
 /// The records a view shows, in order: filtered, searched and sorted (not yet paged).
-pub fn rows<'t>(t: &'t Table, spec: &Spec, shown: &[usize], today: Option<DateVal>, off: &[i64]) -> Vec<&'t Record> {
+pub fn rows<'t>(
+    t: &'t Table,
+    spec: &Spec,
+    shown: &[usize],
+    today: Option<DateVal>,
+    off: &[i64],
+) -> Vec<&'t Record> {
     let search = spec.search.as_ref().map(|s| s.to_lowercase()).filter(|s| !s.is_empty());
     let mut out: Vec<&Record> = t
         .records
@@ -254,7 +260,12 @@ pub(super) fn name_of(t: &Table, c: usize) -> &str {
 
 /// Groups of `rows` by column `c` (D82): choices in order (all of them when `all_choices`),
 /// then other values in order of appearance, then `(none)`.
-pub(super) fn groups<'r>(t: &Table, rows: &[&'r Record], c: usize, all_choices: bool) -> Vec<(String, Vec<&'r Record>)> {
+pub(super) fn groups<'r>(
+    t: &Table,
+    rows: &[&'r Record],
+    c: usize,
+    all_choices: bool,
+) -> Vec<(String, Vec<&'r Record>)> {
     let mut out: Vec<(String, Vec<&Record>)> = Vec::new();
     if let ColType::Choice(values) = ty_of(t, c) {
         for v in values {
@@ -707,7 +718,13 @@ pub(super) fn iso(days: i64) -> String {
     format!("{y:04}-{m:02}-{d:02}")
 }
 
-fn form(out: &mut String, t: &Table, shown: &[usize], layout: Option<&[FormLine]>, related: &[super::spec::FormRecords]) {
+fn form(
+    out: &mut String,
+    t: &Table,
+    shown: &[usize],
+    layout: Option<&[FormLine]>,
+    related: &[super::spec::FormRecords],
+) {
     out.push_str("<div class=\"self-form\">");
     match layout {
         None => {
@@ -740,7 +757,9 @@ fn form(out: &mut String, t: &Table, shown: &[usize], layout: Option<&[FormLine]
                             .columns
                             .iter()
                             .enumerate()
-                            .filter(|(i, c)| *i != r.via && !c.rules.hidden && !c.name.eq_ignore_ascii_case("group"))
+                            .filter(|(i, c)| {
+                                *i != r.via && !c.rules.hidden && !c.name.eq_ignore_ascii_case("group")
+                            })
                             .map(|(_, c)| c.name.as_str())
                             .collect();
                         out.push_str("<table class=\"self-lines\"><thead><tr>");
@@ -834,14 +853,19 @@ pub fn render(
         .columns
         .clone()
         // A form's layout (D170) names the fields, where `columns` does not.
-        .or_else(|| spec.layout.as_ref().map(|l| l.iter().flat_map(|line| line.cols.iter().copied()).collect()))
-        .unwrap_or_else(|| (0..t.columns.len()).filter(|&c| !t.columns.get(c).is_some_and(|col| col.rules.hidden)).collect());
+        .or_else(|| {
+            spec.layout.as_ref().map(|l| l.iter().flat_map(|line| line.cols.iter().copied()).collect())
+        })
+        .unwrap_or_else(|| {
+            (0..t.columns.len()).filter(|&c| !t.columns.get(c).is_some_and(|col| col.rules.hidden)).collect()
+        });
     let all = if plan.kind == Kind::Form { Vec::new() } else { rows(t, spec, &shown, today, off) };
     let limit = spec.page.unwrap_or(MAX_STATIC_ROWS).min(MAX_STATIC_ROWS);
     let visible: &[&Record] = all.get(..all.len().min(limit)).unwrap_or(&[]);
     let mut out = String::new();
     let kind_class = format!("self-view-{}", plan.kind.name());
-    let classes = ["self-view", kind_class.as_str()].into_iter().chain(wrap.classes.iter().map(String::as_str));
+    let classes =
+        ["self-view", kind_class.as_str()].into_iter().chain(wrap.classes.iter().map(String::as_str));
     push_open_tag(&mut out, "div", classes, wrap.attrs, &[("data-self-plugin", "view")], false);
     if let Some(title) = &spec.title {
         out.push_str("<p class=\"self-view-title\">");
@@ -864,7 +888,8 @@ pub fn render(
             match plan.group {
                 Some(g) if !visible.is_empty() => {
                     for (label, list) in groups(t, visible, g, false) {
-                        let _ = write!(out, "<tbody><tr class=\"self-group\"><th colspan=\"{}\">", shown.len());
+                        let _ =
+                            write!(out, "<tbody><tr class=\"self-group\"><th colspan=\"{}\">", shown.len());
                         esc(&mut out, if label.is_empty() { "(none)" } else { &label });
                         let _ = write!(out, " <span class=\"self-count\">{}</span></th></tr>", list.len());
                         for r in list {
@@ -973,7 +998,12 @@ pub fn render(
         Kind::Chart => {
             let data = super::chart::build(t, spec, plan, &all);
             if !all.is_empty() {
-                super::chart::draw(&mut out, &data, spec.chart.unwrap_or_default(), name_of(t, plan.by.unwrap_or(0)));
+                super::chart::draw(
+                    &mut out,
+                    &data,
+                    spec.chart.unwrap_or_default(),
+                    name_of(t, plan.by.unwrap_or(0)),
+                );
             }
             if data.undated > 0 {
                 notes.push(format!("{} without a date", records(data.undated)));
@@ -1074,7 +1104,15 @@ fn expr_json(out: &mut String, t: &Table, e: &Expr) {
     }
 }
 
-fn payload(out: &mut String, t: &Table, spec: &Spec, plan: &Plan, src: &Source<'_>, shown: &[usize], off: &[i64]) {
+fn payload(
+    out: &mut String,
+    t: &Table,
+    spec: &Spec,
+    plan: &Plan,
+    src: &Source<'_>,
+    shown: &[usize],
+    off: &[i64],
+) {
     out.push_str("{\"source\":{\"name\":");
     js_opt(out, src.name);
     out.push_str(",\"file\":");
@@ -1162,7 +1200,13 @@ fn payload(out: &mut String, t: &Table, spec: &Spec, plan: &Plan, src: &Source<'
         }
         // Rules (D153), only when written, so earlier payloads are unchanged.
         let r = &c.rules;
-        for (on, word) in [(r.required, "required"), (r.unique, "unique"), (r.readonly, "readonly"), (r.hidden, "hidden"), (r.warn, "warn")] {
+        for (on, word) in [
+            (r.required, "required"),
+            (r.unique, "unique"),
+            (r.readonly, "readonly"),
+            (r.hidden, "hidden"),
+            (r.warn, "warn"),
+        ] {
             if on {
                 let _ = write!(out, ",\"{word}\":true");
             }
@@ -1196,7 +1240,9 @@ fn payload(out: &mut String, t: &Table, spec: &Spec, plan: &Plan, src: &Source<'
             out.push(']');
         }
         // A record another table gets when a change makes a test true (D176).
-        if let Some(((text, target), test)) = r.starts.as_ref().and_then(|s| super::table::when_test(t, &s.0).ok().map(|e| (s, e))) {
+        if let Some(((text, target), test)) =
+            r.starts.as_ref().and_then(|s| super::table::when_test(t, &s.0).ok().map(|e| (s, e)))
+        {
             out.push_str(",\"on\":{\"text\":");
             js(out, text);
             out.push_str(",\"test\":");
@@ -1211,14 +1257,18 @@ fn payload(out: &mut String, t: &Table, spec: &Spec, plan: &Plan, src: &Source<'
             js(out, f);
         }
         // A field a form shows only while a test holds (D174).
-        if let Some((text, test)) = r.only.as_deref().and_then(|text| super::table::when_test(t, text).ok().map(|e| (text, e))) {
+        if let Some((text, test)) =
+            r.only.as_deref().and_then(|text| super::table::when_test(t, text).ok().map(|e| (text, e)))
+        {
             out.push_str(",\"if\":{\"text\":");
             js(out, text);
             out.push_str(",\"test\":");
             expr_json(out, t, &test);
             out.push('}');
         }
-        if let Some((w, test)) = r.when.as_ref().and_then(|w| super::table::when_test(t, &w.test).ok().map(|e| (w, e))) {
+        if let Some((w, test)) =
+            r.when.as_ref().and_then(|w| super::table::when_test(t, &w.test).ok().map(|e| (w, e)))
+        {
             out.push_str(",\"when\":{\"text\":");
             js(out, &w.test);
             out.push_str(",\"test\":");
@@ -1248,8 +1298,12 @@ fn payload(out: &mut String, t: &Table, spec: &Spec, plan: &Plan, src: &Source<'
     out.push(']');
     // The cells that hold what their column follows (D175), as `[record, column]`: only when
     // there are some, so earlier payloads are unchanged.
-    let followed: Vec<(usize, usize)> =
-        t.records.iter().enumerate().flat_map(|(i, r)| r.cells.iter().enumerate().filter(|(_, c)| c.followed).map(move |(j, _)| (i, j))).collect();
+    let followed: Vec<(usize, usize)> = t
+        .records
+        .iter()
+        .enumerate()
+        .flat_map(|(i, r)| r.cells.iter().enumerate().filter(|(_, c)| c.followed).map(move |(j, _)| (i, j)))
+        .collect();
     if !followed.is_empty() {
         out.push_str(",\"followed\":[");
         for (k, (i, j)) in followed.iter().enumerate() {
@@ -1281,7 +1335,14 @@ fn payload(out: &mut String, t: &Table, spec: &Spec, plan: &Plan, src: &Source<'
     js_col(
         out,
         t,
-        if matches!(plan.kind, Kind::Board | Kind::Calendar | Kind::Gantt | Kind::Chart | Kind::Heat | Kind::Map | Kind::Flow) { plan.by } else { None },
+        if matches!(
+            plan.kind,
+            Kind::Board | Kind::Calendar | Kind::Gantt | Kind::Chart | Kind::Heat | Kind::Map | Kind::Flow
+        ) {
+            plan.by
+        } else {
+            None
+        },
     );
     // A chart's type and a date column's period (D134), only when set, so earlier payloads
     // are unchanged.
@@ -1471,7 +1532,9 @@ fn payload(out: &mut String, t: &Table, spec: &Spec, plan: &Plan, src: &Source<'
                 js(out, name);
             }
             // The test the line's group is shown on (D210).
-            if let Some((text, test)) = line.only.as_deref().and_then(|text| super::table::when_test(t, text).ok().map(|e| (text, e))) {
+            if let Some((text, test)) =
+                line.only.as_deref().and_then(|text| super::table::when_test(t, text).ok().map(|e| (text, e)))
+            {
                 out.push_str(",\"if\":{\"text\":");
                 js(out, text);
                 out.push_str(",\"test\":");
@@ -1503,7 +1566,12 @@ fn payload(out: &mut String, t: &Table, spec: &Spec, plan: &Plan, src: &Source<'
             js(out, name_of(t, r.key));
             out.push_str(",\"payload\":");
             // A title no view line would write keeps this payload's state apart from a view's.
-            let lines = Spec { title: Some(format!("{} ({})", r.name, if word == "related" { "lines" } else { "started" })), readonly: r.readonly, locked: Some(true), ..Spec::default() };
+            let lines = Spec {
+                title: Some(format!("{} ({})", r.name, if word == "related" { "lines" } else { "started" })),
+                readonly: r.readonly,
+                locked: Some(true),
+                ..Spec::default()
+            };
             let as_table = Plan { kind: Kind::Table, by: None, to: None, group: None };
             let source = Source {
                 query: None,

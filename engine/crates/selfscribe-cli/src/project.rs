@@ -265,7 +265,9 @@ mod tests {
     fn keys_refuse_escapes() {
         let root = Path::new("r");
         assert_eq!(key_path(root, "a/b.self"), Some(root.join("a").join("b.self")));
-        for bad in ["", "../x.self", "a/../b.self", "./a", "a//b", "a\\..\\b", "c:/x", "http://x/y", "a/.. /b"] {
+        for bad in
+            ["", "../x.self", "a/../b.self", "./a", "a//b", "a\\..\\b", "c:/x", "http://x/y", "a/.. /b"]
+        {
             assert_eq!(key_path(root, bad), None, "{bad}");
         }
         if cfg!(windows) {

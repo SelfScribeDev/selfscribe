@@ -123,6 +123,18 @@ describe("calculated columns (D120)", () => {
     // Lookups and totals over another table keep the engine's value; later columns read them.
     expect(cells.slice(6)).toEqual(["2026-01-08", "kept@example.com", "12", "yes"]);
   });
+  it("keeps the engine's totals over a table kept in a file (D270)", () => {
+    const cols: Column[] = [
+      { name: "player", type: "text" },
+      { name: "points", type: "number", calc: 'sum("data/picks.csv".points)' },
+      { name: "picks", type: "number", calc: 'count("data/picks.csv")' },
+      { name: "each", type: "number", calc: "round(points / picks; 1)" },
+    ];
+    expect(parseCalc('avg("data/picks.csv".points)', cols)).not.toBeNull();
+    const cells = ["Sam", "17", "13", ""];
+    calculator(cols)?.(cells, null);
+    expect(cells).toEqual(["Sam", "17", "13", "1.3"]);
+  });
   it("does not parse what the engine reports", () => {
     for (const bad of ["frob(1)", "round()", "count(jobs.x)", "sum(jobs)", "'open", "if(1)", "a <", "today(1)"]) expect(parseCalc(bad, columns), bad).toBeNull();
     expect(parseCalc("if(1 < 2, 'it''s', 'no')", columns)).not.toBeNull();

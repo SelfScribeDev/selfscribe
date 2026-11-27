@@ -100,7 +100,12 @@ fn bucket_label(p: Period, k: i64) -> String {
 /// The categories of `rows` and the records in each, in order (D134): dates by period, oldest
 /// first, with empty periods in between; other values as groups are (choices in order, then
 /// first appearance, then `(none)`).
-fn categories<'r>(t: &Table, rows: &[&'r Record], by: usize, period: Period) -> (Vec<(String, Vec<&'r Record>)>, usize) {
+fn categories<'r>(
+    t: &Table,
+    rows: &[&'r Record],
+    by: usize,
+    period: Period,
+) -> (Vec<(String, Vec<&'r Record>)>, usize) {
     if ty_of(t, by) != &ColType::Date {
         let out = groups(t, rows, by, false)
             .into_iter()
@@ -161,7 +166,8 @@ pub fn build(t: &Table, spec: &Spec, plan: &Plan, rows: &[&Record]) -> ChartData
                 let values = cats
                     .iter()
                     .map(|(_, list)| {
-                        let sub: Vec<&Record> = list.iter().copied().filter(|r| t.cell(r, g).trim() == label).collect();
+                        let sub: Vec<&Record> =
+                            list.iter().copied().filter(|r| t.cell(r, g).trim() == label).collect();
                         value(t, &sub, agg, c)
                     })
                     .collect();
@@ -266,7 +272,8 @@ fn kind_label(ty: ChartType, data: &ChartData) -> &'static str {
 }
 
 fn svg_open(out: &mut String, w: f64, h: f64, label: &str) {
-    let _ = write!(out, "<svg class=\"self-chart-svg\" viewBox=\"0 0 {w:.0} {h:.0}\" role=\"img\" aria-label=\"");
+    let _ =
+        write!(out, "<svg class=\"self-chart-svg\" viewBox=\"0 0 {w:.0} {h:.0}\" role=\"img\" aria-label=\"");
     push_escaped_attr(out, label);
     out.push_str("\">");
 }
@@ -332,7 +339,11 @@ fn table(out: &mut String, data: &ChartData, by_name: &str) {
 fn value_ticks(data: &ChartData, zero: bool) -> (f64, f64, f64) {
     let (lo, hi) = range(data, zero);
     let (min, max, step) = ticks(lo, hi);
-    let whole = data.series.iter().flat_map(|s| s.values.iter().filter_map(|v| num(v.as_ref()))).all(|v| v.fract() == 0.0);
+    let whole = data
+        .series
+        .iter()
+        .flat_map(|s| s.values.iter().filter_map(|v| num(v.as_ref())))
+        .all(|v| v.fract() == 0.0);
     if whole && step < 1.0 {
         (min.floor(), max.ceil().max(min.floor() + 1.0), 1.0)
     } else {
@@ -542,7 +553,12 @@ fn lines(out: &mut String, data: &ChartData, label: &str, area: bool) {
                 );
             }
             if run.len() > 1 {
-                let _ = write!(out, "<path class=\"self-chart-line {}\" d=\"M{}\"></path>", colour(j), d.join("L"));
+                let _ = write!(
+                    out,
+                    "<path class=\"self-chart-line {}\" d=\"M{}\"></path>",
+                    colour(j),
+                    d.join("L")
+                );
             }
         }
         for (i, v) in s.values.iter().enumerate() {
@@ -610,7 +626,8 @@ fn pie(out: &mut String, data: &ChartData, label: &str, donut: bool) {
         } else {
             format!("M{c:.1},{c:.1}L{}A{r},{r} 0 {large} 1 {}Z", p(a0, r), p(a1, r))
         };
-        let _ = write!(out, "<path class=\"self-chart-slice {}\" fill-rule=\"evenodd\" d=\"{d}\">", colour(i));
+        let _ =
+            write!(out, "<path class=\"self-chart-slice {}\" fill-rule=\"evenodd\" d=\"{d}\">", colour(i));
         let cat = data.categories.get(i).map_or("", String::as_str);
         let text = s.values.get(i).and_then(Option::as_deref).unwrap_or("");
         title(out, cat, None, &format!("{text} ({:.0}%)", frac * 100.0));
@@ -672,7 +689,10 @@ mod tests {
         let t = table();
         let (s, p) = spec_of(&t, "as chart line by date month sum amount");
         assert!(p.is_empty(), "{p:?}");
-        assert_eq!((s.kind, s.chart, s.period), (Some(Kind::Chart), Some(ChartType::Line), Some(Period::Month)));
+        assert_eq!(
+            (s.kind, s.chart, s.period),
+            (Some(Kind::Chart), Some(ChartType::Line), Some(Period::Month))
+        );
         assert_eq!(s.by, Some(3));
         let (s, p) = spec_of(&t, "as chart by month");
         assert!(p.is_empty(), "{p:?}");

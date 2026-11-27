@@ -192,7 +192,22 @@ pub fn shortcut(s: &str) -> Option<String> {
         }
         *flag = true;
     }
-    const NAMED: [&str; 14] = ["Enter", "Space", "Up", "Down", "Left", "Right", "Home", "End", "PageUp", "PageDown", "Backspace", "Delete", "Insert", "Tab"];
+    const NAMED: [&str; 14] = [
+        "Enter",
+        "Space",
+        "Up",
+        "Down",
+        "Left",
+        "Right",
+        "Home",
+        "End",
+        "PageUp",
+        "PageDown",
+        "Backspace",
+        "Delete",
+        "Insert",
+        "Tab",
+    ];
     let fkey = key.len() >= 2
         && key.len() <= 3
         && key.as_bytes().first().is_some_and(|b| b.eq_ignore_ascii_case(&b'f'))

@@ -249,7 +249,15 @@ fn attr(d: &mut Draft, name: &str, value: &str, slot: char, available: &[u8], po
         AttrValue::Quoted(quoted_parts(&lex::unquote(value), slot, available, pos, ld))
     } else if let Some(n) = slot_ref(value, slot) {
         if !available.contains(&n) {
-            warn(ld, pos, if n == 0 { "no digit slot in pattern".to_string() } else { format!("slot {n} not in pattern") });
+            warn(
+                ld,
+                pos,
+                if n == 0 {
+                    "no digit slot in pattern".to_string()
+                } else {
+                    format!("slot {n} not in pattern")
+                },
+            );
             return;
         }
         AttrValue::Slot(n)
@@ -666,7 +674,11 @@ impl Compiler<'_, '_> {
         // An engine plugin that reads its block from the source by span would never see the
         // rewritten text; only those that read the node's text say they take a rewrite.
         if self.resolve_target(&d.target).0 == TargetKind::Plugin
-            && !self.opts.plugins.and_then(|r| r.get(&d.target)).is_some_and(crate::plugin::Plugin::reads_node_text)
+            && !self
+                .opts
+                .plugins
+                .and_then(|r| r.get(&d.target))
+                .is_some_and(crate::plugin::Plugin::reads_node_text)
         {
             let msg = format!("'{}' reads its block as written, so a rewrite cannot feed it", d.target);
             self.diag(fr.file.as_ref(), Severity::Error, pos, msg);
@@ -729,7 +741,8 @@ impl Compiler<'_, '_> {
         let mut d = Draft::new(where_, pattern, target, false);
         d.text = lc.text.to_string();
         let keywords = lx.toks.get(..pat_from.min(arrow)).unwrap_or(&[]);
-        let mut decos: Decos = keywords.iter().map(|t| (lc.span(t.start, t.end), "self-rb-keyword")).collect();
+        let mut decos: Decos =
+            keywords.iter().map(|t| (lc.span(t.start, t.end), "self-rb-keyword")).collect();
         pattern_decos(&lc, pat, fr.slot, &mut decos);
         if let Some(a) = lx.toks.get(arrow) {
             decos.push((lc.span(a.start, a.end), "self-rb-arrow"));
@@ -823,7 +836,10 @@ impl Compiler<'_, '_> {
                 warn(&mut ld, kpos, format!("unknown key '{key}' in rule"));
                 continue;
             }
-            if !matches!(key, "verbatim" | "keep" | "bound" | "url" | "nest" | "group" | "split" | "fold" | "input" | "key") {
+            if !matches!(
+                key,
+                "verbatim" | "keep" | "bound" | "url" | "nest" | "group" | "split" | "fold" | "input" | "key"
+            ) {
                 decos.push((kpos.span, "self-rb-keyword"));
             }
             match key {

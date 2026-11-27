@@ -54,22 +54,43 @@ impl Drive {
         if self.refresh.is_empty() {
             return Err(PlaceError::Auth("not signed in to Google".into()));
         }
-        let form = format!("client_id={}&client_secret={}&refresh_token={}&grant_type=refresh_token", encode(&self.client_id), encode(&self.client_secret), encode(&self.refresh));
-        let answer = send("POST", &self.token_url, &[("Content-Type", "application/x-www-form-urlencoded")], Some(form.as_bytes()))?;
+        let form = format!(
+            "client_id={}&client_secret={}&refresh_token={}&grant_type=refresh_token",
+            encode(&self.client_id),
+            encode(&self.client_secret),
+            encode(&self.refresh)
+        );
+        let answer = send(
+            "POST",
+            &self.token_url,
+            &[("Content-Type", "application/x-www-form-urlencoded")],
+            Some(form.as_bytes()),
+        )?;
         // Google answers 400 to a refresh token it no longer takes: that is a sign-in to redo.
         if answer.status == 400 {
             return Err(PlaceError::Auth("Google no longer takes this sign-in: sign in again".into()));
         }
         let answer = expect(answer, &[200], "signing in to Google")?;
-        let json: Value = serde_json::from_slice(&answer.body).map_err(|e| PlaceError::Other(format!("Google's sign-in answer does not read: {e}")))?;
-        let token = json.get("access_token").and_then(Value::as_str).ok_or_else(|| PlaceError::Auth("Google gave no access".into()))?.to_string();
+        let json: Value = serde_json::from_slice(&answer.body)
+            .map_err(|e| PlaceError::Other(format!("Google's sign-in answer does not read: {e}")))?;
+        let token = json
+            .get("access_token")
+            .and_then(Value::as_str)
+            .ok_or_else(|| PlaceError::Auth("Google gave no access".into()))?
+            .to_string();
         let lasts = json.get("expires_in").and_then(Value::as_u64).unwrap_or(3600);
         // A minute early, so a token is never used in its last seconds.
         self.token = Some((token.clone(), Instant::now() + Duration::from_secs(lasts.saturating_sub(60))));
         Ok(format!("Bearer {token}"))
     }
 
-    fn ask(&mut self, method: &str, url: &str, content_type: Option<&str>, body: Option<&[u8]>) -> Result<Answer, PlaceError> {
+    fn ask(
+        &mut self,
+        method: &str,
+        url: &str,
+        content_type: Option<&str>,
+        body: Option<&[u8]>,
+    ) -> Result<Answer, PlaceError> {
         let bearer = self.bearer()?;
         let mut headers = vec![("Authorization", bearer.as_str())];
         if let Some(t) = content_type {
@@ -90,7 +111,8 @@ impl Drive {
     }
 
     fn json(answer: &Answer) -> Result<Value, PlaceError> {
-        serde_json::from_slice(&answer.body).map_err(|e| PlaceError::Other(format!("Drive's answer does not read: {e}")))
+        serde_json::from_slice(&answer.body)
+            .map_err(|e| PlaceError::Other(format!("Drive's answer does not read: {e}")))
     }
 
     fn ensure_listed(&mut self) -> Result<(), PlaceError> {
@@ -112,8 +134,16 @@ impl Drive {
         let parent = self.folder_id(above)?;
         let body = serde_json::json!({ "name": name, "mimeType": FOLDER, "parents": [parent] }).to_string();
         let url = format!("{}/drive/v3/files?fields=id", self.api);
-        let answer = expect(self.ask("POST", &url, Some("application/json"), Some(body.as_bytes()))?, &[200, 201], &format!("making the folder {dir}"))?;
-        let id = Self::json(&answer)?.get("id").and_then(Value::as_str).ok_or_else(|| PlaceError::Other("Drive made a folder and gave no id".into()))?.to_string();
+        let answer = expect(
+            self.ask("POST", &url, Some("application/json"), Some(body.as_bytes()))?,
+            &[200, 201],
+            &format!("making the folder {dir}"),
+        )?;
+        let id = Self::json(&answer)?
+            .get("id")
+            .and_then(Value::as_str)
+            .ok_or_else(|| PlaceError::Other("Drive made a folder and gave no id".into()))?
+            .to_string();
         self.ids.insert(format!("{dir}/"), id.clone());
         Ok(id)
     }
@@ -121,7 +151,11 @@ impl Drive {
 
 /// What Drive says a file is: its checksum where it has one, else when it was changed.
 fn tag_of(file: &Value) -> String {
-    file.get("md5Checksum").and_then(Value::as_str).or_else(|| file.get("modifiedTime").and_then(Value::as_str)).unwrap_or("").to_string()
+    file.get("md5Checksum")
+        .and_then(Value::as_str)
+        .or_else(|| file.get("modifiedTime").and_then(Value::as_str))
+        .unwrap_or("")
+        .to_string()
 }
 
 impl Place for Drive {
@@ -137,8 +171,16 @@ impl Place for Drive {
             }
             let mut page: Option<String> = None;
             loop {
-                let q = format!("'{}' in parents and trashed = false", id.replace('\\', "\\\\").replace('\'', "\\'"));
-                let mut url = format!("{}/drive/v3/files?q={}&fields={}&pageSize=1000", self.api, encode(&q), encode("nextPageToken,files(id,name,mimeType,md5Checksum,size,modifiedTime)"));
+                let q = format!(
+                    "'{}' in parents and trashed = false",
+                    id.replace('\\', "\\\\").replace('\'', "\\'")
+                );
+                let mut url = format!(
+                    "{}/drive/v3/files?q={}&fields={}&pageSize=1000",
+                    self.api,
+                    encode(&q),
+                    encode("nextPageToken,files(id,name,mimeType,md5Checksum,size,modifiedTime)")
+                );
                 if let Some(p) = &page {
                     url.push_str("&pageToken=");
                     url.push_str(&encode(p));
@@ -146,7 +188,11 @@ impl Place for Drive {
                 let answer = expect(self.ask("GET", &url, None, None)?, &[200], "listing the Drive folder")?;
                 let json = Self::json(&answer)?;
                 for file in json.get("files").and_then(Value::as_array).map_or(&[][..], Vec::as_slice) {
-                    let (Some(name), Some(fid)) = (file.get("name").and_then(Value::as_str), file.get("id").and_then(Value::as_str)) else { continue };
+                    let (Some(name), Some(fid)) =
+                        (file.get("name").and_then(Value::as_str), file.get("id").and_then(Value::as_str))
+                    else {
+                        continue;
+                    };
                     let path = if dir.is_empty() { name.to_string() } else { format!("{dir}/{name}") };
                     if !safe_path(&path) {
                         continue;
@@ -160,7 +206,11 @@ impl Place for Drive {
                         }
                     } else if !kind.starts_with("application/vnd.google-apps.") && !ids.contains_key(&path) {
                         ids.insert(path.clone(), fid.to_string());
-                        let size = file.get("size").and_then(Value::as_str).and_then(|s| s.parse().ok()).unwrap_or(0);
+                        let size = file
+                            .get("size")
+                            .and_then(Value::as_str)
+                            .and_then(|s| s.parse().ok())
+                            .unwrap_or(0);
                         out.push(Entry { path, size, tag: tag_of(file) });
                     }
                 }
@@ -186,7 +236,11 @@ impl Place for Drive {
         self.ensure_listed()?;
         let fields = encode("id,md5Checksum,modifiedTime");
         let answer = if let Some(id) = self.ids.get(path).cloned() {
-            let url = format!("{}/upload/drive/v3/files/{}?uploadType=media&fields={fields}", self.api, encode(&id));
+            let url = format!(
+                "{}/upload/drive/v3/files/{}?uploadType=media&fields={fields}",
+                self.api,
+                encode(&id)
+            );
             self.ask("PATCH", &url, Some("application/octet-stream"), Some(data))?
         } else {
             let (dir, name) = path.rsplit_once('/').map_or(("", path), |(d, n)| (d, n));
@@ -213,6 +267,11 @@ impl Place for Drive {
         let Some(id) = self.ids.remove(path) else { return Ok(()) };
         // To Drive's trash: a removal that was a mistake can be taken back there.
         let url = format!("{}/drive/v3/files/{}", self.api, encode(&id));
-        expect(self.ask("PATCH", &url, Some("application/json"), Some(br#"{"trashed":true}"#))?, &[200, 204, 404], path).map(|_| ())
+        expect(
+            self.ask("PATCH", &url, Some("application/json"), Some(br#"{"trashed":true}"#))?,
+            &[200, 204, 404],
+            path,
+        )
+        .map(|_| ())
     }
 }

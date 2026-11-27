@@ -45,7 +45,8 @@ impl<'s> FileCtx<'s> {
 
     /// A diagnostic at `span` in this file.
     pub fn make(&self, severity: Severity, span: Span, message: impl Into<String>) -> Diagnostic {
-        let ds = self.diag.get_or_init(|| DiagSource::new(self.written, (!self.main).then(|| self.key.clone())));
+        let ds =
+            self.diag.get_or_init(|| DiagSource::new(self.written, (!self.main).then(|| self.key.clone())));
         ds.make(severity, span, message)
     }
 }

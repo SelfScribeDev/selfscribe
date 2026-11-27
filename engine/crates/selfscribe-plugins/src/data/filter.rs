@@ -294,9 +294,9 @@ pub fn eval(e: &Expr, r: &Record, t: &Table, today: Option<DateVal>, off: &[i64]
                 Op::Eq => values
                     .iter()
                     .any(|v| matches!(compare(ty, cell, v, today, off), Some(None | Some(Ordering::Equal)))),
-                Op::Ne => {
-                    values.iter().all(|v| !matches!(compare(ty, cell, v, today, off), Some(Some(Ordering::Equal))))
-                }
+                Op::Ne => values
+                    .iter()
+                    .all(|v| !matches!(compare(ty, cell, v, today, off), Some(Some(Ordering::Equal)))),
                 Op::Contains => values.iter().any(|v| contains(ty, cell, v)),
                 _ => {
                     let Some(v) = values.first() else { return false };
@@ -326,7 +326,13 @@ fn contains(ty: &ColType, cell: &str, v: &str) -> bool {
 
 /// How `cell` compares with `v`: `None` when they cannot be compared (a bad cell), `Some(None)`
 /// when the test is not applied (`today` without a host date).
-fn compare(ty: &ColType, cell: &str, v: &str, today: Option<DateVal>, off: &[i64]) -> Option<Option<Ordering>> {
+fn compare(
+    ty: &ColType,
+    cell: &str,
+    v: &str,
+    today: Option<DateVal>,
+    off: &[i64],
+) -> Option<Option<Ordering>> {
     match ty {
         ColType::Number => Some(Some(Dec::parse(cell)?.cmp(&Dec::parse(v)?))),
         ColType::Date => {
@@ -391,7 +397,9 @@ pub fn order(ty: &ColType, a: &str, b: &str) -> Ordering {
                 (None, None) => text_cmp(a, b),
             }
         }
-        ColType::Text | ColType::List | ColType::Url | ColType::Suggest(_) | ColType::Signature => text_cmp(a, b),
+        ColType::Text | ColType::List | ColType::Url | ColType::Suggest(_) | ColType::Signature => {
+            text_cmp(a, b)
+        }
     }
 }
 
@@ -410,7 +418,10 @@ mod tests {
             let (y, m, dd) = civil_from_days(d);
             assert_eq!(super::super::types::days_from_civil(y, m, dd), d);
         }
-        assert_eq!(relative("today-3"), Some((-1, super::super::dates::Amount { n: 3, unit: super::super::dates::Unit::Day })));
+        assert_eq!(
+            relative("today-3"),
+            Some((-1, super::super::dates::Amount { n: 3, unit: super::super::dates::Unit::Day }))
+        );
         assert_eq!(relative("todays"), None);
     }
 }

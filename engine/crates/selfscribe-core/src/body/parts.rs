@@ -199,7 +199,8 @@ pub(crate) fn layer(
     let first_new = rules.len() as RuleId;
 
     let index = LineIndex::new(text);
-    let mut own: Vec<Rule> = compiled.table.rules.iter().filter(|r| id_of(r.id) > first_new).cloned().collect();
+    let mut own: Vec<Rule> =
+        compiled.table.rules.iter().filter(|r| id_of(r.id) > first_new).cloned().collect();
     for r in &mut own {
         let old = r.id;
         let new = id_of(old);
@@ -218,7 +219,9 @@ pub(crate) fn layer(
         // rulebook named a rule so too).
         let message = format!("duplicate rule name '{name}'");
         let said = diagnostics.iter().any(|d| {
-            d.file.as_deref() == Some(r.origin.file.as_str()) && d.line == r.origin.line && d.message == message
+            d.file.as_deref() == Some(r.origin.file.as_str())
+                && d.line == r.origin.line
+                && d.message == message
         });
         if !said {
             let at = if r.origin.file == key { index.line_start(r.origin.line).unwrap_or(0) } else { 0 };
@@ -246,12 +249,14 @@ pub(crate) fn layer(
         let named = compiled.table.scopes.iter().find(|s| s.name == *name);
         let p = named.or(part_default);
         let list = |f: fn(&ScopeTable) -> &Vec<RuleId>| {
-            let part: Vec<RuleId> = p.map_or(&[][..], |t| f(t).as_slice()).iter().map(|id| id_of(*id)).collect();
+            let part: Vec<RuleId> =
+                p.map_or(&[][..], |t| f(t).as_slice()).iter().map(|id| id_of(*id)).collect();
             merge(b.map_or(&[][..], |t| f(t).as_slice()), &part, &theirs, &rules)
         };
         scopes.push(ScopeTable {
             name: name.clone(),
-            declared: b.is_some_and(|t| t.declared && j < base.scopes.len()) || named.is_some_and(|t| t.declared),
+            declared: b.is_some_and(|t| t.declared && j < base.scopes.len())
+                || named.is_some_and(|t| t.declared),
             block: list(|t| &t.block),
             line: list(|t| &t.line),
             inline: list(|t| &t.inline),

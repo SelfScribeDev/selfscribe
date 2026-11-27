@@ -31,7 +31,11 @@ fn matches(a: &[&str], b: &[&str]) -> Option<Vec<Option<usize>>> {
             let here = if mid_a.get(i) == mid_b.get(j) {
                 table.get((i + 1) * width + j + 1).copied().unwrap_or(0) + 1
             } else {
-                table.get((i + 1) * width + j).copied().unwrap_or(0).max(table.get(i * width + j + 1).copied().unwrap_or(0))
+                table
+                    .get((i + 1) * width + j)
+                    .copied()
+                    .unwrap_or(0)
+                    .max(table.get(i * width + j + 1).copied().unwrap_or(0))
             };
             if let Some(cell) = table.get_mut(i * width + j) {
                 *cell = here;
@@ -50,7 +54,9 @@ fn matches(a: &[&str], b: &[&str]) -> Option<Vec<Option<usize>>> {
             }
             i += 1;
             j += 1;
-        } else if table.get((i + 1) * width + j).copied().unwrap_or(0) >= table.get(i * width + j + 1).copied().unwrap_or(0) {
+        } else if table.get((i + 1) * width + j).copied().unwrap_or(0)
+            >= table.get(i * width + j + 1).copied().unwrap_or(0)
+        {
             i += 1;
         } else {
             j += 1;
@@ -143,7 +149,10 @@ mod tests {
         let base = "```data tasks\ntask, done\nWater, no\nBook, no\n```\n";
         let ours = "```data tasks\ntask, done\nWater, yes\nBook, no\n```\n";
         let theirs = "```data tasks\ntask, done\nWater, no\nBook, no\nRenew, no\n```\n";
-        assert_eq!(merge3(base, ours, theirs).unwrap(), "```data tasks\ntask, done\nWater, yes\nBook, no\nRenew, no\n```\n");
+        assert_eq!(
+            merge3(base, ours, theirs).unwrap(),
+            "```data tasks\ntask, done\nWater, yes\nBook, no\nRenew, no\n```\n"
+        );
     }
 
     #[test]

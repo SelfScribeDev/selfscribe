@@ -25,8 +25,6 @@ pub mod emoji;
 pub mod emoji_table;
 #[cfg(feature = "equation")]
 pub mod equation;
-#[cfg(feature = "equation")]
-pub mod numbered;
 #[cfg(feature = "glossary")]
 pub mod glossary;
 #[cfg(feature = "include")]
@@ -37,6 +35,8 @@ pub mod math;
 pub mod mermaid;
 #[cfg(feature = "notes")]
 pub mod notes;
+#[cfg(feature = "equation")]
+pub mod numbered;
 #[cfg(feature = "progress")]
 pub mod progress;
 #[cfg(feature = "var")]
@@ -155,7 +155,11 @@ mod tests {
 
     #[test]
     fn trimmed_content_joins_and_trims() {
-        let mut n = selfscribe_core::Node::element("var", selfscribe_core::ast::MadeBy::Inline, selfscribe_core::Span::default());
+        let mut n = selfscribe_core::Node::element(
+            "var",
+            selfscribe_core::ast::MadeBy::Inline,
+            selfscribe_core::Span::default(),
+        );
         n.children.push(selfscribe_core::Node::text(" \tna", selfscribe_core::Span::default()));
         n.children.push(selfscribe_core::Node::text("me\n ", selfscribe_core::Span::default()));
         assert_eq!(trimmed_content(&n), "name");

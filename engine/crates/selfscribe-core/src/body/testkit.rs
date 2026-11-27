@@ -573,7 +573,10 @@ impl Plugin for Math {
     fn render(&self, node: &Node, ctx: &mut PluginCtx<'_>) -> PluginOutput {
         let t = node.text_content();
         if ctx.made_by == MadeBy::Inline {
-            PluginOutput::Raw(format!("<span class=\"self-math\" data-self-plugin=\"math\">{}</span>", esc(&t)))
+            PluginOutput::Raw(format!(
+                "<span class=\"self-math\" data-self-plugin=\"math\">{}</span>",
+                esc(&t)
+            ))
         } else {
             PluginOutput::Raw(format!(
                 "<div class=\"self-math self-math-display\" data-self-plugin=\"math\">{}</div>",

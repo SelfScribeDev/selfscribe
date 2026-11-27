@@ -40,6 +40,9 @@ mod tests {
         assert_eq!(get("city"), PluginOutput::Text("Paris".into()));
         assert_eq!(get("title"), PluginOutput::Text("Doc".into()));
         assert_eq!(get("missing"), PluginOutput::Text(String::new()));
-        assert_eq!(host.diagnostics, [] as [(selfscribe_core::Severity, selfscribe_core::Span, std::string::String); 0]);
+        assert_eq!(
+            host.diagnostics,
+            [] as [(selfscribe_core::Severity, selfscribe_core::Span, std::string::String); 0]
+        );
     }
 }

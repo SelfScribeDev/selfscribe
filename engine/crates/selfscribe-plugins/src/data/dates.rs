@@ -138,7 +138,10 @@ mod tests {
     fn shifting() {
         let jan31 = day(2026, 1, 31);
         assert_eq!(shift(jan31, 1, Amount { n: 1, unit: Unit::Month }, &[]), Some(day(2026, 2, 28)));
-        assert_eq!(shift(day(2024, 2, 29), 1, Amount { n: 1, unit: Unit::Year }, &[]), Some(day(2025, 2, 28)));
+        assert_eq!(
+            shift(day(2024, 2, 29), 1, Amount { n: 1, unit: Unit::Year }, &[]),
+            Some(day(2025, 2, 28))
+        );
         assert_eq!(shift(jan31, -1, Amount { n: 3, unit: Unit::Week }, &[]), Some(day(2026, 1, 10)));
         // Friday 2026-09-11 + 1 working day is Monday; + 10 is two weeks on.
         let fri = day(2026, 9, 11);
@@ -146,8 +149,14 @@ mod tests {
         assert_eq!(shift(fri, 1, Amount { n: 10, unit: Unit::WorkDay }, &[]), Some(day(2026, 9, 25)));
         assert_eq!(shift(fri, -1, Amount { n: 5, unit: Unit::WorkDay }, &[]), Some(day(2026, 9, 4)));
         // A holiday on the Monday pushes it to Tuesday; 0wd from a Saturday is the working day after.
-        assert_eq!(shift(fri, 1, Amount { n: 1, unit: Unit::WorkDay }, &[day(2026, 9, 14)]), Some(day(2026, 9, 15)));
-        assert_eq!(shift(day(2026, 9, 12), 1, Amount { n: 0, unit: Unit::WorkDay }, &[]), Some(day(2026, 9, 14)));
+        assert_eq!(
+            shift(fri, 1, Amount { n: 1, unit: Unit::WorkDay }, &[day(2026, 9, 14)]),
+            Some(day(2026, 9, 15))
+        );
+        assert_eq!(
+            shift(day(2026, 9, 12), 1, Amount { n: 0, unit: Unit::WorkDay }, &[]),
+            Some(day(2026, 9, 14))
+        );
         assert_eq!(shift(day(9999, 12, 1), 1, Amount { n: 1, unit: Unit::Month }, &[]), None);
     }
 }

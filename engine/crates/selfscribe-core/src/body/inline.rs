@@ -155,7 +155,14 @@ impl Engine<'_> {
 
     /// Matches a `word` pattern with one-word slots at `p` (D133): literals in place, each
     /// slot one word, never past `limit`.
-    fn match_word(&mut self, lc: &LineCtx<'_>, elems: &[CElem<'_>], p: usize, limit: usize, url: bool) -> Option<Hit> {
+    fn match_word(
+        &mut self,
+        lc: &LineCtx<'_>,
+        elems: &[CElem<'_>],
+        p: usize,
+        limit: usize,
+        url: bool,
+    ) -> Option<Hit> {
         let mut caps = Caps::default();
         self.scratch.clear();
         let mut pos = p;
@@ -173,7 +180,11 @@ impl Engine<'_> {
                         Some(CElem::Lit { text, .. }) => Some(*text),
                         _ => None,
                     };
-                    let end = if url { url_slot_end(lc, pos, limit, next)? } else { word_slot_end(lc, pos, limit, next)? };
+                    let end = if url {
+                        url_slot_end(lc, pos, limit, next)?
+                    } else {
+                        word_slot_end(lc, pos, limit, next)?
+                    };
                     caps.set(n, Span::new(pos, end));
                     pos = end;
                 }

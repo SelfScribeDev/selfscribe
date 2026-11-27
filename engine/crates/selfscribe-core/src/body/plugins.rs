@@ -457,8 +457,15 @@ impl<'a> Engine<'a> {
         let split = kernel::split(&text);
         let mut nodes = if split.has_block() {
             // Its own rules read its own body (D263).
-            let mut part =
-                parts::layer(self.table, self.settings, &mut self.added, &self.view, &text, &key, self.options);
+            let mut part = parts::layer(
+                self.table,
+                self.settings,
+                &mut self.added,
+                &self.view,
+                &text,
+                &key,
+                self.options,
+            );
             let view = std::mem::take(&mut part.view);
             // A rulebook both files use reports its problems once.
             for d in part.diagnostics {
@@ -490,7 +497,14 @@ impl<'a> Engine<'a> {
 
     /// Parses the body of the included file `key` (text `text`, body from byte `start`) and
     /// runs its plugins, with this parser's rules.
-    fn read_included(&mut self, text: &str, start: usize, key: &str, scope: ScopeId, depth: usize) -> Vec<Node> {
+    fn read_included(
+        &mut self,
+        text: &str,
+        start: usize,
+        key: &str,
+        scope: ScopeId,
+        depth: usize,
+    ) -> Vec<Node> {
         // The included body's `{{#if}}` text is chosen with the values its `{{name}}` fields
         // are filled with (D137).
         let chosen = if conditions::opted_in(self.table) {

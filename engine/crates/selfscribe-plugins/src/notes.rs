@@ -82,7 +82,14 @@ impl Plugin for FootRef {
         let id = if nth == 1 { format!("fnref-{key}") } else { format!("fnref-{key}-{nth}") };
         let title = collapse(note.text_in(ctx.source));
         let mut html = String::new();
-        open_tag(&mut html, "sup", &["self-fnref"], node, &[("id", &id), ("data-self-plugin", "footnote")], &[]);
+        open_tag(
+            &mut html,
+            "sup",
+            &["self-fnref"],
+            node,
+            &[("id", &id), ("data-self-plugin", "footnote")],
+            &[],
+        );
         open_tag(
             &mut html,
             "a",
@@ -112,7 +119,8 @@ impl Plugin for Footnote {
             ctx.diagnostic(Severity::Warning, span, "footnote needs key=");
             let mut body = element("div", span, &["self-fn-body"], None, &[], &[]);
             body.children.clone_from(&node.children);
-            let mut div = element("div", span, &["self-footnote", "self-fn-unused"], Some(node), &[], &["key"]);
+            let mut div =
+                element("div", span, &["self-footnote", "self-fn-unused"], Some(node), &[], &["key"]);
             div.children.push(body);
             return PluginOutput::Nodes(vec![div]);
         };

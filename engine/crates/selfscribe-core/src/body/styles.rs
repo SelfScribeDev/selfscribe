@@ -66,7 +66,12 @@ struct Clash {
 /// Finds the clashes of `table`, gives each such rule the class `self-rN` (its elements keep
 /// NAME and get `self-rN` beside it), and returns one note per clash that a rule of the
 /// document itself takes part in. `main_key` and `main_src` are the document's key and text.
-pub(crate) fn isolate(table: &mut RuleTable, nodes: &mut [Node], main_key: &str, main_src: &str) -> Vec<Diagnostic> {
+pub(crate) fn isolate(
+    table: &mut RuleTable,
+    nodes: &mut [Node],
+    main_key: &str,
+    main_src: &str,
+) -> Vec<Diagnostic> {
     let own = |r: &Rule| r.origin.file == main_key;
     let mut clashes = Vec::new();
     for r in table.rules.iter().filter(|r| r.is_active()) {

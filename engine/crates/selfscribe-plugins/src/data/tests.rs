@@ -99,6 +99,26 @@ fn calculated_columns() {
 }
 
 #[test]
+fn rules_after_calculations() {
+    // D270: where the rules after a calculated column's expression start; the client agrees.
+    let r = root();
+    for case in arr(get(&r, "calcRules")) {
+        let text = s(&arr(case)[0]);
+        let (expr, rules) = match super::calc::rules_at(&text) {
+            Some(at) => {
+                (text.get(..at).unwrap().trim_end().to_string(), Some(text.get(at..).unwrap().to_string()))
+            }
+            None => (text.clone(), None),
+        };
+        let want = match &arr(case)[2].v {
+            JVal::Null => None,
+            _ => Some(s(&arr(case)[2])),
+        };
+        assert_eq!((expr, rules), (s(&arr(case)[1]), want), "{text}");
+    }
+}
+
+#[test]
 fn date_shifts() {
     use super::dates::{parse_amount, shift};
     use super::filter::civil_from_days;
@@ -203,7 +223,8 @@ fn parse(src: &str, vars: &[(&str, &str)]) -> (String, Vec<String>) {
 
 #[test]
 fn views_find_blocks_before_and_after_and_inside_lists() {
-    let src = "~~~ selfscribe\nuse data\n~~~\nview: t as list\n- item\n  ```data t\n  a, b:number\n  x, 1\n  ```\n";
+    let src =
+        "~~~ selfscribe\nuse data\n~~~\nview: t as list\n- item\n  ```data t\n  a, b:number\n  x, 1\n  ```\n";
     let (html, diags) = parse(src, &[]);
     assert!(diags.is_empty(), "{diags:?}");
     assert_eq!(html.matches("self-view-list").count(), 1);
@@ -278,7 +299,10 @@ fn a_view_carries_its_rules_as_written() {
     // A comma may come before each further rule, so a reader sees where one ends.
     let (html, diags) = parse(&src.replace("red mark when", "red mark, when"), &[]);
     assert!(diags.is_empty(), "{diags:?}");
-    assert!(html.contains("\"when\":[\"due \\u003c today and status is not done -\\u003e red mark\",\"total"), "{html}");
+    assert!(
+        html.contains("\"when\":[\"due \\u003c today and status is not done -\\u003e red mark\",\"total"),
+        "{html}"
+    );
     let (_, diags) = parse(&src.replace("-> bold in total", "bold"), &[]);
     assert_eq!(diags.len(), 1, "{diags:?}");
     assert!(diags[0].contains("needs a test, ->, and what it does"), "{diags:?}");
@@ -297,7 +321,10 @@ fn a_view_carries_its_buttons() {
     // Without `runs`, or without an action after it, the line says what is missing.
     for bad in ["button Watered sort name", "button Watered runs sort name", "button runs watered"] {
         let (html, diags) = parse(&src.replace("button Watered runs watered, button Moved room runs move-it button \"Sort as new\" runs flow:fresh sort name", bad), &[]);
-        assert!(diags.iter().any(|d| d.contains("'button' needs a label, 'runs' and an action")), "{bad}: {diags:?}");
+        assert!(
+            diags.iter().any(|d| d.contains("'button' needs a label, 'runs' and an action")),
+            "{bad}: {diags:?}"
+        );
         assert!(!html.contains("\"buttons\""), "{bad}: {html}");
     }
 }
@@ -324,7 +351,10 @@ fn a_form_has_lines_groups_help_and_placeholders() {
     let src = "~~~ selfscribe\nuse data\n~~~\n```data t as form layout a | a, zz\na, b\n1, 2\n```\n";
     let (_, diags) = parse(src, &[]);
     assert_eq!(diags.len(), 2, "{diags:?}");
-    assert!(diags[0].contains("'a' is in the layout twice") && diags[1].contains("unknown column 'zz'"), "{diags:?}");
+    assert!(
+        diags[0].contains("'a' is in the layout twice") && diags[1].contains("unknown column 'zz'"),
+        "{diags:?}"
+    );
 }
 
 #[test]
@@ -368,7 +398,8 @@ fn a_form_goes_in_steps_and_shows_a_field_on_a_test() {
     assert!(flat.contains("\"flow\":\"steps\""), "{flat}");
     assert!(flat.contains("\"required\":true,\"if\":{\"text\":\"kind = firm\",\"test\":"), "{flat}");
     // A test that does not read is said.
-    let src = "~~~ selfscribe\nuse data\n~~~\n```data t as form\nkind, vat:text if nothing = firm\na, b\n```\n";
+    let src =
+        "~~~ selfscribe\nuse data\n~~~\n```data t as form\nkind, vat:text if nothing = firm\na, b\n```\n";
     let (_, diags) = parse(src, &[]);
     assert!(diags.len() == 1 && diags[0].contains("if:"), "{diags:?}");
 }
@@ -407,7 +438,8 @@ fn dates_follow_other_dates() {
     // (`&` is written `\u0026` inside the page's script.)
     assert!(flat.contains("\"linked\":[[0,2,\"+4wd\"],[1,1,\"\\u0026\"]"), "{flat}");
     // Columns not declared: a column of dates and links is still a date column.
-    let src = "~~~ selfscribe\nuse data\n~~~\n```data p\ntask, start, end\nA, 2026-06-01, +2d\nB, &, +1d\n```\n";
+    let src =
+        "~~~ selfscribe\nuse data\n~~~\n```data p\ntask, start, end\nA, 2026-06-01, +2d\nB, &, +1d\n```\n";
     let (html, diags) = parse(src, &[]);
     assert!(diags.is_empty(), "{diags:?}");
     assert!(html.replace("&quot;", "\"").contains("\"B\",\"2026-06-04\",\"2026-06-05\""), "{html}");
@@ -464,7 +496,10 @@ fn a_cell_keeps_within_its_least_most_and_shape() {
     // D179: `min`, `max` (numbers, dates, the length of text) and `pattern`.
     let src = "~~~ selfscribe\nuse data\n~~~\n```data t\nqty:number min 1 max 10, code:text pattern AA-99, name:text max 5, due:date min 2026-01-01\n0, ab-12, Anna, 2026-02-01\n11, AB12, Annabel, 2025-12-31\n5, AB-12, Ann, 2026-01-01\n```\n";
     let (html, diags) = parse(src, &[]);
-    let said: Vec<&str> = diags.iter().map(|d| d.split_once(' ').map_or("", |x| x.1).split_once(' ').map_or("", |x| x.1)).collect();
+    let said: Vec<&str> = diags
+        .iter()
+        .map(|d| d.split_once(' ').map_or("", |x| x.1).split_once(' ').map_or("", |x| x.1))
+        .collect();
     assert_eq!(
         said,
         vec![
@@ -547,6 +582,92 @@ fn totals_over_related_rows() {
     assert!(diags[1].ends_with("unknown source 'trips' (column 'm')"), "{diags:?}");
 }
 
+/// `parse`, with the files a resolver gives (by key).
+fn parse_with(src: &str, files: &[(&str, &str)]) -> (String, Vec<String>) {
+    let reg = crate::builtins();
+    let resolver = |key: &str| files.iter().find(|(k, _)| *k == key).map(|(_, v)| (*v).to_string());
+    let opts = selfscribe_core::ParseOptions {
+        plugins: Some(&reg),
+        resolver: Some(&resolver),
+        ..selfscribe_core::ParseOptions::default()
+    };
+    let doc = selfscribe_core::parse(src, &opts);
+    let html = selfscribe_core::render_html(&doc).html;
+    (html, doc.diagnostics.iter().map(selfscribe_core::Diagnostic::to_fixture_line).collect())
+}
+
+#[test]
+fn totals_over_a_table_kept_in_a_file() {
+    // D270: the rows are in a file whose `choice(from FILE)` column points at this one, which
+    // is a file too (a view of it) or a block that reads it. The picks' own points come from a
+    // lookup into a third file, so the file is read with its lookups and calculations.
+    let players = "name,points = sum(\"data/picks.csv\".points),picks = count(\"data/picks.csv\"),mean = avg(\"data/picks.csv\".points)\nNan\nAna\nJo\n";
+    let picks = "player:choice(from data/players.csv),match:choice(from data/matches.csv),guess:number,points = if(guess = match.goals; 3; 0)\nNan,M1,2\nAna,M1,1\nNan,M2,0\n";
+    let matches = "id,goals:number\nM1,2\nM2,0\n";
+    let files = [("data/players.csv", players), ("data/picks.csv", picks), ("data/matches.csv", matches)];
+    let (html, diags) = parse_with("~~~ selfscribe\nuse data\n~~~\nview: data/players.csv\n", &files);
+    assert!(diags.is_empty(), "{diags:?}");
+    let flat = html.replace("&quot;", "\"");
+    assert!(flat.contains("\"Nan\",\"6\",\"2\",\"3\"]"), "{flat}");
+    assert!(flat.contains("\"Ana\",\"0\",\"1\",\"0\"]"), "{flat}");
+    assert!(flat.contains("\"Jo\",\"0\",\"0\",\"\"]"), "{flat}");
+    // A block that reads the file is the same table: the link names its file. Its header can
+    // total a block of the document that reads the other file.
+    let doc = "~~~ selfscribe\nuse data\n~~~\n```data picks from data/picks.csv as hidden\n```\n\n```data players from data/players.csv\n% name, again = sum(picks.points)\n```\n";
+    let (html, diags) = parse_with(doc, &files);
+    assert!(diags.is_empty(), "{diags:?}");
+    assert!(html.replace("&quot;", "\"").contains("\"Nan\",\"6\",\"2\",\"3\",\"6\"]"), "{html}");
+    // A file whose rows do not point here, and one that cannot be read, say so at the header.
+    let lone = "name,n = count(\"data/matches.csv\"),m = count(\"data/nothing.csv\")\nNan\n";
+    let (_, diags) = parse_with(
+        "~~~ selfscribe\nuse data\n~~~\nview: data/players.csv\n",
+        &[("data/players.csv", lone), ("data/matches.csv", matches)],
+    );
+    assert_eq!(diags.len(), 2, "{diags:?}");
+    assert!(
+        diags[0].ends_with("no column of 'data/matches.csv' is a choice(from data/players.csv) (column 'n')"),
+        "{diags:?}"
+    );
+    assert!(diags[1].ends_with("cannot resolve data file 'data/nothing.csv' (column 'm')"), "{diags:?}");
+}
+
+#[test]
+fn rules_after_a_calculated_column() {
+    // D270: `hidden` (and `readonly`, `help`, `if`) after the expression; the rules about what
+    // is typed are taken off with a problem each.
+    let src = "~~~ selfscribe\nuse data\n~~~\n```data t\na:number, b:number, sum = a + b hidden, note = concat(a; 'x') help 'Worked out' if b = 2\n1, 2\n```\n\nview: t columns a, sum\n";
+    let (html, diags) = parse(src, &[]);
+    assert!(diags.is_empty(), "{diags:?}");
+    let flat = html.replace("&quot;", "\"");
+    assert!(
+        flat.contains("{\"name\":\"sum\",\"type\":\"number\",\"calc\":\"a + b\",\"hidden\":true}"),
+        "{flat}"
+    );
+    assert!(
+        flat.contains("\"calc\":\"concat(a; 'x')\",\"help\":\"Worked out\",\"if\":{\"text\":\"b = 2\""),
+        "{flat}"
+    );
+    // The block's own table leaves the hidden column out; the view that names it shows it.
+    assert_eq!((html.matches(">sum</th>").count(), html.matches(">note</th>").count()), (1, 1), "{html}");
+    let (html, diags) = parse(&src.replace("a + b hidden", "a + b required default 3"), &[]);
+    assert_eq!(diags.len(), 2, "{diags:?}");
+    assert!(
+        diags[0].ends_with(
+            "'required' does not apply to a calculated column, which nothing is typed in (column 'sum')"
+        ),
+        "{diags:?}"
+    );
+    assert!(diags[1].contains("'default' does not apply"), "{diags:?}");
+    assert!(html.replace("&quot;", "\"").contains("\"calc\":\"a + b\"}"), "{html}");
+    // In a `from` block's header too.
+    let (html, diags) = parse_with(
+        "~~~ selfscribe\nuse data\n~~~\n```data t from t.csv\n% a:number, twice = a * 2 hidden\n```\n",
+        &[("t.csv", "a\n4\n")],
+    );
+    assert!(diags.is_empty(), "{diags:?}");
+    assert!(html.replace("&quot;", "\"").contains("\"calc\":\"a * 2\",\"hidden\":true"), "{html}");
+}
+
 #[test]
 fn large_sources_are_capped_statically() {
     let mut src = String::from("~~~ selfscribe\nuse data\n~~~\n```data big\nn:number, s\n");
@@ -570,12 +691,18 @@ fn a_signature_column_is_drawn_small_and_a_printed_form_has_a_line_to_sign_on() 
     assert_eq!(diags.len(), 1, "{diags:?}");
     assert!(diags[0].contains("'Bo signed this' is not a signature (column 'sig')"), "{diags:?}");
     assert!(!diags[0].contains("unknown type"), "{diags:?}");
-    assert!(html.contains("<figure class=\"self-sig\"><svg class=\"self-sig-svg\" viewBox=\"0 0 420 150\""), "{html}");
+    assert!(
+        html.contains("<figure class=\"self-sig\"><svg class=\"self-sig-svg\" viewBox=\"0 0 420 150\""),
+        "{html}"
+    );
     assert!(html.contains("<path d=\"M12 96Q40 60 50.5 76L61 92\"/>"), "{html}");
     assert!(html.contains("<figcaption>21 Nov 2026</figcaption>"), "{html}");
     assert!(html.contains("<span class=\"self-bad\">Bo signed this</span>"), "{html}");
     assert!(html.contains("<svg class=\"self-sig-blank\""), "{html}");
-    assert!(html.contains("\"type\":\"signature\"") || html.contains("&quot;type&quot;:&quot;signature&quot;"), "{html}");
+    assert!(
+        html.contains("\"type\":\"signature\"") || html.contains("&quot;type&quot;:&quot;signature&quot;"),
+        "{html}"
+    );
 }
 
 #[test]

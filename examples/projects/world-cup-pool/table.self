@@ -4,7 +4,7 @@ use ./look.self
 # Table
 
 ::: standings
-view: standings as table sort points desc, "exact scores" desc columns player, points, "exact scores", "right results" plain
+view: data/players.csv as table sort points desc, "exact scores" desc plain readonly
 :::
 
 Three points for the exact score, one for the right result. Level on points, the one with
@@ -24,16 +24,12 @@ view: grid as table columns fixture, Nan, Ana, Tom, Priya, Jo, Sam plain
 
 ## How this screen works
 
-Every pick in `data/picks.csv` works out its own points. The table adds them up per player:
-the block `standings` takes its records from the picks with `per player`, so it has one
-record for each player and a total for each column. The chart and the grid read the same
+Every pick in `data/picks.csv` works out its own points. The table is `data/players.csv`, one
+line a player, and each player adds up their own picks: `points = sum("data/picks.csv".points)`
+totals the points of the picks whose `player` names them. The chart and the grid read the same
 picks. Nothing on this screen is typed in.
 
 ```data picks from data/picks.csv as hidden
-```
-
-```data standings from picks per player sum points sum exact sum right as hidden
-% player, points = sum_points, exact scores = sum_exact, right results = sum_right
 ```
 
 ```data grid from picks where points per fixture across player sum points as hidden

@@ -1,0 +1,2 @@
+warning 5:121 'required' does not apply to a calculated column, which nothing is typed in (column 'note')
+warning 5:121 'default' does not apply to a calculated column, which nothing is typed in (column 'note')

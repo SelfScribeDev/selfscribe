@@ -41,10 +41,14 @@ mod tests {
         assert_eq!(
             out,
             PluginOutput::Raw(
-                "<pre class=\"mermaid\" data-self-plugin=\"mermaid\">a --&gt; b &amp; &lt;c&gt;\n</pre>".into()
+                "<pre class=\"mermaid\" data-self-plugin=\"mermaid\">a --&gt; b &amp; &lt;c&gt;\n</pre>"
+                    .into()
             )
         );
-        assert_eq!(host.diagnostics, [] as [(selfscribe_core::Severity, selfscribe_core::Span, std::string::String); 0]);
+        assert_eq!(
+            host.diagnostics,
+            [] as [(selfscribe_core::Severity, selfscribe_core::Span, std::string::String); 0]
+        );
         n.classes = vec!["wide".into(), "mermaid".into()].into();
         n.attrs = vec![("title".into(), "\"x\"".into())].into();
         let (out, _) = run(&Mermaid, &n, "");

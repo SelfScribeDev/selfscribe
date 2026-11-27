@@ -99,7 +99,14 @@ fn entries(peers: &[Peer], src: &str) -> (Vec<Entry>, Vec<(selfscribe_core::Span
         }
         let caption = p.attr("caption").map(collapse).unwrap_or_default();
         let title = if caption.is_empty() { short(&collapse(p.text_in(src))) } else { caption };
-        labelled.push(Entry { name: display_name(&kind, p.attr("name")), kind, label: label.to_string(), number: n, title, span: p.span });
+        labelled.push(Entry {
+            name: display_name(&kind, p.attr("name")),
+            kind,
+            label: label.to_string(),
+            number: n,
+            title,
+            span: p.span,
+        });
     }
     (labelled, numbers)
 }
@@ -164,7 +171,14 @@ impl Plugin for Numbered {
         }
         let skip = ["kind", "label", "caption", "name"];
         let figure = FIGURES.contains(&kind.as_str());
-        let mut outer = element(if figure { "figure" } else { "div" }, span, &["self-numbered", &kind_class], Some(node), &attrs, &skip);
+        let mut outer = element(
+            if figure { "figure" } else { "div" },
+            span,
+            &["self-numbered", &kind_class],
+            Some(node),
+            &attrs,
+            &skip,
+        );
         let mut tag = element("span", span, &["self-num"], None, &[], &[]);
         tag.children.push(text(&format!("{name} {n}"), span));
         if figure {
@@ -192,9 +206,15 @@ impl Plugin for Numbered {
                 head.children.push(c);
             }
             head.children.push(text(".", span));
-            let mut rest = node.children.iter().cloned().skip_while(|c| c.kind == selfscribe_core::ast::NodeKind::Text && c.text.trim().is_empty());
+            let mut rest =
+                node.children.iter().cloned().skip_while(|c| {
+                    c.kind == selfscribe_core::ast::NodeKind::Text && c.text.trim().is_empty()
+                });
             match rest.next() {
-                Some(mut first) if first.kind == selfscribe_core::ast::NodeKind::Element && first.target.as_str() == "p" => {
+                Some(mut first)
+                    if first.kind == selfscribe_core::ast::NodeKind::Element
+                        && first.target.as_str() == "p" =>
+                {
                     first.children.insert(0, text(" ", span));
                     first.children.insert(0, head);
                     outer.children.push(first);
@@ -235,9 +255,13 @@ impl Plugin for Ref {
         } else {
             let peers = ctx.peers("numbered");
             let (labelled, _) = entries(&peers, ctx.source);
-            let hit = labelled.into_iter().find(|e| e.label == label && kind.as_deref().map_or(true, |k| k == e.kind));
+            let hit = labelled
+                .into_iter()
+                .find(|e| e.label == label && kind.as_deref().map_or(true, |k| k == e.kind));
             match hit {
-                Some(e) => Some((id_of(&e.kind, &e.label), format!("{} {}", e.name, e.number), e.title, e.kind)),
+                Some(e) => {
+                    Some((id_of(&e.kind, &e.label), format!("{} {}", e.name, e.number), e.title, e.kind))
+                }
                 None if kind.is_none() => equation(ctx, &label),
                 None => None,
             }
@@ -268,13 +292,20 @@ fn equation(ctx: &mut PluginCtx<'_>, label: &str) -> Option<(String, String, Str
     let eqs = ctx.peers("equation");
     let mut seen: Vec<&str> = Vec::new();
     for (i, p) in eqs.iter().enumerate() {
-        let Some(l) = p.attr("label").map(|l| l.trim().strip_prefix("eq:").unwrap_or(l.trim())) else { continue };
+        let Some(l) = p.attr("label").map(|l| l.trim().strip_prefix("eq:").unwrap_or(l.trim())) else {
+            continue;
+        };
         if l.is_empty() || seen.contains(&l) {
             continue;
         }
         seen.push(l);
         if l == label {
-            return Some((format!("eq-{label}"), format!("({})", i + 1), p.text_in(ctx.source).trim().to_string(), "equation".to_string()));
+            return Some((
+                format!("eq-{label}"),
+                format!("({})", i + 1),
+                p.text_in(ctx.source).trim().to_string(),
+                "equation".to_string(),
+            ));
         }
     }
     None

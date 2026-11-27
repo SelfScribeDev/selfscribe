@@ -41,7 +41,11 @@ pub(super) fn templates(keys: &[LineCtx<'_>], slot: char) -> Parsed {
         let pos = lc.pos(kw);
         let word = kw.text(lc.text);
         if !matches!(word, "line" | "first" | "last") {
-            p.diags.push((pos, Severity::Error, format!("unknown rewrite line '{word}': write line, first or last")));
+            p.diags.push((
+                pos,
+                Severity::Error,
+                format!("unknown rewrite line '{word}': write line, first or last"),
+            ));
             continue;
         }
         p.decos.push((pos.span, "self-rb-modifier"));
@@ -72,7 +76,11 @@ pub(super) fn templates(keys: &[LineCtx<'_>], slot: char) -> Parsed {
             }
         } else {
             if !pat.is_empty() {
-                p.diags.push((pos, Severity::Error, format!("'{word}' takes no pattern: write {word} -> TEXT")));
+                p.diags.push((
+                    pos,
+                    Severity::Error,
+                    format!("'{word}' takes no pattern: write {word} -> TEXT"),
+                ));
                 continue;
             }
             None
@@ -93,7 +101,8 @@ pub(super) fn templates(keys: &[LineCtx<'_>], slot: char) -> Parsed {
         if !text.is_empty() {
             p.decos.push((lc.span(at, at + text.len()), "self-rb-attr"));
         }
-        let (slots, digits) = compiled.as_ref().map_or((Vec::new(), false), |pt| (pt.slots(), pt.has_digits()));
+        let (slots, digits) =
+            compiled.as_ref().map_or((Vec::new(), false), |pt| (pt.slots(), pt.has_digits()));
         let (parts, refs, missing) = template(text, slot, &slots, digits);
         for (s, e) in refs {
             p.decos.push((lc.span(at + s, at + e), "self-rb-slot"));
@@ -114,7 +123,12 @@ pub(super) fn templates(keys: &[LineCtx<'_>], slot: char) -> Parsed {
 /// Splits a template into literal text and slot references. Returns the parts, the byte
 /// ranges of the references, and the references written that the pattern does not have
 /// (those stay literal text).
-fn template(text: &str, slot: char, slots: &[u8], digits: bool) -> (Vec<TPart>, Vec<(usize, usize)>, Vec<String>) {
+fn template(
+    text: &str,
+    slot: char,
+    slots: &[u8],
+    digits: bool,
+) -> (Vec<TPart>, Vec<(usize, usize)>, Vec<String>) {
     let mut parts = Vec::new();
     let mut refs = Vec::new();
     let mut missing = Vec::new();

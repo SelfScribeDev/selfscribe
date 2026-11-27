@@ -68,8 +68,23 @@ fn signed(s: &str) -> Option<(i64, Amount)> {
 /// Whether a column's name says it holds dates: `start`, `end`, `due`, `until` …
 pub fn date_name(name: &str) -> bool {
     let n = name.trim().to_ascii_lowercase();
-    matches!(n.as_str(), "start" | "starts" | "begin" | "from" | "end" | "ends" | "finish" | "to" | "until" | "due" | "deadline" | "date" | "when" | "day")
-        || n.ends_with(" date")
+    matches!(
+        n.as_str(),
+        "start"
+            | "starts"
+            | "begin"
+            | "from"
+            | "end"
+            | "ends"
+            | "finish"
+            | "to"
+            | "until"
+            | "due"
+            | "deadline"
+            | "date"
+            | "when"
+            | "day"
+    ) || n.ends_with(" date")
         || n.ends_with(" on")
 }
 
@@ -78,20 +93,38 @@ pub fn after_column(t: &Table) -> Option<usize> {
     t.columns.iter().position(|c| {
         let n = c.name.trim().to_ascii_lowercase();
         let n: String = n.split_whitespace().collect::<Vec<_>>().join(" ");
-        matches!(n.as_str(), "after" | "depends" | "depends on" | "follows" | "blocked by" | "predecessor" | "predecessors" | "needs")
+        matches!(
+            n.as_str(),
+            "after"
+                | "depends"
+                | "depends on"
+                | "follows"
+                | "blocked by"
+                | "predecessor"
+                | "predecessors"
+                | "needs"
+        )
     })
 }
 
 /// The column a record is known by, as the client's `titleColumn`.
 pub fn title_column(t: &Table) -> usize {
-    let named = t.columns.iter().position(|c| matches!(c.name.trim().to_ascii_lowercase().as_str(), "title" | "name" | "task" | "step" | "item" | "what"));
+    let named = t.columns.iter().position(|c| {
+        matches!(
+            c.name.trim().to_ascii_lowercase().as_str(),
+            "title" | "name" | "task" | "step" | "item" | "what"
+        )
+    });
     named.or_else(|| t.columns.iter().position(|c| c.ty == ColType::Text)).unwrap_or(0)
 }
 
 /// Whether any date cell of the table holds a link.
 pub fn has_links(t: &Table) -> bool {
     let dates = date_columns(t);
-    !dates.is_empty() && t.records.iter().any(|r| dates.iter().any(|&c| r.cells.get(c).is_some_and(|x| parse_link(&x.text).is_some())))
+    !dates.is_empty()
+        && t.records
+            .iter()
+            .any(|r| dates.iter().any(|&c| r.cells.get(c).is_some_and(|x| parse_link(&x.text).is_some())))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -162,7 +195,10 @@ impl Solver<'_> {
         }
         self.set_state(r, k, State::Working);
         let v = match self.link(r, k) {
-            None => self.cell(r, k).and_then(|x| DateVal::parse(x.text.trim())).map(|d| d.key.div_euclid(86_400_000)),
+            None => self
+                .cell(r, k)
+                .and_then(|x| DateVal::parse(x.text.trim()))
+                .map(|d| d.key.div_euclid(86_400_000)),
             Some(Link::Offset(sign, a)) => {
                 let from = if k == 0 {
                     if r == 0 {
@@ -239,7 +275,11 @@ impl Solver<'_> {
                 } else {
                     end.and_then(|e| {
                         // The day after it ends (the working day after, counting working days).
-                        let next = if a.unit == Unit::WorkDay { shift(e, 1, Amount { n: 1, unit: Unit::WorkDay }, self.off)? } else { e + 1 };
+                        let next = if a.unit == Unit::WorkDay {
+                            shift(e, 1, Amount { n: 1, unit: Unit::WorkDay }, self.off)?
+                        } else {
+                            e + 1
+                        };
                         shift(next, sign, a, self.off)
                     })
                 }
@@ -270,8 +310,14 @@ pub fn resolve(t: &mut Table, off: &[i64]) -> Vec<Found> {
 /// The first and last dates of each record of `t`, by the value of its column `key`.
 fn spans_of(t: &Table, key: usize, name: &str) -> Option<(Option<i64>, Option<i64>)> {
     let dates = date_columns(t);
-    let r = t.records.iter().find(|r| r.cells.get(key).is_some_and(|x| x.text.trim().to_lowercase() == name))?;
-    let days: Vec<i64> = dates.iter().filter_map(|&c| r.cells.get(c).and_then(|x| DateVal::parse(x.text.trim())).map(|d| d.key.div_euclid(86_400_000))).collect();
+    let r =
+        t.records.iter().find(|r| r.cells.get(key).is_some_and(|x| x.text.trim().to_lowercase() == name))?;
+    let days: Vec<i64> = dates
+        .iter()
+        .filter_map(|&c| {
+            r.cells.get(c).and_then(|x| DateVal::parse(x.text.trim())).map(|d| d.key.div_euclid(86_400_000))
+        })
+        .collect();
     Some((days.first().copied(), days.last().copied()))
 }
 
@@ -283,14 +329,24 @@ pub fn resolve_with(t: &mut Table, off: &[i64], other: Option<(&Table, usize)>) 
         return Vec::new();
     }
     let n = t.records.len();
-    let links: Vec<Vec<Option<Link>>> = t.records.iter().map(|r| dates.iter().map(|&c| r.cells.get(c).and_then(|x| parse_link(&x.text))).collect()).collect();
+    let links: Vec<Vec<Option<Link>>> = t
+        .records
+        .iter()
+        .map(|r| dates.iter().map(|&c| r.cells.get(c).and_then(|x| parse_link(&x.text))).collect())
+        .collect();
     // What each record waits for: the records its `after` cell names, else the one above.
     let title = title_column(t);
     let after = after_column(t);
     let names = |rec: &Record| -> Vec<String> {
         after
             .and_then(|a| rec.cells.get(a))
-            .map(|x| x.text.split([',', ';', '|']).map(|s| s.trim().to_lowercase()).filter(|s| !s.is_empty()).collect())
+            .map(|x| {
+                x.text
+                    .split([',', ';', '|'])
+                    .map(|s| s.trim().to_lowercase())
+                    .filter(|s| !s.is_empty())
+                    .collect()
+            })
             .unwrap_or_default()
     };
     let waits: Vec<Vec<usize>> = t
@@ -309,7 +365,17 @@ pub fn resolve_with(t: &mut Table, off: &[i64], other: Option<(&Table, usize)>) 
             named
                 .iter()
                 .filter_map(|name| {
-                    t.records.iter().enumerate().find(|(o, peer)| *o != r && peer.cells.get(title).is_some_and(|x| x.text.trim().to_lowercase() == *name)).map(|(o, _)| o)
+                    t.records
+                        .iter()
+                        .enumerate()
+                        .find(|(o, peer)| {
+                            *o != r
+                                && peer
+                                    .cells
+                                    .get(title)
+                                    .is_some_and(|x| x.text.trim().to_lowercase() == *name)
+                        })
+                        .map(|(o, _)| o)
                 })
                 .collect()
         })
@@ -323,7 +389,16 @@ pub fn resolve_with(t: &mut Table, off: &[i64], other: Option<(&Table, usize)>) 
         })
         .collect();
     let k = dates.len();
-    let mut s = Solver { t, dates: dates.clone(), links, state: vec![vec![State::Todo; k]; n], waits, away, off, why: vec![vec![None; k]; n] };
+    let mut s = Solver {
+        t,
+        dates: dates.clone(),
+        links,
+        state: vec![vec![State::Todo; k]; n],
+        waits,
+        away,
+        off,
+        why: vec![vec![None; k]; n],
+    };
     let mut days: Vec<Vec<Option<Option<i64>>>> = vec![vec![None; k]; n];
     for (r, row) in days.iter_mut().enumerate() {
         for (j, day) in row.iter_mut().enumerate() {
@@ -347,9 +422,17 @@ pub fn resolve_with(t: &mut Table, off: &[i64], other: Option<(&Table, usize)>) 
                 }
                 None => {
                     cell.bad = true;
-                    let reason = why.get(r).and_then(|w| w.get(j)).copied().flatten().unwrap_or("what it counts from has no date");
+                    let reason = why
+                        .get(r)
+                        .and_then(|w| w.get(j))
+                        .copied()
+                        .flatten()
+                        .unwrap_or("what it counts from has no date");
                     let column = t.columns.get(c).map_or("", |x| x.name.as_str());
-                    out.push(Found::warn(cell.at, format!("cannot work out '{raw}': {reason} (column '{column}')")));
+                    out.push(Found::warn(
+                        cell.at,
+                        format!("cannot work out '{raw}': {reason} (column '{column}')"),
+                    ));
                 }
             }
         }

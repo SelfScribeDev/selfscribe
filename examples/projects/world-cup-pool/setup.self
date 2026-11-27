@@ -49,45 +49,48 @@ team's name.
 file the first line is one line, separated by commas. Here its columns are one to a line:
 
 ```
-player:choice(Nan|Ana|Tom|Priya|Jo|Sam) required
+player:choice(from data/players.csv) required
 match:choice(from data/matches.csv) required
 home goals:number min 0 required
 away goals:number min 0 required
 pick = concat("home goals"; '–'; "away goals")
-guess = if("home goals" > "away goals"; 'home'; if("home goals" < "away goals"; 'away'; 'draw'))
-outcome = if(match."home goals" > match."away goals"; 'home'; if(match."home goals" < match."away goals"; 'away'; if(match."home goals" = match."away goals"; 'draw')))
+guess = if("home goals" > "away goals"; 'home'; if("home goals" < "away goals"; 'away'; 'draw')) hidden
+outcome = if(match."home goals" > match."away goals"; 'home'; if(match."home goals" < match."away goals"; 'away'; if(match."home goals" = match."away goals"; 'draw'))) hidden
 points:number = if(match."full time"; if("home goals" = match."home goals" and "away goals" = match."away goals"; 3; if(guess = outcome; 1; 0)))
-exact:number = if(points = 3; 1; 0)
-right:number = if(points = 1; 1; 0)
-round = match.round
-fixture = if(match."full time"; concat(match.home; '  '; match."home goals"; '–'; match."away goals"; '  '; match.away); concat(match.home; '  v  '; match.away))
+exact:number = if(points = 3; 1; 0) hidden
+right:number = if(points = 1; 1; 0) hidden
+round = match.round hidden
+fixture = if(match."full time"; concat(match.home; '  '; match."home goals"; '–'; match."away goals"; '  '; match.away); concat(match.home; '  v  '; match.away)) hidden
 ```
 
-- `match` picks a match of `data/matches.csv` by its id. Through it, `match."home goals"` reads that match's goals, and `match.home` its home side.
+- `player` picks a name of `data/players.csv`, and `match` a match of `data/matches.csv` by its id. Through it, `match."home goals"` reads that match's goals, and `match.home` its home side.
 - `guess` says whether the pick is a home win, an away win or a draw, and `outcome` says the same of the match.
 - `points` is the scoring: 3 for the exact score, 1 for the right result, 0 otherwise. It stays empty until the match is at full time.
 - `exact` and `right` count 1 or 0, so the table can add them up. `fixture` names the match with its score, and the Matches screen groups the picks by it.
+- `hidden` after a column keeps it out of a view that does not name it in `columns`. The helpers are there to be read by other columns, not looked at.
 
 ## 4. Add up the table
 
-The Table screen reads the picks into a block, then totals them per player:
+`data/players.csv` holds one line per player, and adds up each player's picks itself:
 
-````
-```data picks from data/picks.csv as hidden
+```
+player:text unique
+points = sum("data/picks.csv".points)
+exact scores = sum("data/picks.csv".exact)
+right results = sum("data/picks.csv".right)
 ```
 
-```data standings from picks per player sum points sum exact sum right as hidden
-% player, points = sum_points, exact scores = sum_exact, right results = sum_right
+`sum("data/picks.csv".points)` adds up `points` over the picks whose `player` names this
+player: the picks point here through `player:choice(from data/players.csv)`. The Table screen
+is one view of the file:
+
+```
+view: data/players.csv as table sort points desc, "exact scores" desc plain readonly
 ```
 
-view: standings as table sort points desc, "exact scores" desc columns player, points, "exact scores", "right results" plain
-````
-
-`per player` gives one record for each player, with a column for each total: `sum_points`,
-`sum_exact` and `sum_right`. The line under it gives them plain names. The view sorts by
-points, then by exact scores, and a style block at the end of the screen numbers the rows.
-A third block, `grid … per fixture across player sum points`, is the grid of points match by
-match.
+It sorts by points, then by exact scores, and a style block at the end of the screen numbers
+the rows. Below it, `data grid from picks where points per fixture across player sum points` is
+the grid of points match by match.
 
 ## 5. Draw the match centre
 
@@ -130,7 +133,7 @@ what it will change and asks you to allow it.
 
 - **In the app:** the form on the Picks screen is `view: data/picks.csv as form`. It adds a line to the file.
 - **As lines:** a pick is a plain line, `Sam,M13,2,1`. Picks sent by message are pasted at the end of `data/picks.csv`.
-- **From a phone or a browser:** the `inbox` block on the Picks screen is a table of its own, so the form commands can use it. **Save a table's form as a page…**, **Share a table's form on your network…**, **Reach the shared form from anywhere…** and **Put a table's form online…** all fill it. Its lines are then cut and pasted into `data/picks.csv`.
+- **From a phone or a browser:** the form commands make the form of `data/picks.csv`, the table file the Picks screen shows. **Save a table's form as a page…** gives a page to send, and **Share a table's form on your network…**, the shared form from anywhere and the form always on, with Cloudflare, each add a line to the end of the file for each pick sent.
 
 There is one form for everyone, not a link per person. To keep the results to one person,
 add `editors nan` to the Results table's line: anyone whose name in **Settings › Editing ›
@@ -165,7 +168,7 @@ the next time, and the app opens with your pool in it.
 
 1. On the Results screen, type 1 and 1 in the Brazil v Spain row and press **Full time**. Nan's and Priya's 1–1 earn three points each, and Priya goes top of the Table.
 2. On the Picks screen, add a pick: Sam, M13, 2 and 1. It shows under Brazil v Spain on the Matches screen.
-3. Move Jo's pick from the `inbox` table to the end of `data/picks.csv`. It shows under Argentina v Uruguay.
-4. Start your own pool. Empty `data/picks.csv` below its first line, write your matches into `data/matches.csv`, and put your family's names in `player:choice(…)`.
+3. Add a player: a line `Kim` at the end of `data/players.csv`. Kim shows on the Table screen with no points, and in the form's list of players.
+4. Start your own pool. Empty `data/picks.csv` below its first line, write your matches into `data/matches.csv`, and your family's names into `data/players.csv`.
 
 Next: *Plant care app* is another folder that works as an app; *Book club* links tables the same way.

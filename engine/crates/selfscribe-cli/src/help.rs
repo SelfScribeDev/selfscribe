@@ -7,6 +7,7 @@ Usage: self <command> [options]
 
 Commands:
   render   Render a document to HTML, AST JSON or plain text
+  pdf      Print a document to PDF, plugins drawn, with a Chromium browser
   check    Report diagnostics; exit 1 on errors
   fmt      Rewrite the rules block in full or short form
   watch    Re-render a document whenever it or its imports change
@@ -34,6 +35,11 @@ Options:
                        (needs -o); none: no CSS
       --standalone     A full HTML page, <title> from 'set title', styled by the
                        document's 'set style' (dark, wide, paper, newspaper, ...)
+      --plugins[=DIR]  A full page whose charts, diagrams, music and maths are drawn
+                       when it opens in a browser, as in the app (needs -o: the
+                       script that draws them is copied to selfscribe-embed/ beside
+                       OUT). DIR is the embed folder; default: selfscribe-embed next
+                       to this program, or $SELFSCRIBE_EMBED
       --ast            Print the AST as JSON instead of HTML
       --text           Print plain text instead of HTML
       --tree           Print the element tree (JSON, D114) instead of HTML
@@ -80,8 +86,38 @@ Usage: self watch FILE [options]
 Render FILE, then render again whenever FILE, anything it imports or includes, or the
 project's selfscribe.self changes (polled every 200 ms). Stop with Ctrl-C.
 
-Options: the same as 'self render' (-o, --css, --standalone, --ast, --text, --tree, --allow-re,
---root).
+Options: the same as 'self render' (-o, --css, --standalone, --plugins, --ast, --text, --tree,
+--allow-re, --root).
+";
+
+pub const PDF: &str = "\
+Usage: self pdf FILE [options]
+
+Print a document to PDF as the app exports it, with its charts, diagrams, music and maths
+drawn. A Chromium browser already on the computer (Edge, Chrome, Chromium or Brave) does
+the printing, without a window.
+
+The paper is the document's 'set page' (A4, Letter, A5, A3, Legal; landscape; margins
+narrow, normal or wide), else A4. Page breaks (---page---) and print rules apply.
+
+Options:
+  -o, --output OUT     Write to OUT (default: FILE with .pdf, beside it)
+      --page SIZE      Paper: A4, Letter, A5, A3 or Legal (over 'set page')
+      --landscape      Landscape (over 'set page')
+      --plugins=DIR    The embed folder that draws the plugins (default: selfscribe-embed
+                       next to this program, or $SELFSCRIBE_EMBED)
+      --no-plugins     Print the page as the engine writes it, blocks as text
+      --browser PATH   The browser to print with (default: $SELFSCRIBE_BROWSER, else
+                       Edge, Chrome, Chromium or Brave where they are installed)
+      --wait SECONDS   How long slow blocks may take to draw (default 30)
+      --allow-re       Run `re` rules (regular expressions), as hosts may allow
+      --root DIR       Project root for imports and selfscribe.self
+      --library DIR    Saved rulebooks for `use NAME` (default ~/.selfscribe/rulebooks)
+  -h, --help           Show this help
+
+Examples:
+  self pdf report.self                      # report.pdf beside it
+  self pdf tune.self -o tune.pdf --page Letter --landscape
 ";
 
 pub const SERVE: &str = "\
@@ -103,6 +139,7 @@ pub fn for_command(cmd: &str) -> Option<&'static str> {
         "check" => CHECK,
         "fmt" => FMT,
         "watch" => WATCH,
+        "pdf" => PDF,
         "serve" => SERVE,
         _ => return None,
     })

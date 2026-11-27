@@ -29,7 +29,9 @@ use super::html::MAX_RENDER_DEPTH;
 use crate::ast::{Document, Fold, ImportRecord, Node, NodeKind, ScopeId, Settings};
 use crate::diag::Diagnostic;
 use crate::json::{push_opt_str, push_str};
-use crate::rules::{AttrValue, ClassStyle, EditorHints, Modifiers, Origin, PaletteEntry, QPart, Rule, RuleTable};
+use crate::rules::{
+    AttrValue, ClassStyle, EditorHints, Modifiers, Origin, PaletteEntry, QPart, Rule, RuleTable,
+};
 use crate::span::Span;
 
 /// The document as JSON (D52).

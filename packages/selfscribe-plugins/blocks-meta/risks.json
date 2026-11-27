@@ -1,0 +1,21 @@
+{
+  "name": "risks",
+  "title": "Risk register",
+  "summary": "A risk register with its heat map: how likely each risk is, how bad it would be, what is being done and who owns it.",
+  "icon": "grid-3x3",
+  "description": [
+    "Write one risk a line as Risk: likelihood, impact | what is being done | owner. Likelihood is rare, unlikely, possible, likely or almost certain; impact is negligible, minor, moderate, major or severe. Low, medium and high work for either, and so do the numbers 1 to 5. The score is likelihood times impact, rated low, medium, high or extreme.",
+    "Above is a five by five grid, likelihood up and impact across, banded green to red, with a numbered dot for each risk. Add -> likelihood, impact after the first pair for where the risk stands after the work: its dot moves there, with a thin arrow from where it was. Below is the register, highest score first; a line that says as written keeps your order. A line that says 3 by 3 uses a three-step grid. Put > before a risk to light it in both. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a list of risks, each with its rating, what is being done and who owns it."
+  ],
+  "examples": [
+    { "title": "Risks to the bridge works", "body": "# Risks to the bridge works\nFlooding in March: likely, severe | pumps on site from February | Ana\nSteel arrives late: possible, major -> unlikely, major | second supplier agreed | Ben\nCrane failure: rare, severe | weekly inspection | Ben\nComplaints about the road closure: likely, minor | a letter to every house on the route | Chloe\nA cable struck while digging: possible, major -> rare, major | ground scan before each dig | Ana" },
+    { "title": "New records software at the surgery", "body": "# Moving the surgery to new records software\nas written\nRecords lost in the move: 2, 5 -> 1, 5 | two trial runs and a full backup | Priya\n> Staff not ready on day one: 4, 3 -> 2, 3 | training in the two weeks before | Tom\nOld system switched off too early: 3, 4 | kept read-only for six months | Priya\nAppointments booked twice: 3, 2 | phone lines kept open the first week | Tom" },
+    { "title": "A small bakery, on a three-step grid", "body": "# Risks for the new bakery\n3 by 3\nThe oven breaks down: medium, high | service contract, spare elements kept\nFlour prices rise: high, medium | six months' price agreed with the mill\nThe head baker leaves: low, high | a second baker trained on the bread\nParking complaints: medium, low" }
+  ],
+  "aliases": ["risk register", "risk matrix", "heat map", "likelihood impact", "risk assessment", "risk log", "probability impact", "mitigation", "raid log", "residual risk"],
+  "helpBody": [
+    "Write one risk a line as `Risk: likelihood, impact | what is being done | owner`, as in `Flooding in March: likely, severe | pumps on site | Ana`. Likelihood runs rare, unlikely, possible, likely, almost certain; impact runs negligible, minor, moderate, major, severe; `low`, `medium`, `high` and the numbers 1 to 5 work for either. Add `-> unlikely, major` for where the risk stands after the work, and its dot moves there with an arrow.",
+    "The grid is banded by score (likelihood times impact) and the register is sorted highest first; a line `as written` keeps your order and a line `3 by 3` uses a three-step grid. Put `>` before a risk to light it."
+  ]
+}

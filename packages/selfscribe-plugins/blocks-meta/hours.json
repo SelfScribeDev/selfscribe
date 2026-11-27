@@ -1,0 +1,21 @@
+{
+  "name": "hours",
+  "title": "Hours of a day",
+  "summary": "A day as a ring: shifts, sleep, medicine or a routine as arcs on a 24-hour dial, with how long each lasts.",
+  "icon": "hourglass",
+  "description": [
+    "Write one thing a line as What: 09:00 to 17:30. Times can be 7, 7am, 07:00, 7.30pm, noon or midnight, and an end before the start runs over midnight (Sleep: 23:00 to 07:00). A time alone is a moment, drawn as a dot, and several go with commas (Pills: 08:00, 20:00). Each span is an arc on a 24-hour dial with midnight at the top, and a legend beside it lists each thing, its times and how long it lasts.",
+    "Things whose times overlap sit on separate rings. A line that says 12 hours draws a twelve-hour face instead. A line that says week, or any line that names days (Work: Mon to Fri 09:00 to 17:30), draws seven rows from Monday to Sunday. Put > before a name to light it, and a note after a bar ( | ). A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a list of things and their times."
+  ],
+  "examples": [
+    { "title": "A nurse's day", "body": "# A nurse on days\nSleep: 22:30 to 06:30\n> Shift: 07:00 to 19:30\nBreak: 12:00 to 12:45\nPills: 8am, 8pm | with food\nWalk the dog: 20:00 to 20:30" },
+    { "title": "A baby's day", "body": "# Six months old\nNight sleep: 19:00 to 06:30\nNaps: 9.30 to 10.30, 13:00 to 14:30\nFeeds: 6.30am, 10.30am, 2.30pm, 6.30pm\n> Bath: 18:15 to 18:45" },
+    { "title": "A café's week", "body": "# The corner café\nweek\nOpen: Mon to Fri 07:00 to 17:00\nOpen late: Sat 08:00 to 22:00\nSunday brunch: Sun 09:00 to 14:00\n> Deliveries: Mon, Thu 6am\nDeep clean: Sun 15:00 to 17:00" }
+  ],
+  "aliases": ["day", "daily routine", "schedule", "shifts", "sleep", "medication times", "24 hour", "clock face", "rota", "opening hours", "timetable"],
+  "helpBody": [
+    "Write `Sleep: 23:00 to 07:00`, one thing a line, and each becomes an arc on a 24-hour dial with midnight at the top. A time alone, or several with commas (`Pills: 08:00, 20:00`), are dots. Things that overlap sit on separate rings, and the legend says how long each lasts.",
+    "A line that says `12 hours` draws a twelve-hour face. Name days (`Work: Mon to Fri 09:00 to 17:30`) or write `week` to get seven rows instead. `>` lights a thing and ` | ` adds a note."
+  ]
+}

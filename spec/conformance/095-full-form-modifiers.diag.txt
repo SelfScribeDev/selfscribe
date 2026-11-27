@@ -1,0 +1,2 @@
+error 20:1 incomplete rule
+warning 27:3 unknown key 'colour' in rule

@@ -1,0 +1,7 @@
+name,latin,group:choice(bird|insect|mammal|plant),status:choice(common|scarce|protected),season
+Grey heron,Ardea cinerea,bird,common,all year
+Kingfisher,Alcedo atthis,bird,protected,August to February
+Banded demoiselle,Calopteryx splendens,insect,common,June and July
+Otter,Lutra lutra,mammal,protected,all year at dawn
+Marsh marigold,Caltha palustris,plant,common,March to May
+Dipper,Cinclus cinclus,bird,scarce,all year

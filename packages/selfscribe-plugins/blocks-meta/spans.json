@@ -1,0 +1,21 @@
+{
+  "name": "spans",
+  "title": "Spans of time",
+  "summary": "Things that last, such as reigns, lifetimes, leases or project phases, laid over one time line so overlaps show.",
+  "icon": "milestone",
+  "description": [
+    "Write one thing a line as Name: start to end. Each end is a year (1837), a month (2024-03 or Mar 2024), a day (2024-03-15 or 15 Mar 2024) or now. 1837 - 1901, 1837–1901, since 2022 and 2022 onwards work too. Each thing gets a row with a bar where it falls under one axis of round dates, and its dates as written at the end.",
+    "A year is a moment, so 1837 to 1901 is 64 years and one reign ends where the next begins. A month or a day runs to its end, so Mar 2024 to May 2024 is three months. A line with one date is a moment, drawn as a diamond. A line that ends in a colon with indented lines under it is a heading for them, and the group shares a colour. Put > before a name to light that row, and a note after a bar ( | ). A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a list of names and dates."
+  ],
+  "examples": [
+    { "title": "Who was on the throne", "body": "# Who was on the throne\nVictoria: 1837 to 1901\nEdward VII: 1901 to 1910\nGeorge V: 1910 to 1936\nEdward VIII: 1936\nGeorge VI: 1936 to 1952\n> Elizabeth II: 1952 to 2022\nCharles III: 2022 to now" },
+    { "title": "A shop refit", "body": "# Refitting the bakery\nPlanning:\n  Drawings: Jan 2025 to Feb 2025\n  Planning permission: 2025-02-10 to 2025-04-04 | the council takes eight weeks\nWork:\n  Strip out: 1 Apr 2025 to 18 Apr 2025\n  New ovens: May 2025 to Jun 2025\n  Shopfront: 9 Jun 2025 to 27 Jun 2025\n> Open again: 2025-07-05" },
+    { "title": "Versions still supported", "body": "# Node.js releases\nNode 18: Apr 2022 to Apr 2025\nNode 20: Apr 2023 to Apr 2026\n> Node 22: Apr 2024 to Apr 2027\nNode 24: May 2025 to Apr 2028" }
+  ],
+  "aliases": ["timeline", "time line", "gantt", "reigns", "lifetimes", "periods", "date ranges", "overlap", "phases", "eras", "leases", "versions"],
+  "helpBody": [
+    "Write `Name: 1837 to 1901`, one thing a line, and each gets a bar on one shared time line. Dates can be years, months (`2024-03`, `Mar 2024`) or days (`15 Mar 2024`), and `now` ends a thing today. A line with one date is a moment, drawn as a diamond.",
+    "End a line with a colon and indent the lines under it to group them under a heading. `>` before a name lights it, ` | ` adds a note, and `# Title` on the first line is a caption."
+  ]
+}

@@ -1,0 +1,3 @@
+warning 123-citations-bib.bib:32:1 duplicate reference 'knuth1968'
+warning 123-citations-bib.bib:33:1 invalid BibTeX entry
+warning 6:107 unknown citation 'ghost'

@@ -1,0 +1,15 @@
+warning 8:9 duplicate data name 'n'
+warning 11:9 invalid data name '9bad'
+warning 11:17 unknown view kind 'nope'
+warning 15:7 unknown source 'missing'
+warning 16:7 unknown source 'sqlite' (reserved for a future read-only connector)
+warning 17:12 unknown view kind 'grid'
+warning 17:22 unknown column 'zz'
+warning 17:30 'page' needs a number
+warning 17:32 repeated option 'sort'
+warning 18:20 filter: 'ten' is not a number (column 'b')
+warning 19:23 filter: expected a column after 'and'
+warning 20:12 'board' needs 'by COLUMN'
+warning 21:24 'a' is not a date column
+warning 22:13 'a' is not a number column
+warning 22:26 unknown column 'q'

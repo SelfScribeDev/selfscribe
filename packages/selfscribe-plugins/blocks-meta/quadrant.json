@@ -1,0 +1,21 @@
+{
+  "name": "quadrant",
+  "title": "Two-axis quadrant",
+  "summary": "Things placed on two axes in a square split into four named corners, such as effort against impact.",
+  "icon": "grid-3x3",
+  "description": [
+    "Write one thing a line as Name: across, up, with each number from 0 to 10. Percentages (30%, 80%) and the words low, mid and high work too, and when a number is over 10 the plot runs 0 to 100. Each thing is a dot with its name beside it in a square plot with a cross at its middle.",
+    "across: Effort | low | high and up: Impact | low | high name the axes and their ends; corners: names the four quarters, top left, top right, bottom left, bottom right. All three are optional. Put > before a name to light that thing. A label sits on the side of its dot that has room and moves down or up a line, with a thin leader back to its dot, when something is in the way. Things at nearly the same place are spread round it in a small ring. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a list of things and where they stand."
+  ],
+  "examples": [
+    { "title": "What to build next", "body": "# What to build next\nacross: Effort | low | high\nup: Impact | low | high\ncorners: Quick wins | Big bets | Fill-ins | Money pits\nDark mode: 2, 8\nOffline sync: 9, 9\n> New onboarding: 4, 7\nExport to PDF: 3, 4\nA new billing system: 8, 2" },
+    { "title": "A week's jobs", "body": "# This week at the surgery\nacross: Urgent | not urgent | urgent\nup: Important | not important | important\ncorners: Plan it | Do it now | Drop it | Hand it on\nRepeat prescriptions: 9, 8\nStaff rota for December: 3, 8\nFlu clinic posters: 7, 3\nReorganise the store room: 2, 2" },
+    { "title": "A risk matrix", "body": "# Risks to the bridge works\nacross: Likelihood | rare | likely\nup: Harm | minor | severe\ncorners: Watch | Act now | Accept | Reduce\n> Flooding in March: 70%, 85%\nSteel arrives late: high, mid\nRoad closure complaints: 80%, 20%\nCrane failure: 15%, 90%" }
+  ],
+  "aliases": ["quadrant", "two by two", "matrix", "effort impact", "urgent important", "eisenhower", "risk matrix", "priority grid", "scatter", "magic quadrant"],
+  "helpBody": [
+    "Write one thing a line as `Name: across, up`, each from 0 to 10, as in `Dark mode: 2, 8`. Percentages (`30%, 80%`) and the words `low`, `mid` and `high` work too. `across: Effort | low | high` and `up: Impact | low | high` name the axes and their ends, and `corners: Quick wins | Big bets | Fill-ins | Money pits` names the quarters from top left to bottom right.",
+    "Put `>` before a name to light that thing. A line the block cannot place is named under the plot, and the rest is still drawn."
+  ]
+}

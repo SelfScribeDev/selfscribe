@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Selfscribe browser gate: Mermaid and math</title>
+  <!--
+    The optional peers are resolved by the host, never by a document (04 §4). Here an
+    import map points the bare specifiers used by selfscribe/client at the copies pnpm
+    installed next to the package. If they are missing, the page still renders: the
+    diagram stays a readable <pre> and one console warning per peer is printed.
+    Open the page with ?peers=none to see that fallback.
+  -->
+  <script>
+    (() => {
+      const none = new URLSearchParams(location.search).get("peers") === "none";
+      const map = document.createElement("script");
+      map.type = "importmap";
+      map.textContent = JSON.stringify({
+        imports: none ? {} : {
+          mermaid: "/node_modules/mermaid/dist/mermaid.esm.min.mjs",
+          katex: "/node_modules/katex/dist/katex.mjs",
+        },
+      });
+      document.currentScript.after(map);
+    })();
+  </script>
+  <style>
+    :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0 auto; max-width: 60rem; padding: 1.5rem; }
+    header { display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
+    #status { font-weight: 600; }
+    body[data-gate="pass"] #status { color: #1a7f37; }
+    body[data-gate="fail"] #status { color: #cf222e; }
+    .panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+    @media (max-width: 50rem) { .panes { grid-template-columns: 1fr; } }
+    textarea { width: 100%; min-height: 24rem; box-sizing: border-box; font: 13px/1.4 ui-monospace, monospace; }
+    #output { border: 1px solid #8884; border-radius: 6px; padding: 0 1rem; overflow-x: auto; }
+    #output pre.mermaid { background: none; }
+    #output label { display: block; margin: .25rem 0; }
+    #diagnostics { font: 13px ui-monospace, monospace; white-space: pre-wrap; }
+    #values { font: 13px ui-monospace, monospace; }
+  </style>
+  <style id="self-css"></style>
+</head>
+<body data-gate="pending">
+  <header>
+    <h1>Selfscribe browser gate</h1>
+    <span id="status">loading...</span>
+  </header>
+  <p>
+    The document on the left is parsed by the WASM engine; its HTML and CSS are inserted on
+    the right, then <code>hydrate()</code> renders the Mermaid block and the math.
+    Edit the source and press <kbd>Render</kbd>.
+  </p>
+  <div class="panes">
+    <section>
+      <textarea id="source" spellcheck="false" aria-label="Selfscribe source"></textarea>
+      <p>
+        <button id="render" type="button">Render</button>
+        <button id="collect" type="button">collect()</button>
+        <button id="bind" type="button">bind({ "Your name": "Ada", Subscribe: true })</button>
+      </p>
+      <pre id="values" aria-live="polite"></pre>
+      <pre id="diagnostics"></pre>
+    </section>
+    <section id="output" class="self-doc" aria-label="Rendered document"></section>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

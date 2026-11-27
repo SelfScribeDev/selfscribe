@@ -1,0 +1,2 @@
+error lib:house:3:1 cannot resolve import './other.self'
+error 3:1 unknown template 'nosuch'

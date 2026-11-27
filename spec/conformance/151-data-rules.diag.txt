@@ -1,0 +1,6 @@
+warning 7:1 'task' is required
+warning 8:1 'brief' is already used (column 'task' is unique)
+warning 12:1 default 'lots' does not fit column 'a'
+warning 12:24 when: unknown column 'nothing' (column 'b')
+warning 12:56 unknown rule 'sometimes'
+warning 12:74 'when' needs a test, then 'then VALUE'

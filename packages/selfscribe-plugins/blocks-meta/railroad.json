@@ -1,0 +1,21 @@
+{
+  "name": "railroad",
+  "title": "Syntax diagram",
+  "summary": "A command's syntax or a grammar drawn as a track: follow it from left to right, taking any branch or loop.",
+  "icon": "waypoints",
+  "description": [
+    "Write a command as a manual prints it, git commit [-a] [-m <message>], or a grammar one rule a line, as number = [ \"-\" ] digit { digit }. Each line becomes a track read from left to right: anything that takes a path along it from end to end is allowed. Words, in quotes or not, are written as they stand and sit in rounded boxes. A name in angle brackets, or a bare word that is the name of another rule, stands for something else and sits in a square box.",
+    "Square brackets mark what may be left out, drawn as a track that goes over it. Braces, or a * after something, mean any number of times; ... or + after something mean once or more, drawn as a loop back under it. a | b is a choice, drawn as tracks stacked one under another, and round brackets group. A rule's name is set above its track. Put > before a rule to light it. A line that will not read says so under the drawing, naming the place, and the rest is still drawn. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: the syntax, as a manual would print it."
+  ],
+  "examples": [
+    { "title": "A command and its options", "body": "git commit [-a] [-m <message>] [<file>...]" },
+    { "title": "How a number is written", "body": "# A number in a spreadsheet formula\nnumber = [ \"-\" ] digits [ \".\" digits ] [ exponent ]\ndigits = digit { digit }\nexponent = ( \"e\" | \"E\" ) [ \"+\" | \"-\" ] digits\ndigit = \"0\" | \"1\" | \"2\" | \"3\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"9\"" },
+    { "title": "A postcode", "body": "# A UK postcode, roughly\npostcode = outward \" \" inward\noutward = <letter> [ <letter> ] <digit> [ <digit> | <letter> ]\ninward = <digit> <letter> <letter>" }
+  ],
+  "aliases": ["railroad diagram", "syntax diagram", "grammar", "EBNF", "BNF", "command syntax", "usage line", "parser", "regular expression", "notation"],
+  "helpBody": [
+    "Write a command as a manual prints it, as `git commit [-a] [-m <message>]`, or one grammar rule a line, as `digits = digit { digit }`. Words sit in rounded boxes; `<name>` or the name of another rule sits in a square box.",
+    "`[ ]` may be left out, `{ }` or `*` repeat any number of times, `...` or `+` repeat once or more, `a | b` is a choice and `( )` groups. A line that will not read says where, and a wide track scrolls sideways inside its frame."
+  ]
+}

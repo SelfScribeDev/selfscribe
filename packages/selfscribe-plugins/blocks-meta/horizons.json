@@ -1,0 +1,21 @@
+{
+  "name": "horizons",
+  "title": "Roadmap columns",
+  "summary": "A roadmap in columns, such as now, next and later, or quarters, or phases, with a card for each piece of work.",
+  "icon": "panels-top-left",
+  "description": [
+    "Write a heading for each column and the cards under it, one a line. A heading is a line that ends in a colon (Spring:), or a word a roadmap uses (now, next, later, soon, Q3, Q1 2027, 2027, H2, Phase 2, Phase 2: Build, a month or a season), or, when the cards are indented under their headings, any line that is not indented. Each card is Name | note or owner.",
+    "Put [x] before a card that is done and [>] before one under way; [ ] or nothing is still to do. Put > before a card to light it. The columns sit side by side, each under a heading ruled in its own colour with the number of cards beside it; up to five share the width, and more scroll sideways. On a phone they stack. A line that says lanes makes each card Theme: name, and the cards are set in rows by theme across the columns. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a list under each heading."
+  ],
+  "examples": [
+    { "title": "Where the product is going", "body": "# Where the product is going\nNow\n[>] Faster search | Ana\n[x] New sign-up flow\n> [>] Invoices in the app | Ben\nNext\nOffline mode | needs the sync work first\nTeam accounts\nLater\nA phone app\nOpen data export" },
+    { "title": "The library service by quarter", "body": "# Library service plan, 2027\nQ1 2027\n[x] Self-service kiosks in the central library\n[>] Longer Saturday hours | trial at two branches\nQ2 2027\nHome delivery for housebound readers | with the volunteer bureau\nQ3 2027\nLaptop lending\nQ4 2027\nReview of branch opening hours | report to the council in December" },
+    { "title": "A charity's plan in lanes", "body": "# Three-year plan\nlanes\nNow:\nFundraising: [x] a monthly giving page\nServices: [>] evening advice clinic | Tuesdays\nNext:\nFundraising: a legacy campaign\nServices: advice by video call\nPeople: a volunteer coordinator\nLater:\nServices: a second centre in the north of the county" }
+  ],
+  "aliases": ["roadmap", "now next later", "product roadmap", "quarters", "phases", "plan", "kanban", "timeline columns", "release plan", "strategy"],
+  "helpBody": [
+    "Write a heading for each column, such as `Now`, `Next` and `Later`, `Q1 2027`, `Phase 2` or any line ending in a colon, and the cards under it one a line as `Name | note or owner`. Put `[x]` before a card that is done and `[>]` before one under way, and `>` before a card to light it.",
+    "The columns sit side by side and stack on a phone. A line `lanes` makes each card `Theme: name`, set in rows by theme across the columns."
+  ]
+}

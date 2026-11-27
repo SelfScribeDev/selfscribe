@@ -1,0 +1,30 @@
+{
+  "name": "funnel",
+  "title": "Funnel",
+  "summary": "How many are left at each stage, drawn as centred bars narrowing down, with the share that went on from one stage to the next.",
+  "icon": "list-ordered",
+  "description": [
+    "Write one stage a line, from the first to the last, as Stage: how many. Each stage becomes a centred bar as wide as its share of the largest, with its name and number over it. Between two stages a narrowing band says what share went on, and from the third stage on each also says its share of the first.",
+    "Put > before a name to light that stage, add | and a note to set it small under the stage, and end with a line that starts => for a conclusion. A stage larger than the one before is drawn as it is, with a quiet note. Numbers can be written as 12,000, 2.4k or 1.5M. The words sit over the bars rather than inside them, so even a stage a thousandth the size of the first keeps a readable label. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a list of stages with their numbers."
+  ],
+  "examples": [
+    {
+      "title": "From visit to paying customer",
+      "body": "# From visit to paying customer\nVisited the site: 12,000\nSigned up: 1,800\n> Started a trial: 950 | the week we changed the welcome email\nPaid: 240\n=> Most people leave before signing up, so the front page comes first."
+    },
+    {
+      "title": "Hiring a nurse",
+      "body": "# One nursing post, spring intake\nApplied: 310\nMet the requirements: 140\nInterviewed: 24\nOffered: 3\nStarted: 2"
+    },
+    {
+      "title": "A clinical trial",
+      "body": "# Patients through the trial\nScreened: 4,820\nEligible: 1,150\nEnrolled: 600\nCompleted treatment: 512 | 88 left for side effects or moved away\nFollowed up at a year: 478"
+    }
+  ],
+  "aliases": ["conversion", "sales funnel", "pipeline", "drop-off", "stages", "hiring", "sign-ups", "retention", "trial", "attrition"],
+  "helpBody": [
+    "Write `Stage: how many` one a line, from the first stage to the last. Each stage is a centred bar, and between two stages a band says what share went on, such as `15% went on`. From the third stage on, each also says its share of the first.",
+    "Put `>` before a name to light it, add ` | note` for a small note, and end with `=> ` for a conclusion. A `# Title` line first is a caption."
+  ]
+}

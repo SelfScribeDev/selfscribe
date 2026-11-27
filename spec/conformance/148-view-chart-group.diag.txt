@@ -1,0 +1,1 @@
+warning 17:16 a chart leaves out 'min day': it is not a number column

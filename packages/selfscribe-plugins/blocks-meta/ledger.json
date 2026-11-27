@@ -1,0 +1,21 @@
+{
+  "name": "ledger",
+  "title": "Ledger T-accounts",
+  "summary": "Double-entry bookkeeping: journal entries posted to T-accounts, with totals, balances and a check that the books balance.",
+  "icon": "book-a",
+  "description": [
+    "Write one entry a line: What happened: Debit account amount / Credit account amount. The entries are numbered, and every account named gets a T, with its debits on the left and its credits on the right, each amount carrying its entry's number, its totals and its balance under it.",
+    "Put several accounts on one side with +, as Cash 300 + Bank 200 / Sales 500, and leave the amount off the one account of a side to take the other side's total. Dr and Cr before an account are read and set aside. Under the Ts a line says whether all the debits equal all the credits, and by how much they differ if not; an entry whose two sides differ is said in words and marked in the list. Point at an entry to light its amounts in every account. Add | and a note for a small note, and put > before an entry to light it. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a journal, one entry a line."
+  ],
+  "examples": [
+    { "title": "A bakery's first week", "body": "# The bakery's first week\nOwner puts in cash: Cash £5,000 / Capital £5,000\nBuy an oven: Equipment 2,400 / Cash 2,400\nBuy flour on credit: Stock 300 / Suppliers 300 | invoice 117\n> Sell bread for cash: Cash 450 / Sales 450\nPay the flour bill: Suppliers 300 / Cash 300" },
+    { "title": "A football club's matchday", "body": "# Saturday at the ground\nGate takings: Cash 3,200 + Bank 1,800 / Ticket sales 5,000\nPay the stewards: Wages 900 / Cash 900\nPie stall on account: Debtors 640 / Catering sales 640\nKit order: Kit 1,150 / Bank" },
+    { "title": "A mistake to find", "body": "# Homework, question 3\nBuy goods for resale: Purchases 750 / Bank 750\nPay the electricity: Electricity 210 / Bank 120\nSell goods on credit: Debtors 980 / Sales 980" }
+  ],
+  "aliases": ["double entry", "bookkeeping", "accounts", "debit credit", "journal", "trial balance", "accounting", "general ledger", "T account", "balance sheet"],
+  "helpBody": [
+    "Write one entry a line, as `Buy stock: Stock 500 / Cash 500`: the debit before the slash, the credit after it. Join accounts on one side with ` + `, and leave the amount off one account to take the other side's total.",
+    "Each account becomes a T with its debits left and credits right, every amount numbered by its entry. The line under the Ts says whether the books balance; put `> ` before an entry to light it, and add ` | note` for a small note."
+  ]
+}

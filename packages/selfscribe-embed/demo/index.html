@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Selfscribe on your own page</title>
+    <meta name="color-scheme" content="light dark" />
+    <style>
+      body { font: 16px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+      h2 { margin-top: 2.5rem; }
+      pre.how { background: color-mix(in srgb, currentColor 6%, transparent); padding: 0.75rem 1rem; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+      textarea { width: 100%; height: 9rem; font: 13px/1.5 ui-monospace, monospace; box-sizing: border-box; }
+      #live-out { min-height: 6rem; }
+    </style>
+    <script type="module" src="../dist/selfscribe.js"></script>
+  </head>
+  <body>
+    <h1>Selfscribe on your own page</h1>
+    <p>Every picture below is drawn in this page from the text inside its tag. Nothing is sent anywhere.</p>
+
+    <h2>TikZ</h2>
+    <self-tikz id="tikz">
+      \begin{tikzpicture}[scale=1.2]
+        \coordinate (A) at (0,0);
+        \coordinate (B) at (4,0);
+        \coordinate (C) at (1,3);
+        \filldraw[fill=blue!15, draw=blue!70!black, thick] (A) -- (B) -- (C) -- cycle;
+        \draw[red, dashed] (C) -- (1,0) node[below] {$h$};
+        \draw[<->] (0,-0.6) -- (4,-0.6) node[midway, below] {4 cm};
+        \fill[blue!70!black] (A) circle (2pt) node[below left] {$A$};
+        \fill[blue!70!black] (B) circle (2pt) node[below right] {$B$};
+        \fill[blue!70!black] (C) circle (2pt) node[above] {$C$};
+      \end{tikzpicture}
+    </self-tikz>
+
+    <h2>Flow</h2>
+    <self-flow id="flow">
+      set direction=LR
+      node phone "Phone" :person
+      node api "Booking service" :service
+      node db "Sailings" :database
+      phone -> api -> db moving
+    </self-flow>
+
+    <h2>Flow, with an Edit button</h2>
+    <self-flow id="flow-edit" editable>
+      node start "Order placed" :start
+      node check "In stock?" :decision
+      node ship "Ship it"
+      node wait "Back-order"
+      start -> check
+      check -> ship
+      check -> wait
+    </self-flow>
+    <p>Its text now: <code id="flow-text"></code></p>
+
+    <h2>Any block of the catalog</h2>
+    <self-block id="chart" type="chart">
+      type: bar
+      title: Visitors
+      Month, 2025, 2026
+      Jan, 120, 180
+      Feb, 140, 210
+      Mar, 165, 260
+    </self-block>
+
+    <h2>A whole document</h2>
+    <self-doc id="doc">
+      <script type="text/plain">
+        # Tides at the quay
+
+        High water today is at **08:10** and **20:35**. The ferry leaves *twenty minutes* after each.
+
+        - Bring a coat
+        - The café opens at seven
+
+        > A document keeps its own rules, styles and blocks.
+      </script>
+    </self-doc>
+
+    <h2>A site's own rules</h2>
+    <p>This post says nothing about rules. The tag names the site's rule file (<code>rules="blog.self"</code>), which gives every post <code>&gt;&gt;</code> for a lede and <code>!!…!!</code> for a shout.</p>
+    <self-doc id="blog-post" rules="blog.self">
+      <script type="text/plain">
+        # The late ferry
+
+        >> A short post, written in the blog's own notation.
+
+        The 08:30 was !!forty minutes late!! again.
+      </script>
+    </self-doc>
+
+    <h2>From a script</h2>
+    <p>Type TikZ; the picture follows.</p>
+    <textarea id="live-in">\draw[thick, ->] (0,0) -- (3,1) node[right] {there};
+\draw (0,0) circle (0.5);</textarea>
+    <div id="live-out"></div>
+    <script type="module">
+      import { tikzSvg } from '../dist/selfscribe.js';
+      const box = document.getElementById('live-in');
+      const out = document.getElementById('live-out');
+      const draw = () => {
+        const drawn = tikzSvg(box.value);
+        if (drawn.ok) out.replaceChildren(drawn.svg);
+        else out.textContent = drawn.line ? `Line ${drawn.line}: ${drawn.message}` : drawn.message;
+      };
+      box.addEventListener('input', draw);
+      draw();
+      document.getElementById('flow-edit').addEventListener('change', (e) => {
+        document.getElementById('flow-text').textContent = e.detail.text.split('\n').length + ' lines';
+      });
+    </script>
+  </body>
+</html>

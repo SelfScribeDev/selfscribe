@@ -1,0 +1,2 @@
+warning 7:57 unknown equation 'none'
+warning 25:1 duplicate equation label 'euler'

@@ -1,0 +1,23 @@
+{
+  "name": "agenda",
+  "title": "Meeting agenda",
+  "summary": "A meeting's items with who leads each and how long, the start of every item worked out, and the end time and total.",
+  "icon": "list-ordered",
+  "description": [
+    "Write a line starts 09:30 (or start: 9.30am, or from 2pm), then one item a line as Title | who | how long | note. The cells after the title can come in any order: one that reads as a length (25 min, 1 h, 1h 30, or a bare 45) is the length, one that reads as a clock time (10:15, 2pm) is the time the item is set for, the first other cell is who leads it and the next is a note.",
+    "Each item's start is worked out from the start and the lengths before it, and the end time and the total length are given under the agenda. An item set for a time is moved to that time, and a gap before it is shown as free time; when the items before it run past that time, it is flagged in words. Items called break, lunch, coffee or interval are drawn quieter and are not numbered. Put > before a title to light it. A # Title line first is a caption. With no start line, the lengths and their total are shown. For a day whose times are only a guide, write a line approximate (or times are approximate): then only the times you wrote are shown, as in 10:30 | Site walk, no other time, end or total is worked out, and a small note says the times are approximate. A cell such as covers: fire exits is a note, shown as a second line of small text.",
+    "Without the plugin the block is its own text: an agenda, one item a line."
+  ],
+  "examples": [
+    { "title": "A board meeting", "body": "# Board meeting, 12 March\nstarts 09:30\nWelcome and apologies | Chair | 5 min\nMinutes of the last meeting | Chair | 10 min\n> Finance report | Ana Ruiz | 25 min | paper 3\nBreak | 15 min\nStrategy for next year | Ben Marsh | 45 min | paper 4\nAny other business | 10 min" },
+    { "title": "A training day with a fixed lunch", "body": "# Practice training day\nstart: 9am\nArrivals and coffee | 20 min\nInfection control update | Dr Sara Khan | 50 min\nCoffee | 15 min\nSafeguarding refresher | Tom Hale | 1h 30 | bring your log\nLunch | 12:30 | 45 min\n> Repeat prescribing audit | Priya Shah | 1 h | results so far\nClose | 2.15pm" },
+    { "title": "Lengths only", "body": "# Design sprint, day one\nMap the problem | whole team | 1 h\nLightning talks | three experts | 45 min\nBreak | 15\nHow might we notes | 30 min\nChoose a target | the decider | 20 min" },
+    { "title": "An induction day, times approximate", "body": "# Induction day, Northgate Storage\ntimes are approximate\n09:00 | Welcome and paperwork | Site manager\n09:45 | Site walk | covers: fire exits, the yard and the loading bay\nForklift safety | Tom Hale | covers: pedestrian routes\nLunch | 45 min\n13:30 | Shadowing on the warehouse floor\n16:00 | Questions and close" }
+  ],
+  "aliases": ["agenda", "meeting", "running order", "order of business", "schedule", "timetable", "board meeting", "minutes", "programme", "itinerary"],
+  "helpBody": [
+    "Write `starts 09:30`, then one item a line: `Finance report | Ana Ruiz | 25 min | paper 3`. A cell that reads as a length (`25 min`, `1h 30`, `45`) is the length, one that reads as a clock time (`12:30`) sets the item's time, and the others are who and a note. Each item's start is worked out, with the end time and the total under the agenda.",
+    "Items called `Break`, `Lunch` or `Coffee` are drawn quieter and not numbered. A gap before a set time is shown as free time, and a set time the items before it run past is flagged. `>` before a title lights it. A line `approximate` shows only the times written (`10:30 | Site walk`) and works out no end or total.",
+    "A cell in square brackets, `[Training]`, is a small label saying what kind of item it is, and a line `no numbers` leaves the items unnumbered."
+  ]
+}

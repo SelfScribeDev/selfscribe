@@ -1,0 +1,6 @@
+/* 159-own-style.self:5 */
+:where(.self-doc, .self-palette) .box { padding: 1em }
+/* 159-own-style.self:2 */
+.self-r1 { border: 1px solid }
+/* 159-own-style.self:6 */
+.note { color: teal }

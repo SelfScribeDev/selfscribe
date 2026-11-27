@@ -1,0 +1,2 @@
+warning 2:1 slot 3 not in pattern
+warning 2:1 slot 2 not in pattern

@@ -1,0 +1,21 @@
+{
+  "name": "truth",
+  "title": "Truth table",
+  "summary": "A truth table worked out from a logic expression, with a row for every way its inputs can be.",
+  "icon": "table",
+  "description": [
+    "Write a logic expression on a line, alone or named: alarm = door and not key. and, or, not, xor, brackets, -> (implies) and <-> (if and only if) work, as do && || !, ∧ ∨ ¬ and & | ~, with true, false, 1 and 0. Every other name is an input, taken in the order it first appears, up to six. Write several expressions, one a line, and they share one table; a later line can use an earlier line's name.",
+    "The inputs are columns on the left and each expression's result is a column set apart at the right, with a filled mark for true and an empty one for false. A line that says bits writes 1 and 0 instead, and a line that says steps adds a quiet column for each bracketed part. Under the table it says in how many rows each expression is true, says always true or never true when it is, and names the expressions that agree in every row. Put > before a line to light its column, and a # Title line first for a caption.",
+    "Without the plugin the block is its own text: the expressions, one a line."
+  ],
+  "examples": [
+    { "title": "When the alarm sounds", "body": "# When the alarm sounds\nalarm = door and not key\nsiren = alarm or test" },
+    { "title": "De Morgan's law", "body": "# Two ways to say the same thing\nnot (A and B)\nnot A or not B\nsteps" },
+    { "title": "When the lift may move", "body": "# When the lift may move\nmove = shut and (called or loaded) and not heavy\nsteps\nbits" }
+  ],
+  "aliases": ["truth table", "logic", "boolean", "and or not", "de morgan", "propositional", "gates", "conditions", "true false", "xor"],
+  "helpBody": [
+    "Write a logic expression a line, as `alarm = door and not key` or `A and (B or not C)`. `and or not xor`, `&& || !`, `∧ ∨ ¬`, `->` and `<->` work, and the other names are the inputs, up to six.",
+    "Each expression gets a result column. A line `steps` adds a column for each bracketed part and a line `bits` writes 1 and 0. Under the table it says in how many rows each is true, and which agree in every row."
+  ]
+}

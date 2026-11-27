@@ -1,0 +1,21 @@
+{
+  "name": "rubric",
+  "title": "Rubric grid",
+  "summary": "Criteria against levels in a grid, with the level that applies lit in each row and a count or score under it.",
+  "icon": "table",
+  "description": [
+    "Name the levels on the first line, each after a bar: | Starting | Getting there | Secure | Beyond. Then write one criterion a line as Criterion: what level one looks like | level two | level three, and put * before the cell that applies. The levels become columns and the criteria rows.",
+    "The starred cell in each row is tinted, deeper the further along it is, and the others in that row go quiet. The line under the grid counts how many criteria sit at each level; give each level a number (| Starting 1 | Secure 3) and it adds up a score as well. Put > before a criterion to light its row. On a narrow page the grid scrolls sideways rather than squashing its words. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a list of criteria, with the chosen level starred."
+  ],
+  "examples": [
+    { "title": "Marking an essay", "body": "# Year 9 essay: Sam\n| Starting | Getting there | Secure | Beyond\nArgument: no clear point | a point, stated once | * a point carried through | answers the other side\nEvidence: none | one example | * quotes that fit | quotes weighed against each other\nWriting: hard to follow | * clear in places | clear throughout | a voice of its own" },
+    { "title": "A kitchen skill ladder", "body": "# Commis chef review\n| Novice 1 | Practising 2 | Confident 3 | Teaches others 4\nKnife skills: slow and unsure | * steady on the basics | fast and even | sets the standard\nTiming: often late | * on time with help | on time alone | runs the pass\nHygiene: needs reminding | follows the checklist | * spots problems early | trains new starters" },
+    { "title": "How mature our releases are", "body": "# Release practice at the club app\n| Ad hoc | Repeatable | Measured | Improving\nBuilds: by hand on a laptop | * a script anyone can run | every change built | build time watched\n> Testing: when someone remembers | * a checklist before release | tests on every change | flaky tests fixed weekly\nRollback: copy the old files back | * a written procedure | one command | practised each month" }
+  ],
+  "aliases": ["rubric", "marking scheme", "mark scheme", "maturity model", "skill ladder", "levels", "assessment grid", "competency framework", "criteria", "grading"],
+  "helpBody": [
+    "Name the levels on the first line, each after a bar: `| Starting | Getting there | Secure | Beyond`. Then write `Criterion: level one | level two | level three | level four`, and put `*` before the cell that applies, as in `* a point carried through`.",
+    "Give each level a number, as in `| Starting 1 | Secure 3`, and the line under the grid adds up a score. Put `>` before a criterion to light its row."
+  ]
+}

@@ -1,0 +1,25 @@
+<div class="self-view self-view-table" data-self-plugin="view">
+<table class="self-table">
+<thead><tr><th>item</th><th class="self-num">amount</th></tr></thead>
+<tbody>
+<tr><td>Rent</td><td class="self-num">900</td></tr>
+<tr><td>Cinema</td><td class="self-num">12.5</td></tr>
+</tbody>
+<tfoot><tr><td>4 records</td><td class="self-num">sum 922.70</td></tr></tfoot>
+</table>
+<p class="self-view-note">Showing 2 of 4 records</p>
+<script type="application/json" class="self-view-data">{"source":{"name":"costs","file":null,"format":"csv","body":[52,225],"view":[231,304]},"columns":[{"name":"item","type":"text"},{"name":"cat","type":"choice","choices":["food","rent","fun"]},{"name":"amount","type":"number"},{"name":"when","type":"date"}],"records":[[110,137,"Rent","rent","900","2026-09-01"],[138,167,"Bread","food","3.20","2026-09-03"],[168,197,"Cinema","fun","12.5","2026-09-05"],[198,225,"Cheese","food","7","2026-09-02"]],"view":{"kind":"table","by":null,"group":null,"sort":[["amount","desc"]],"filter":[],"columns":["item","amount"],"page":2,"search":null,"totals":[["sum","amount"],["count",null]],"title":null}}</script>
+</div>
+<div class="self-view self-view-table" data-self-plugin="view">
+<p class="self-view-title">Food and fun</p>
+<table class="self-table">
+<thead><tr><th>item</th><th>cat</th><th class="self-num">amount</th><th>when</th></tr></thead>
+<tbody><tr class="self-group"><th colspan="4">food <span class="self-count">1</span></th></tr>
+<tr><td>Bread</td><td><span class="self-chip">food</span></td><td class="self-num">3.20</td><td><time datetime="2026-09-03">2026-09-03</time></td></tr>
+</tbody>
+<tbody><tr class="self-group"><th colspan="4">fun <span class="self-count">1</span></th></tr>
+<tr><td>Cinema</td><td><span class="self-chip">fun</span></td><td class="self-num">12.5</td><td><time datetime="2026-09-05">2026-09-05</time></td></tr>
+</tbody>
+</table>
+<script type="application/json" class="self-view-data">{"source":{"name":"costs","file":null,"format":"csv","body":[52,225],"view":[305,385]},"columns":[{"name":"item","type":"text"},{"name":"cat","type":"choice","choices":["food","rent","fun"]},{"name":"amount","type":"number"},{"name":"when","type":"date"}],"records":[[110,137,"Rent","rent","900","2026-09-01"],[138,167,"Bread","food","3.20","2026-09-03"],[168,197,"Cinema","fun","12.5","2026-09-05"],[198,225,"Cheese","food","7","2026-09-02"]],"view":{"kind":"table","by":null,"group":"cat","sort":[["when","asc"]],"filter":[{"text":"cat != rent","test":{"col":"cat","op":"!=","values":["rent"]}}],"columns":["item","cat","amount","when"],"page":null,"search":"a","totals":[],"title":"Food and fun"}}</script>
+</div>

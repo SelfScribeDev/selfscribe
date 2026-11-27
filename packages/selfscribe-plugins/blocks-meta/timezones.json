@@ -1,0 +1,21 @@
+{
+  "name": "timezones",
+  "title": "Time zones",
+  "summary": "One moment in several places, for a meeting or a handover: each place's local time, its day, and whether it is working hours, evening or night.",
+  "icon": "globe",
+  "description": [
+    "Write the moment on one line, the date, the time and the place it is said in: Tuesday 3 March 2026, 15:00 London. Leave the date out for today, or write a day such as Friday for the next one. On the next line, name the places it should be read in, separated by commas: New York, Toronto, São Paulo, Lagos, Delhi, Sydney.",
+    "Each place gets a row with its local time, the day when it is another day (+1 for the next one), and whether that falls in working hours, the early morning, the evening or the night. A strip beside it shades the twelve hours before and after, so you can see how far each place is from a good time. The last row is the reader's own time zone, wherever they open the page.",
+    "A place is a city, a country with one clock, a short name such as ET or CET, or a time zone such as Europe/Lisbon. The times come from the browser's own time zone data, with no connection needed, and summer time is right for the date you write. hours 8-18 sets the working hours, 12-hour writes 3:00 pm, and > before a place lights its row. A place it does not know is marked, with a note under the table."
+  ],
+  "examples": [
+    { "title": "A call across the world", "body": "Tuesday 3 March 2026, 15:00 London\nNew York, Toronto, São Paulo, Lagos, Delhi, Sydney" },
+    { "title": "A handover at the end of the day", "body": "# The pager changes hands\n17:00 Berlin\nToronto, > Singapore\nhours 8-18" },
+    { "title": "A book club across three countries", "body": "# Book club call\nSunday 10 May 2026, 7pm Los Angeles\nChicago, London, Auckland\n12-hour" }
+  ],
+  "aliases": ["timezones", "time zones", "time zone", "world clock", "meeting planner", "time converter", "handover", "follow the sun", "utc", "gmt", "local time", "what time is it", "international call"],
+  "helpBody": [
+    "The line with a time is the moment: `Tuesday 3 March 2026, 15:00 London`, or `17:00 Berlin` for today. Other lines name the places, separated by commas: cities, countries with one clock, short names such as `ET`, or zones such as `Europe/Lisbon`. Each place gets a row with its local time, `+1` when it is the next day, and whether that is working hours, evening or night, with a strip of the day around it. The reader's own time zone comes last.",
+    "`hours 8-18` sets the working hours and `12-hour` writes 3:00 pm. `>` before a place lights its row, and a `# Title` line first is a caption. Summer time is right for the date written, from the browser's own data."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "selfscribe",
+  "version": "0.1.0",
+  "description": "Selfscribe engine for JS: WASM parser, worker helper, plugin registry, client-side hydration.",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./node": { "types": "./dist/node.d.ts", "default": "./dist/node.js" },
+    "./worker": { "types": "./dist/worker.d.ts", "default": "./dist/worker.js" },
+    "./client": { "types": "./dist/client/index.d.ts", "default": "./dist/client/index.js" },
+    "./styles": { "types": "./dist/styles.d.ts", "default": "./dist/styles.js" },
+    "./tutorials": { "types": "./dist/tutorials/index.d.ts", "default": "./dist/tutorials/index.js" },
+    "./wasm/selfscribe_wasm_bg.wasm": "./wasm/selfscribe_wasm_bg.wasm"
+  },
+  "files": ["dist", "wasm"],
+  "scripts": {
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "build": "pnpm build:wasm && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "size": "node scripts/size.mjs",
+    "render-templates": "node scripts/render-templates.mjs",
+    "styles": "node scripts/styles-css.mjs"
+  },
+  "peerDependencies": {
+    "mermaid": ">=10",
+    "katex": ">=0.16"
+  },
+  "peerDependenciesMeta": {
+    "mermaid": { "optional": true },
+    "katex": { "optional": true }
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0",
+    "happy-dom": "^15.0.0"
+  }
+}

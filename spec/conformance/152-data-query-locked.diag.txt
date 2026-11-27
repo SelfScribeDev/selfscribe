@@ -1,0 +1,4 @@
+warning 16:15 'board' needs 'by COLUMN'
+warning 19:19 'pool' takes its records from this source, which takes them from it
+warning 22:19 'loop' takes its records from this source, which takes them from it
+warning 25:22 unknown source 'missing'

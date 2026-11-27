@@ -1,0 +1,1 @@
+info 2:1 the style of rule 'box' is for its own elements only; 'div.box' from the rule at line 3 no longer takes it. To style every .box, write: class box { border: 1px solid }

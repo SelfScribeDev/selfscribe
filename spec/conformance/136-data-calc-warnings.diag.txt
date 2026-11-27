@@ -1,0 +1,7 @@
+warning 5:33 cannot multiply 'date' and 'number' (column 'a')
+warning 5:48 unknown column 'nope' (column 'b')
+warning 5:68 expected ')' (column 'c')
+warning 5:74 'name' is not a choice(from …) column (column 'd')
+warning 5:93 column 'e' is a date
+warning 5:120 cannot add 'number' and 'amount' (column 'g')
+warning 10:33 column 'double' is calculated: 'double' is ignored

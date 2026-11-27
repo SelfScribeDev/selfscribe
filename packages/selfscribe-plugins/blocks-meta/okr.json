@@ -1,0 +1,30 @@
+{
+  "name": "okr",
+  "title": "Objectives and results",
+  "summary": "Objectives with the key results that measure them, each with a bar showing how far along it is, and the average for each objective.",
+  "icon": "list-checks",
+  "description": [
+    "Write each objective on a line with no indent, and its key results indented under it, one a line, as Name: progress. Progress can be 140 of 300, 7/10, 65%, a grade such as 0.7, done or not started. A result that counts down, or starts above nought, is from 40 to 10, now 12.",
+    "Each key result gets a thin bar and its share of the way. One at or past its target is marked done in green, and one under 30% is flagged at risk in amber. Each objective shows the average of its results as a figure and a ring, and a line under the block gives the overall figure. Add | and a note to any line, put > before a line to light it, start with a # Title line for a caption, and end with a line that starts => for a conclusion.",
+    "Without the plugin the block is its own text: an indented list of goals and how far along each is."
+  ],
+  "examples": [
+    {
+      "title": "A software team's quarter",
+      "body": "# Goals for the spring quarter\nMake sign-up effortless\n  Time to sign up: from 3 min to 1 min, now 1.4 min\n  Completion rate: 61% of 75%\n  Support tickets about sign-up: from 40 to 10, now 12\nGrow in Germany\n  Paying customers: 140 of 300\n  German help pages: 22/30\n  Local payment methods: not started | waiting on the bank"
+    },
+    {
+      "title": "A food bank's year",
+      "body": "# Northside Food Bank, this year\n> Reach more families | the board's first priority\n  Families helped each week: 410 of 500\n  New collection points: 5 of 8\n  Referral partners signed up: done\nWaste less food\n  Food thrown away: from 9% to 3%, now 5%\n  Second fridge van: 0.2 | quotes in hand\n=> On course for families; the van is the one to watch."
+    },
+    {
+      "title": "A council's roads programme",
+      "body": "# Highways, year two\nMend the roads people complain about\n  Potholes repaired within a week: 78%\n  Open complaints: from 1,240 to 300, now 690\nMake walking safer near schools\n  Schools with a crossing patrol: 18/24\n  Twenty limits in place: 9 of 30"
+    }
+  ],
+  "aliases": ["okrs", "objectives and key results", "goals", "targets", "progress bars", "quarterly goals", "kpi tracker", "scorecard", "delivery plan", "how far along"],
+  "helpBody": [
+    "Write an objective with no indent and its key results indented under it as `Name: progress`. Progress is `140 of 300`, `7/10`, `65%`, `0.7`, `done` or `not started`, and a result that counts down is `from 40 to 10, now 12`.",
+    "A result at its target is done and one under 30% is at risk. Each objective shows its average, and the whole block an overall figure. Add ` | note` to any line, `>` before a line to light it, and `=> ` for a conclusion."
+  ]
+}

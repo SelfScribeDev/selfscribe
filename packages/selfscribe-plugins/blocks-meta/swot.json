@@ -1,0 +1,21 @@
+{
+  "name": "swot",
+  "title": "SWOT analysis",
+  "summary": "Strengths, weaknesses, opportunities and threats in the usual two by two, with a conclusion under it if you give one.",
+  "icon": "layout-grid",
+  "description": [
+    "Write the four headings, Strengths, Weaknesses, Opportunities and Threats, each on a line of its own, and the points under each, one a line. Any case works, one or many, with or without a colon. The points may also follow the heading on its own line, after a colon and split by semicolons: Weaknesses: one oven; no parking.",
+    "Strengths and weaknesses sit on top, opportunities and threats below; what helps is on the left and what hurts on the right, and each panel says so in a quiet hint. Put | and a note after a point for a small note under it, and > before a point to light it. A line that starts => is the conclusion, set under the grid. A heading left out is drawn as an empty panel. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: four short lists under their headings."
+  ],
+  "examples": [
+    { "title": "The bakery on Mill Street", "body": "# The bakery on Mill Street\nStrengths\nA loyal local customer base\nThe only bakery open before seven\nWeaknesses\nOne oven, no spare\nNo parking outside\nOpportunities\n> The new estate, 400 homes | first families move in this spring\nWholesale to the two cafés on the square\nThreats\nA supermarket bakery counter | opening in June\nFlour prices up a fifth this year\n=> Open the second oven before the estate fills, and sell on mornings the supermarket cannot match." },
+    { "title": "A football club's season review", "body": "# Hartley Town FC, end of season\nStrengths: a full youth section; volunteers who stay\nWeaknesses: one pitch, waterlogged in winter; no paid staff\nOpportunities: the council's sports grant | bids close in March\nThreats: two senior players likely to leave" },
+    { "title": "A clinic with a gap", "body": "# Physiotherapy clinic\nStrengths\nShort waits, under a week\nWeaknesses\nOne treatment room\nThreats\nA new NHS service in the same town" }
+  ],
+  "aliases": ["swot", "swot analysis", "strengths weaknesses", "opportunities threats", "strategy", "situation analysis", "business review", "two by two", "competitive analysis", "planning"],
+  "helpBody": [
+    "Write `Strengths`, `Weaknesses`, `Opportunities` and `Threats` each on a line of its own, with the points under each one a line. The points may also follow the heading on its line, as `Weaknesses: one oven; no parking`. The four are drawn as a two by two: strengths and weaknesses on top, opportunities and threats below.",
+    "Put `| a note` after a point for a small note, `>` before a point to light it, and a line `=> what follows` for the conclusion under the grid. A heading left out is an empty panel."
+  ]
+}

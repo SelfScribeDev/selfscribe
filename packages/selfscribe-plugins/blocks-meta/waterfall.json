@@ -1,0 +1,30 @@
+{
+  "name": "waterfall",
+  "title": "Waterfall",
+  "summary": "Where an amount starts, the steps that raise or lower it, and where it ends, each step floating from the last.",
+  "icon": "chart-column",
+  "description": [
+    "Write one amount a line as Name: amount. The first is the start, drawn as a full bar from nought. Every amount after it is a step: -640 is a fall and +150 (or no sign) a rise, and each step's bar floats from where the one before ended, joined to it by a thin line. A line = Name is a total, a full bar at the sum so far, and you can have several as subtotals.",
+    "Rises are green and falls red. A line that says costs turns that round, for a bridge of spending where a fall is a saving. Write = Take-home: 3,190 and the total is checked against the sum, with a note when the two differ. Put > before a name to light that row, add | and a note to set it small under the name, and end with a line that starts => for a conclusion. Amounts can be written as £4,200, 12k, 2.5M or 35%, and the totals are said back the same way. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a list of amounts that reads as a sum."
+  ],
+  "examples": [
+    {
+      "title": "From salary to take-home pay",
+      "body": "# From salary to take-home\nSalary: £4,200\nIncome tax: -640\nNational insurance: -310\nPension: -210 | 5% of pay\nBonus: +150\n= Take-home"
+    },
+    {
+      "title": "A bakery's year",
+      "body": "# Corner Bakery, the year to March\nSales: £182k\nFlour, butter and eggs: -61k\nWages: -74k\n= Gross profit: £47k\nRent and rates: -22k\n> New oven: -18k | paid in full\nEnergy: -9.5k\n= Profit: -£2.5k\n=> The oven pushed the year below nought; next year it pays for itself."
+    },
+    {
+      "title": "A club's transfer window",
+      "body": "# Transfer budget, summer window\nBudget: 30M\nNew striker: -18M\nSold winger: +11M\nLoan fees: -2.5M\n= Left to spend: 20.5M"
+    }
+  ],
+  "aliases": ["bridge chart", "profit bridge", "salary breakdown", "take-home pay", "running total", "budget", "cash flow", "steps up and down", "subtotals", "variance"],
+  "helpBody": [
+    "Write `Name: amount` one a line. The first is the start; after it, `-640` is a fall and `+150` a rise, each bar floating from where the last ended. A line `= Name` is a total at the sum so far, and `= Name: 3,190` checks it.",
+    "Put `>` before a name to light it, add ` | note` for a small note, and end with `=> ` for a conclusion. A line that says `costs` draws a fall as good news and a rise as bad. A `# Title` line first is a caption."
+  ]
+}

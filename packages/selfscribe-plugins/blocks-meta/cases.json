@@ -1,0 +1,21 @@
+{
+  "name": "cases",
+  "title": "Decision table",
+  "summary": "Which conditions lead to which outcome, one numbered case a row, with yes and no drawn as ticks and crosses.",
+  "icon": "list-checks",
+  "description": [
+    "Name the conditions on the first line, each after a bar, and the outcome after =>: | Member | Order over £40 | => Delivery. Then write one case a line with its cells in the same order: yes | any | free. Without => the last column is the outcome, and there can be more than one outcome after it.",
+    "yes and no become a tick and a cross, any or a dash a quiet dash for a condition that does not matter, and anything else is shown as written. The cases are numbered and the outcome columns are tinted and bold. A case with the wrong number of cells is named under the table, and so are two cases with the same conditions but different outcomes, since one of them can never apply. Put > before a case to light it. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a small table of cases."
+  ],
+  "examples": [
+    { "title": "Free delivery", "body": "# Who gets free delivery\n| Member | Order over £40 | => Delivery\nyes | any | free\nno | yes | free\nno | no | £3.50" },
+    { "title": "Cinema prices", "body": "# Ticket prices at the Regal\n| Age | Student | Before 5pm | => Price\nunder 16 | any | any | £5\n16 or over | yes | any | £7\n16 or over | no | yes | £8\n16 or over | no | no | £11" },
+    { "title": "Two outcomes at once", "body": "# Can the patient be seen today\n| Urgent | Slots left | => Seen | By\nyes | any | yes | duty doctor\nno | yes | yes | their own GP\nno | no | no | book for tomorrow" }
+  ],
+  "aliases": ["decision table", "rules", "eligibility", "conditions", "truth table", "policy", "pricing rules", "if then", "outcomes", "business rules"],
+  "helpBody": [
+    "Name the conditions on the first line, each after a bar, and the outcome after `=>`: `| Member | Order over £40 | => Delivery`. Then write one case a line, as in `yes | any | free`. `yes` and `no` become a tick and a cross, and `any` or `-` a quiet dash.",
+    "A case with too few or too many cells is named under the table, and so are two cases with the same conditions but different outcomes."
+  ]
+}

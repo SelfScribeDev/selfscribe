@@ -1,0 +1,57 @@
+{
+  "name": "selfscribe-plugins",
+  "version": "0.1.0",
+  "description": "Selfscribe host plugin catalog: charts, diagrams, UML, music, QR, embeds, live HTML and LaTeX as client plugins.",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": ["./dist/index.js", "./src/index.ts"],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./core": { "types": "./dist/core.d.ts", "default": "./dist/core.js" },
+    "./csv": { "types": "./dist/client/csv.d.ts", "default": "./dist/client/csv.js" },
+    "./sketch-parse": { "types": "./dist/client/sketch-parse.d.ts", "default": "./dist/client/sketch-parse.js" },
+    "./sketch": { "types": "./dist/client/sketch.d.ts", "default": "./dist/client/sketch.js" },
+    "./sketch-editor": { "types": "./dist/client/sketch-editor.d.ts", "default": "./dist/client/sketch-editor.js" },
+    "./tikz": { "types": "./dist/client/tikz.d.ts", "default": "./dist/client/tikz.js" },
+    "./tikz-draw": { "types": "./dist/client/tikz/draw.d.ts", "default": "./dist/client/tikz/draw.js" },
+    "./flow": { "types": "./dist/client/flow.d.ts", "default": "./dist/client/flow.js" },
+    "./signature": { "types": "./dist/client/signature.d.ts", "default": "./dist/client/signature.js" }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "selfscribe": "workspace:*"
+  },
+  "peerDependencies": {
+    "@viz-js/viz": ">=3.4",
+    "abcjs": ">=6.4",
+    "katex": ">=0.16",
+    "mermaid": ">=10",
+    "nomnoml": ">=1.6",
+    "qrcode-generator": ">=1.4"
+  },
+  "peerDependenciesMeta": {
+    "@viz-js/viz": { "optional": true },
+    "abcjs": { "optional": true },
+    "katex": { "optional": true },
+    "mermaid": { "optional": true },
+    "nomnoml": { "optional": true },
+    "qrcode-generator": { "optional": true }
+  },
+  "devDependencies": {
+    "@viz-js/viz": "^3.30.0",
+    "abcjs": "^6.7.0",
+    "happy-dom": "^15.0.0",
+    "katex": "^0.18.0",
+    "nomnoml": "^1.7.0",
+    "qrcode-generator": "^2.0.4",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

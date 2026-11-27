@@ -1,0 +1,30 @@
+{
+  "name": "stats",
+  "title": "Headline numbers",
+  "summary": "A few headline numbers as tiles, each with how it moved since last time and a small line of where it has been.",
+  "icon": "activity",
+  "description": [
+    "Write one number a line as Name: value. After the value, split by |, add a change such as +12% or -0.4, a note such as against last quarter, and a trend of three or more numbers such as 3 4 6 5 8, in any order.",
+    "The value is drawn large with its name small above it. A change carries an up or down mark: a rise is green and a fall red, unless you write good or bad after it, so a fall in churn written -0.4 good is green. A trend is a small line along the foot of the tile. The tiles sit 2 to 4 across, as many as leave none alone on the last row, and 2 on a phone. Put > before a name to light its tile, start with a # Title line for a caption, and end with a line that starts => for a conclusion.",
+    "Without the plugin the block is its own text: a list of headline numbers."
+  ],
+  "examples": [
+    {
+      "title": "A quarter in four numbers",
+      "body": "# The quarter in four numbers\nRevenue: £1.24M | +12% | against last quarter | 0.98 1.05 1.11 1.24\nNew customers: 318 | +41\nChurn: 2.1% | -0.4 good | lower is better\n> Cash in the bank: £860k | 14 months of runway"
+    },
+    {
+      "title": "A clinic's month",
+      "body": "# Riverside Clinic, October\nPatients seen: 4,812 | +6% | 4,210 4,390 4,505 4,540 4,812\nAverage wait: 18 min | -4 min good | 31 26 24 22 18\nMissed appointments: 7.4% | +0.9 bad\nStaff on sick leave: 3 | ±0\nPatient rating: 4.6 of 5 | from 212 replies\n=> Waits are the shortest this year; missed appointments need a reminder text."
+    },
+    {
+      "title": "A football club's season so far",
+      "body": "# Harbour Town FC, mid-season\nLeague position: 4th | up 3 | from 7th in October\nPoints: 31 | from 17 games | 6 12 17 24 31\nHome crowd: 6,240 | +18% | 5,100 5,400 5,900 6,240\nGoals against: 14 | -6 good | fewest in the league"
+    }
+  ],
+  "aliases": ["kpi", "key figures", "dashboard tiles", "scorecard", "headline figures", "metrics", "big numbers", "sparkline", "board report numbers", "quarter in numbers"],
+  "helpBody": [
+    "Write `Name: value` one a line, and after it ` | +12%` for a change, ` | 3 4 6 5 8` for a trend and ` | note` for a note, in any order. A rise is green and a fall red; write `-0.4 good` when a fall is the good news.",
+    "Put `>` before a name to light its tile. A `# Title` line first is a caption, and a line `=> ` is a conclusion under the tiles."
+  ]
+}

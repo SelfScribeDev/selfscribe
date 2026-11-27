@@ -1,0 +1,173 @@
+/* Typography for rendered Selfscribe output: the spec pages (rendered at build time) and every
+   preview (inside shadow roots, where this file is linked again). The engine's HTML is used
+   as is; everything that looks off in the default Markdown rules is fixed here, never in the
+   engine or the templates. Colours come from the site's variables with fallbacks, so a
+   preview renders sensibly on its own. A document style (`set style`, D79) sets document
+   tokens (`--doc-*`) on the page around `.self-doc`; they come first here. */
+
+.self-doc {
+  color: var(--doc-fg, var(--fg, #1f2328));
+  font-family: var(--doc-font, var(--sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif));
+  font-size: 16px;
+  line-height: var(--doc-leading, 1.65);
+  overflow-wrap: break-word;
+}
+
+.self-doc h1,
+.self-doc h2,
+.self-doc h3,
+.self-doc h4,
+.self-doc h5,
+.self-doc h6 {
+  font-family: var(--doc-font-heading, inherit);
+  color: var(--doc-heading, inherit);
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.self-doc h1 { font-size: 2.1em; margin: 0 0 0.7em; }
+.self-doc h2 {
+  font-size: 1.5em;
+  margin: var(--doc-heading-gap, 2.2em) 0 0.7em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--doc-border, var(--border, #d8dde3));
+}
+.self-doc h3 { font-size: 1.18em; margin: var(--doc-heading-gap, 1.8em) 0 0.5em; }
+.self-doc h4 { font-size: 1.05em; margin: var(--doc-heading-gap, 1.5em) 0 0.5em; }
+.self-doc h5,
+.self-doc h6 { font-size: 0.95em; margin: 1.4em 0 0.5em; }
+
+.self-doc p,
+.self-doc ul,
+.self-doc ol,
+.self-doc table,
+.self-doc blockquote,
+.self-doc pre,
+.self-doc details,
+.self-doc label {
+  margin: 0 0 var(--doc-gap, 1em);
+}
+
+.self-doc a { color: var(--doc-link, var(--link, #2b59c3)); text-underline-offset: 0.18em; }
+.self-doc a:hover { text-decoration-thickness: 2px; }
+.self-doc strong { font-weight: 650; }
+.self-doc img { max-width: 100%; }
+.self-doc mark { background: var(--doc-mark-bg, var(--mark-bg, #fff1a8)); color: inherit; padding: 0 0.15em; border-radius: 2px; }
+.self-doc hr { border: 0; border-top: 1px solid var(--doc-border, var(--border, #d8dde3)); margin: 2em 0; }
+
+.self-doc code {
+  font-family: var(--mono, ui-monospace, "Cascadia Code", Consolas, monospace);
+  font-size: 0.87em;
+  background: var(--doc-code-bg, var(--code-inline-bg, rgba(127, 127, 127, 0.13)));
+  padding: 0.12em 0.36em;
+  border-radius: 4px;
+  font-variant-ligatures: none;
+}
+.self-doc pre {
+  font-family: var(--mono, ui-monospace, "Cascadia Code", Consolas, monospace);
+  background: var(--doc-code-bg, var(--code-bg, #f4f5f7));
+  padding: 12px 14px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.55;
+  tab-size: 4;
+}
+.self-doc pre code { background: none; padding: 0; font-size: inherit; border-radius: 0; }
+
+/* Lists. The engine nests the wrapped continuation lines of a list item as paragraph
+   children (`nest`, D30), so a soft-wrapped item would break into two paragraphs: show
+   them inline, joined by a space, as a Markdown reader expects. */
+.self-doc ul,
+.self-doc ol { padding-left: 1.6em; }
+.self-doc li { margin: 0.25em 0; }
+.self-doc li > p { display: inline; margin: 0; }
+.self-doc li > p::before { content: " "; }
+.self-doc li > ul,
+.self-doc li > ol { margin: 0.25em 0 0.4em; }
+.self-doc li.task { list-style: none; }
+.self-doc li.task > input { margin: 0 0.45em 0 -1.35em; vertical-align: -0.1em; }
+.self-doc li.task.done { color: var(--muted, #656d76); }
+
+/* Tables. Markdown tables have no header cells in v1 (D60), only `td` rows (the separator
+   row is hidden): style the first row of a header-less table as its header. */
+.self-doc table {
+  border-collapse: collapse;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: 0.94em;
+  line-height: 1.5;
+}
+.self-doc td,
+.self-doc th {
+  border: 1px solid var(--doc-border, var(--border, #d8dde3));
+  padding: 0.4em 0.75em;
+  vertical-align: top;
+  text-align: left;
+}
+.self-doc th,
+.self-doc table:not(:has(thead)) tr:first-child > td {
+  font-weight: 650;
+  background: var(--doc-table-head, var(--table-head-bg, rgba(127, 127, 127, 0.07)));
+}
+.self-doc tr:nth-child(2n) > td { background: var(--table-stripe, transparent); }
+
+/* Quotes: the markdown rules make each `>` line a `p` grouped in one blockquote (D59). */
+.self-doc blockquote {
+  padding: 0.2em 1em;
+  border-left: 3px solid var(--doc-quote-bar, var(--border-strong, #b7c0cb));
+  color: var(--doc-muted, var(--muted, #656d76));
+}
+.self-doc blockquote > p { margin: 0.4em 0; }
+
+.self-doc details {
+  border: 1px solid var(--border, #d8dde3);
+  border-radius: 6px;
+  padding: 0.5em 0.9em;
+}
+.self-doc summary { cursor: pointer; font-weight: 600; }
+
+.self-doc label { display: block; }
+.self-doc label > input { margin-right: 0.5em; }
+.self-doc label > input[type="text"] {
+  font: inherit;
+  padding: 0.15em 0.4em;
+  border: 1px solid var(--border, #d8dde3);
+  border-radius: 4px;
+  background: var(--surface, #fff);
+  color: inherit;
+}
+
+/* Plugin markers without a client half installed on this site (04 §4): readable as is. */
+.self-doc pre.mermaid { white-space: pre; }
+.self-doc .self-math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", serif; }
+.self-doc .self-math-display { text-align: center; margin: 0 0 1em; font-size: 1.1em; }
+.self-doc .self-unknown {
+  outline: 1px dashed var(--warning, #bf8700);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.self-doc div.self-unknown::before {
+  content: attr(data-target);
+  font: 11px var(--mono, monospace);
+  color: var(--warning, #bf8700);
+  margin-right: 0.6em;
+}
+
+/* Previews: live examples, template samples, the playground. */
+.self-preview { font-size: 15px; }
+.self-preview > :first-child,
+.self-preview > .self-block:first-child > :first-child,
+.self-preview > style + .self-block > :first-child { margin-top: 0; }
+.self-preview > :last-child,
+.self-preview > .self-block:last-child > :last-child { margin-bottom: 0; }
+.self-preview h2 { margin-top: 1.4em; }
+/* A styled page around the playground's scrolling preview fills the pane too. */
+.self-page:has(> .self-preview.pg-scroll) { position: absolute; inset: 0; }
+.self-preview.pg-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 18px 28px 40vh;
+}

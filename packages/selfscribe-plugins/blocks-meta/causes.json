@@ -1,0 +1,21 @@
+{
+  "name": "causes",
+  "title": "Fishbone of causes",
+  "summary": "One effect and its causes in groups, drawn as a fishbone with a bone for each group.",
+  "icon": "network",
+  "description": [
+    "Write the effect on the first line. Then write one group a line as Group: a cause, another cause. When a cause has a comma in it, split the line with semicolons instead. A group's name can also stand alone on its line with its causes indented under it, one a line.",
+    "The effect sits in a box at the right of a spine. Each group is a slanted bone in its own colour, above and below the spine in turn, with its name at the end and each cause a short line along it. With more than six groups, a cause longer than 28 characters or a group name longer than 24, a fishbone is too small to read, so the groups are drawn as cards above and below the effect instead; on a phone the cards are always used. Put > before a group or a cause to light it, and a # Title line first for a caption.",
+    "Without the plugin the block is its own text: the effect, then each group and its causes."
+  ],
+  "examples": [
+    { "title": "Why orders ship late", "body": "# Why orders ship late\nOrders ship late\nPeople: new starters not trained, one packer on Mondays\nProcess: orders printed twice a day\nSupplier: boxes arrive Thursday\nSystems: stock count wrong" },
+    { "title": "Bread that will not rise", "body": "# Why the loaves come out flat\nFlat loaves\nIngredients: old yeast, flour too weak\nMethod: proved too short, oven opened early\n> Kitchen: cold in the mornings\nEquipment\n  oven runs 20 degrees low\n  scales not checked since May" },
+    { "title": "A bridge running late", "body": "# Why the footbridge is behind\nFootbridge three months late\nDesign: changes after the survey; drawings signed off late\nWeather: wettest February on record\nSupply: steel delayed at the port\nPermits: river licence took ten weeks\nPeople: one engineer for two sites\nMoney: second payment held back\nContract: penalties never agreed" }
+  ],
+  "aliases": ["fishbone", "ishikawa", "cause and effect", "root cause", "why", "causes", "problem analysis", "five whys", "diagnosis", "post mortem"],
+  "helpBody": [
+    "Write the effect first, then one group a line as `People: new starters not trained, one packer on Mondays`. A group's name can stand alone with its causes indented under it, one a line, and `;` splits a line whose causes have commas.",
+    "It is drawn as a fishbone with the effect at the right. With more than six groups or long causes it becomes cards around the effect, and on a phone it is always cards. Put `>` before a group or a cause to light it."
+  ]
+}

@@ -1,0 +1,4 @@
+warning 4:67 unknown footnote 'nope'
+warning 8:1 footnote 'spare' is never referenced
+warning 9:1 duplicate footnote 'a'
+warning 10:1 invalid footnote name 'two words'

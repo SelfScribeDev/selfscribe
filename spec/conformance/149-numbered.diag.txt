@@ -1,0 +1,5 @@
+warning 13:84 unknown figure 'none'
+warning 14:1 unknown label 'nothing'
+warning 38:1 duplicate figure label 'harbour'
+warning 42:1 invalid figure label 'bad label'
+warning 46:1 invalid numbered kind 'two words'

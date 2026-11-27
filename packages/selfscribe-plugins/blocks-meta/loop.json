@@ -1,0 +1,21 @@
+{
+  "name": "loop",
+  "title": "Loop of stages",
+  "summary": "A cycle that comes back to its start, such as the water cycle or plan, do, check, act, or a cause loop that grows or settles.",
+  "icon": "workflow",
+  "description": [
+    "Write one stage a line, Name | a note, in the order they come. The stages are drawn round a ring clockwise from the top, each in a box with its note under its name, with an arrow to the next and from the last back to the first. The # Title sits in the middle of the ring; a line centre: words puts something else there and keeps the title as a caption.",
+    "For a cause loop, write links instead: More roads -> more driving +, ending each in + when more of the first brings more of the second and - when it brings less. The ring follows the links, puts the sign on each arrow, and says in the middle whether the loop reinforces itself (an even number of -) or balances itself (an odd number). Put > before a name to light that stage. On a phone the ring becomes a list that points back to its start.",
+    "Without the plugin the block is its own text: the stages in order."
+  ],
+  "examples": [
+    { "title": "The water cycle", "body": "# The water cycle\nEvaporation | the sun lifts water from the sea\nCondensation | it cools into cloud\n> Rain | it falls on the hills\nRun-off | rivers carry it back to the sea" },
+    { "title": "Why traffic never eases", "body": "# Why traffic never eases\ncentre: Induced demand\nMore roads -> more driving +\nMore driving -> more congestion +\nMore congestion -> more roads +" },
+    { "title": "A clinic's improvement cycle", "body": "# Shorter waits at the clinic\nPlan | try booking by text message\nDo | run it for one month at one surgery\n> Check | compare missed appointments with last year\nAct | roll it out, or change it and go again" }
+  ],
+  "aliases": ["cycle", "circle", "feedback loop", "causal loop", "PDCA", "plan do check act", "water cycle", "flywheel", "vicious circle", "virtuous circle", "reinforcing", "balancing"],
+  "helpBody": [
+    "Write one stage a line, `Name | note`, and they go round a ring clockwise from the top, the last leading back to the first. The `# Title` sits in the middle, or write `centre: words` to put something else there. `>` before a name lights it.",
+    "For a cause loop write links such as `More roads -> more driving +`, with `+` or `-` at the end. Each arrow gets its sign, and the middle says whether the loop reinforces itself (an even number of `-`) or balances itself (an odd number)."
+  ]
+}

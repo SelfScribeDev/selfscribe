@@ -1,0 +1,21 @@
+{
+  "name": "bracket",
+  "title": "Knockout bracket",
+  "summary": "A knockout tournament drawn round by round, each match joined to the next, with the champion at the end.",
+  "icon": "workflow",
+  "description": [
+    "Write the name of a round on a line of its own, then its matches under it, one a line: Ravens 3 - 1 Otters once played, Swifts v Stoats before. Each round becomes a column and each match a small card, the winner in bold, joined to the match the winner plays next. Leave a round empty, or leave it out, and it is filled in from the winners of the round before; a side not yet known reads winner of Swifts v Stoats.",
+    "A draw needs a note after a bar saying who went through: Swifts 1 - 1 Badgers | Swifts on penalties. A team against bye goes through. Put > before a team's name anywhere and its path through the bracket is lit. Each round must have half the matches of the one before; when it has not, the block says so under the drawing. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: the rounds and their results, in order."
+  ],
+  "examples": [
+    { "title": "A five-a-side cup", "body": "# Spring cup\nQuarter-finals\nRavens 3 - 1 Otters\nHerons 0 - 2 Foxes\nSwifts 1 - 1 Badgers | Swifts on penalties\nStoats 2 - 0 Wrens\nSemi-finals\nRavens 1 - 2 > Foxes\nSwifts v Stoats\nFinal" },
+    { "title": "A club chess knockout", "body": "# Winter knockout\nRound one\nPatel 1 - 0 Moreau\nOkonkwo 0 - 1 Lindgren\nHale 1 - 0 Ferreira\nNakamura v bye\nSemi-finals\nPatel 1 - 0 Lindgren\nHale 0 - 1 Nakamura\nFinal\nPatel 1 - 0 Nakamura" },
+    { "title": "Before a ball is kicked", "body": "Round of 16\nArgentina v Australia\nNetherlands v USA\nFrance v Poland\nEngland v Senegal\nJapan v Croatia\nBrazil v South Korea\nMorocco v Spain\nPortugal v Switzerland" }
+  ],
+  "aliases": ["bracket", "knockout", "tournament", "cup draw", "elimination", "playoffs", "fixtures", "draw sheet", "competition", "rounds"],
+  "helpBody": [
+    "Write a round's name, then one match a line under it: `Ravens 3 - 1 Otters`, or `Swifts v Stoats` when not yet played. A round left empty, such as a lone `Final`, is filled in from the winners, and a side not yet known shows as `winner of Swifts v Stoats`. A draw needs a note naming who went through: `Swifts 1 - 1 Badgers | Swifts on penalties`.",
+    "Put `>` before a team's name to follow it through the bracket. Each round needs half the matches of the one before it. A wide bracket scrolls sideways inside its frame."
+  ]
+}

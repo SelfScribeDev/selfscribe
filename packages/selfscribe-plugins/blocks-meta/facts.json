@@ -1,0 +1,21 @@
+{
+  "name": "facts",
+  "title": "Key facts",
+  "summary": "A panel of key facts, labels beside values, like the box at the side of an encyclopaedia page or atop a proposal.",
+  "icon": "list-checks",
+  "description": [
+    "Write one fact a line as Label: value. Add | and a few words after the value for a small note under it, as in Finish: November 2026 | weather permitting. A line with no colon is a heading for the facts under it. The block is drawn as a bordered panel with the # Title line as its head and the facts in two aligned columns, the labels small and quiet and the values in the text colour. Each group sits under a thin rule with its heading in small capitals.",
+    "Put > before a label to light that fact. A line that says across lays the facts out as a strip of cells, the label over the value, three or four to a row, for the top of a page. A line that says aside makes the panel narrow and sets it to the right of the text on a wide page; on a phone it takes the full width. Web addresses and emails are shown as plain text.",
+    "Without the plugin the block is its own text: a list of labels and values."
+  ],
+  "examples": [
+    { "title": "A bridge project at a glance", "body": "# Harbour footbridge\nClient: Harbour Trust\nLocation: Old Quay, Port Maren\n> Value: £1.8M\nStart: March 2026\nFinish: November 2026 | weather permitting\nTeam\nEngineer: Okafor & Lind\nContractor: Bexley Civil\nProject lead: Sara Quinn, sara.quinn@harbourtrust.example" },
+    { "title": "A proposal's summary strip", "body": "# Proposal at a glance\nacross\nFor: Northgate Primary School\nScope: new library and two classrooms\n> Price: £640,000 | fixed\nDuration: 26 weeks\nStart on site: July 2026\nValid until: 31 March 2026" },
+    { "title": "A side panel on a charity", "body": "# Riverside Food Bank\naside\nFounded: 2011\nRegistered charity: 1143092\nVolunteers: 120\nFamilies helped: 2,300 last year\nContact\nWeb: riversidefoodbank.org.uk\nPhone: 0161 555 0192" }
+  ],
+  "aliases": ["key facts", "fact box", "infobox", "summary panel", "at a glance", "project summary", "details", "fact sheet", "overview", "sidebar"],
+  "helpBody": [
+    "Write one fact a line, `Client: Harbour Trust`, with ` | note` after a value for a small note. A line with no colon, such as `Team`, is a heading for the facts under it. The `# Title` line is the panel's head, and `>` before a label lights that fact.",
+    "A line `across` lays the facts out as a strip of label-over-value cells for the top of a page. A line `aside` makes the panel narrow and sets it to the right of the text on a wide page."
+  ]
+}

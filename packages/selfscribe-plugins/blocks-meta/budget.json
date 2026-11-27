@@ -1,0 +1,21 @@
+{
+  "name": "budget",
+  "title": "Budget against a limit",
+  "summary": "Parts laid end to end against a limit, with what is left, or what is over and by how much.",
+  "icon": "gauge",
+  "description": [
+    "Write the limit first, as limit: 1 s or of 23 kg. Then write Part: amount, one part a line. The parts are laid end to end along one track as wide as the limit, with the limit marked, and what they leave is said as left. Amounts are read as people write them, and units of one kind are brought together: 150 ms and 1.2 s, 9 kg and 6 lb, 1 h 30 min, £1,200, 450 kcal.",
+    "When the parts come to more than the limit, the track grows past the limit mark, the part that is over is struck through in red, and the block says by how much. Write 20% to make a part that much of the limit. Add | and a note for a small note beside a part, and put > before a name to light it. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a limit and a list of what uses it."
+  ],
+  "examples": [
+    { "title": "A web page's time budget", "body": "# Loading the page on a phone\nlimit: 1 s\nDNS lookup: 60 ms\nConnect and TLS: 180 ms\n> Server: 320 ms\nDownload: 240 ms\nRender: 150 ms" },
+    { "title": "A suitcase that is too heavy", "body": "# Hold luggage for the flight\nlimit: 23 kg\nCase, empty: 4.2 kg\nClothes: 9 kg\nShoes: 2.4 kg\n> Books: 6 lb | for the course\nPresents: 5 kg" },
+    { "title": "A day's food", "body": "# Monday's food\nlimit: 2,000 kcal\nBreakfast: 450 kcal\nLunch: 620 kcal\nSnacks: 280 kcal\nDinner: 550 kcal" }
+  ],
+  "aliases": ["limit", "allowance", "latency budget", "error budget", "calories", "luggage", "quota", "capacity", "over budget", "headroom"],
+  "helpBody": [
+    "Write the limit first, as `limit: 200 ms`, then `Part: amount` a line. The parts fill a track as wide as the limit; what is left is said, and what goes past the limit is drawn in red with how much it is over.",
+    "Amounts of one kind may mix units (`ms` and `s`, `kg` and `lb`), and `20%` is that much of the limit. Put `> ` before a name to light it, and add ` | note` for a small note."
+  ]
+}

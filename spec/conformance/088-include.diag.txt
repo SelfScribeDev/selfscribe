@@ -1,0 +1,2 @@
+warning 088-include.self.self:1:1 include cycle: 088-include.self.self -> 088-include.self.self
+error 9:1 cannot resolve include './missing.self'

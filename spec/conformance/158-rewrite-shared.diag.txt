@@ -1,0 +1,4 @@
+error 4:1 rewrite works on block rules: write rewrite block PATTERN -> TARGET
+error 5:1 'data' reads its block as written, so a rewrite cannot feed it
+warning 7:3 slot _3 not in pattern
+error 8:3 unknown rewrite line 'later': write line, first or last

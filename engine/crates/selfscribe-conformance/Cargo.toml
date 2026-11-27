@@ -1,0 +1,20 @@
+[package]
+name = "selfscribe-conformance"
+description = "Conformance runner over spec/conformance (Rust side)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dev-dependencies]
+# Native binaries ship with mimalloc (D68); the bench measures that configuration.
+mimalloc = { version = "0.1", default-features = false }
+# The tests run the fixtures with the built-in plugins; the runner itself takes any registry.
+selfscribe-plugins = { path = "../selfscribe-plugins" }
+
+[dependencies]
+selfscribe-core = { path = "../selfscribe-core" }
+
+[lints]
+workspace = true

@@ -1,0 +1,30 @@
+{
+  "name": "score",
+  "title": "Weighted scores",
+  "summary": "Options scored against criteria that matter differently, with each option's weighted total and the top one marked.",
+  "icon": "grid-3x3",
+  "description": [
+    "Start with a line that names the options, each after a bar: | Northgate | Harrow & Co | Bexley. Then write one criterion a line as Criterion: score | score | score, one score an option in the same order. Give a criterion a weight with (weight 3), x3 or [3] after its name; one with no weight counts once. Scores are on your own scale: the largest score you write, or a bare line out of 5.",
+    "Each score sits on a faint bar of its size. The total row gives each option's weighted sum and its share of the most it could score, and the top option's column is tinted and marked; a tie is said as a tie. Put * before an option to mark the one chosen, and if it is not the top scorer the block says so. Put > before a criterion to light its row, start with a # Title line for a caption, and end with a line that starts => for the conclusion. A missing score is named under the grid.",
+    "Without the plugin the block is its own text: a small table of scores."
+  ],
+  "examples": [
+    {
+      "title": "Choosing a supplier",
+      "body": "# Which supplier\n| Northgate | Harrow & Co | Bexley\nPrice (weight 3): 4 | 3 | 5\nQuality (weight 5): 5 | 4 | 3\nDelivery time (weight 2): 3 | 5 | 4\nSupport: 4 | 4 | 2\n=> Northgate: the best quality, at a fair price."
+    },
+    {
+      "title": "Where to open a second bakery",
+      "body": "# Where to open the second shop\nout of 10\n| *Market Street | Station Road | The retail park\n> Footfall x3: 9 | 7 | 6\nRent x2: 4 | 7 | 8\nParking: 2 | 5 | 10\nNear the first shop x2: 8 | 9 | 3\n=> Market Street: footfall matters most to a bakery, and the board accepts the higher rent."
+    },
+    {
+      "title": "A booking system for a clinic",
+      "body": "# Choosing a booking system\n| Appointly | ClinicDesk\nCost [2]: 3 | 4\nEase for reception staff [3]: 5 | 4\nText reminders [2]: 4 | 4\nWorks with our records: 3 | 4\n=> A tie: a trial month with each before we decide."
+    }
+  ],
+  "aliases": ["decision matrix", "weighted scoring", "options appraisal", "scorecard", "supplier selection", "tender evaluation", "criteria", "pugh matrix", "compare options", "shortlist"],
+  "helpBody": [
+    "Name the options on the first line, each after a bar: `| Northgate | Harrow & Co | Bexley`. Then write `Criterion (weight 3): 4 | 3 | 5` one a line; `x3` and `[3]` also give a weight, and no weight counts once. A bare line `out of 5` sets the scale.",
+    "The total row gives each option's weighted sum and its share of the most possible, and the top column is tinted. Put `*` before the option chosen, `>` before a criterion to light it, and end with `=> ` for the conclusion."
+  ]
+}

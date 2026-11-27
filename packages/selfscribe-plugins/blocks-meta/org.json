@@ -1,0 +1,21 @@
+{
+  "name": "org",
+  "title": "Organisation chart",
+  "summary": "An organisation chart drawn top down from an indented list: a card a person, lines from each head to their reports.",
+  "icon": "network",
+  "description": [
+    "Write one person or post a line, as Name | role, and indent the people who report to someone on the lines under them. Each line becomes a card with the name in bold and the role under it, and a line runs down from each head to a bar over the people who report to them. Each department takes its own colour. Several lines at the left edge draw side by side as separate charts.",
+    "Put > before a name to light that person. A post in brackets, as in (Head of marketing), or with a cell that says vacant, is a post still to fill and is drawn dashed. When a chart would grow wider than the page allows, a row of people with no reports of their own is stacked down under their head. A wide chart scrolls sideways inside its frame, and on a phone it becomes an indented list. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: an indented list of who reports to whom."
+  ],
+  "examples": [
+    { "title": "A food wholesaler's senior team", "body": "# Who reports to whom\nMaria Okafor | Chief executive\n  James Lindqvist | Finance\n    Accounts | 3 people\n    Payroll\n  > Priya Nair | Operations\n    Warehouse | Leeds\n    Delivery\n  Tom Hale | Sales\n  (Head of marketing)" },
+    { "title": "A dental practice with posts to fill", "body": "# Northgate Dental, from April\nDr Helen Shaw | Principal dentist\n  Dr Sam Patel | Associate dentist\n    Lucy Grant | Dental nurse\n    Dental nurse | vacant\n  Dr Ama Mensah | Associate dentist\n    Joe Byrne | Dental nurse\n  Karen Fox | Practice manager\n    Reception | 2 part time\n    (Treatment coordinator) | from June" },
+    { "title": "A football club, board and staff", "body": "# Eastfield Rovers\nBoard | 5 trustees\n  Chair | Ruth Adeyemi\n  Treasurer | Colin Marsh\nFirst team manager | Dan Kowalski\n  Assistant manager | Lee Shaw\n  Goalkeeping coach\n  > Physio | Nadia Rahman\nYouth director | Gill Morton\n  Under 16s\n  Under 14s\n  Under 12s" }
+  ],
+  "aliases": ["org chart", "organisation chart", "organization chart", "hierarchy", "reporting lines", "structure", "team structure", "who reports to whom", "staff chart", "departments"],
+  "helpBody": [
+    "Write one person a line, as `Priya Nair | Operations`, and indent the people who report to someone under them. Each becomes a card, joined to their head by an elbow line, and each department takes its own colour.",
+    "`>` before a name lights that person. A post in brackets, `(Head of marketing)`, or with a cell `vacant` is still to fill and is drawn dashed. Lines at the left edge make separate charts side by side. A wide chart scrolls sideways, and on a phone it becomes an indented list."
+  ]
+}

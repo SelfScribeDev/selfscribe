@@ -1,0 +1,21 @@
+{
+  "name": "cover",
+  "title": "Cover title block",
+  "summary": "The title block at the head of a report or proposal: title, subtitle, details such as author, date and version, and a marking.",
+  "icon": "book-a",
+  "description": [
+    "The first line is the title, and a second line with no colon is the subtitle. Then write one detail a line as Label: value, such as Prepared by: Okafor & Lind or Date: 3 March 2026, with a note after a bar if you like (Version: 1.2 | draft for comment). A short line that starts with confidential, draft, private, internal, public or final, such as Draft for comment, is a marking.",
+    "The title is set large in the document's own heading font and colour, with the subtitle under it in a lighter weight, a short accent rule, and the details as a quiet grid of labels and values. A marking is a small ruled label set apart from the title; confidential and private are in red. A line that says centred sets everything on the centre line with room above and below, for a title page: in print it takes the whole first page when it is the first thing in the document. A line that says banner sets the title on a tinted band with the details in a row beneath.",
+    "Without the plugin the block is its own text: a title, a subtitle and a list of details."
+  ],
+  "examples": [
+    { "title": "A proposal", "body": "Harbour footbridge\nA proposal for the Harbour Trust\nPrepared by: Okafor & Lind\nDate: 3 March 2026\nVersion: 1.2 | draft for comment\nReference: HT-2026-014\nConfidential" },
+    { "title": "A title page of its own", "body": "centred\nAnnual report 2025\nRiverside Community Clinic\nPrepared for: The board of trustees\nPrepared by: Dr Sara Khan, clinical director\nDate: 14 January 2026\nFinal" },
+    { "title": "A policy on a band", "body": "banner\nKit and travel policy\nNorthgate Football Club\nOwner: Club secretary\nApproved: 2 February 2026\nReview due: February 2027\nVersion: 3 | replaces version 2\nInternal" }
+  ],
+  "aliases": ["cover", "title page", "title block", "front page", "report title", "document header", "masthead", "confidential", "version", "prepared by"],
+  "helpBody": [
+    "The first line is the title and a second line with no colon is the subtitle. Then `Label: value` lines are the details: `Prepared by: Okafor & Lind`, `Date: 3 March 2026`, `Version: 1.2 | draft for comment`. A short line such as `Confidential` or `Draft for comment` is a marking, shown as a small ruled label.",
+    "A line that says `centred` makes a title page, which in print takes the whole first page. A line that says `banner` sets the title on a tinted band with the details in a row beneath."
+  ]
+}

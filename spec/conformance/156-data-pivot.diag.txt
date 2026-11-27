@@ -1,0 +1,4 @@
+warning 26:36 'across' fills its columns with one total: the first is used
+warning 29:44 unknown column 'nothing'
+warning 32:36 'across' needs a column
+warning 35:19 'echo' cannot take its records from itself

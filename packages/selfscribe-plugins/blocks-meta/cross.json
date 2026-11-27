@@ -1,0 +1,21 @@
+{
+  "name": "cross",
+  "title": "Punnett square",
+  "summary": "Two parents' genes crossed in a Punnett square, with each child's genes and the share that shows each trait.",
+  "icon": "grid-3x3",
+  "description": [
+    "Write each parent as Name: genes, two letters a gene with the capital dominant: Mother: Bb for one gene, Pea 1: RrYy for two. Bb x Bb on one line gives both parents at once. A line B: brown eyes names what a letter gives.",
+    "The first parent's gametes run across the top and the second's down the side, and each cell holds a child's genes, capital first, tinted by what shows. Under the square each outcome is listed with its share, as 3 in 4 brown eyes, then the genotype ratio. Two genes give a 4 by 4 square. Put > before a trait line to light the children that show it. Parents whose letters do not pair up are named in plain words. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: the two parents and what each letter means."
+  ],
+  "examples": [
+    { "title": "Eye colour", "body": "# Eye colour\nMother: Bb\nFather: Bb\nB: brown eyes\nb: blue eyes" },
+    { "title": "Mendel's peas", "body": "# Seed shape and colour\nPea 1: RrYy\nPea 2: RrYy\nR: round\nr: wrinkled\nY: yellow\ny: green" },
+    { "title": "A test cross", "body": "# Is the black Labrador a carrier?\nBlack dog: Bb\nChocolate dog: bb\nB: black coat\n> b: chocolate coat" }
+  ],
+  "aliases": ["punnett square", "genetics", "cross", "dominant", "recessive", "alleles", "genotype", "phenotype", "inheritance", "dihybrid", "monohybrid"],
+  "helpBody": [
+    "Write each parent as `Mother: Bb`, two letters a gene with the capital dominant, and name what a letter gives with `B: brown eyes`. Two genes, as in `RrYy`, give a 4 by 4 square. `Bb x Bb` on one line gives both parents.",
+    "Under the square each outcome is listed with its share, as `3 in 4 brown eyes`, then the genotype ratio. Put `>` before a trait line to light the children that show it."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "seasons",
+  "title": "Months of the year",
+  "summary": "What happens in which months: sowing and harvest, a financial calendar, a busy season, as rows across twelve months.",
+  "icon": "calendar-days",
+  "description": [
+    "Write one thing a line as What: Feb to Apr. Months can be short or long, in any case. A range may run across the end of the year (Nov to Feb), several go with commas (Mar to Apr, Sep), and all year fills the row. Each thing gets a row under twelve columns headed J F M A M J J A S O N D, with its months filled in its own colour.",
+    "Put > before a name to light that row, and a note after a bar ( | ) to show it at the row's end. A line that says from Apr starts the year at April, for a financial or school year. The month we are in is marked quietly. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a list of things and their months."
+  ],
+  "examples": [
+    { "title": "Growing tomatoes", "body": "# Tomatoes\nSow indoors: Feb to Apr\nPlant out: May to Jun\n> Harvest: Jul to Oct | earlier under glass\nFeed weekly: Jun to Sep\nClear the beds: Nov" },
+    { "title": "A council's year", "body": "# The council's year\nfrom Apr\nSet the budget: Jan to Feb\nCouncil tax bills: Mar\nAccounts closed: Apr to Jun\n> Audit: Jul to Sep | the auditor's letter comes in October\nSpending review: Oct, Jan" },
+    { "title": "When to visit", "body": "# A seaside town\nLifeguards on the beach: May to Sep\nFerry to the island: Apr to Oct\n> Busiest weeks: Jul to Aug | book early\nChristmas market: Dec\nCafés open: all year" }
+  ],
+  "aliases": ["calendar", "months", "seasonal", "planting", "harvest", "fiscal year", "financial year", "school year", "growing guide", "season", "year planner"],
+  "helpBody": [
+    "Write `Harvest: Jul to Oct`, one thing a line, and each gets a row across twelve months with its months filled. A range may wrap the year end (`Nov to Feb`), several go with commas (`Mar to Apr, Sep`), and `all year` fills the row.",
+    "` | ` adds a note at the row's end and `>` before a name lights it. A line that says `from Apr` starts the year at April. `# Title` on the first line is a caption."
+  ]
+}

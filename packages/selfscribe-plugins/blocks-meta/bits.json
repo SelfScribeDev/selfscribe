@@ -1,0 +1,21 @@
+{
+  "name": "bits",
+  "title": "Bit layout",
+  "summary": "The fields of a packet header, file format or record, drawn as a ruled strip with the bit or byte numbers above.",
+  "icon": "grid-3x3",
+  "description": [
+    "Write Name: width, one field a line, in order. Widths are in bits; write 2 bytes or 4 bits to say which. Each field gets its share of a ruled strip, rows of 32 bits, with the place each field begins numbered above, counting from the start of the whole.",
+    "A line that says bytes counts the whole block in bytes, 16 to a row; row 16 or row 8 sets how many go in a row. A field longer than what is left of its row carries on in the next and is drawn open at the break, and many whole rows of one field are drawn as one row that says how many. A width of variable fills the rest of its row with an open end. Add | and a note to put a small note under the name, and put > before a name to light that field. A field too narrow for its name gets a letter, named in a key under the strip. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a list of fields and their widths."
+  ],
+  "examples": [
+    { "title": "The IPv4 header", "body": "# IPv4 header\nVersion: 4\nIHL: 4 | header length in words\nType of service: 8\nTotal length: 16\nIdentification: 16\nFlags: 3\nFragment offset: 13\n> Time to live: 8\nProtocol: 8\nHeader checksum: 16\nSource address: 32\nDestination address: 32" },
+    { "title": "The start of a BMP image file", "body": "# BMP file header\nbytes\nSignature: 2 | the letters BM\nFile size: 4\nReserved: 4\nPixel data offset: 4\nHeader size: 4\nWidth: 4\nHeight: 4\nColour planes: 2\nBits per pixel: 2" },
+    { "title": "A payment record in a fixed-width file", "body": "# One payment, 50 characters\nbytes\nrow 25\nSort code: 6\nAccount number: 8\n> Amount in pence: 11\nDate: 8 | YYYYMMDD\nReference: 17" }
+  ],
+  "aliases": ["bit field", "packet header", "protocol diagram", "register layout", "file format", "byte layout", "record layout", "struct", "fixed width", "header format"],
+  "helpBody": [
+    "Write `Name: width`, one field a line: `Version: 4`, `Length: 2 bytes`. A line that says `bytes` counts in bytes, and `row 16` sets how many go in a row. A field that runs past the end of a row carries on in the next, and `variable` fills the rest of a row.",
+    "Add ` | note` for a small note under the name and put `> ` before a name to light it. Narrow fields get a letter, named in a key under the strip."
+  ]
+}

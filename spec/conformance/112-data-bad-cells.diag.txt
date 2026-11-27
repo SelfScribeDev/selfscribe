@@ -1,0 +1,8 @@
+warning 5:56 unknown type 'numbr'
+warning 6:9 '2026-02-30' is not a date (column 'd')
+warning 6:21 'maybe' is not yes or no (column 'ok')
+warning 6:28 'c' is not one of a, b (column 's')
+warning 6:31 unsafe url 'javascript:alert(1)' (column 'w')
+warning 7:1 record has 9 fields, header has 8
+warning 7:4 'abc' is not a number (column 'n')
+warning 7:9 '2026-02-28T25:00' is not a date (column 'd')

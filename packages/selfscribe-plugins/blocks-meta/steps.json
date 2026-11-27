@@ -1,0 +1,21 @@
+{
+  "name": "steps",
+  "title": "Process steps",
+  "summary": "A process in a few numbered stages drawn across the page, with what happens at each and how far along it is.",
+  "icon": "list-ordered",
+  "description": [
+    "Write one stage a line as Name | what happens, or Name: what happens. A third cell is a time or a length (2 weeks, March), set small above the disc, and so is a second cell that is only a length (Survey | 2 weeks). The stages are drawn left to right as numbered discs joined by a line, each with its name under the disc and what happens under that, sharing the width evenly.",
+    "Put [x] before a stage that is done: its disc is filled with a tick and the line up to it is solid. Put > or [>] before the one under way and it is ringed. Once any stage is marked, the rest are to come and drawn quietly; with no marks every stage is drawn alike. With more than five stages, or on a phone, the stages run down the page with the discs down the left. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a list of stages, one a line."
+  ],
+  "examples": [
+    { "title": "How we work with you", "body": "# How we work with you\n[x] Brief | we agree what is wanted and what it costs | 1 week\n[x] Design | two directions, one round of changes | 2 weeks\n> Build | weekly previews | 6 weeks\nLaunch | we stay for a month after | 1 month" },
+    { "title": "Making a complaint", "body": "# Making a complaint to the council\nTell us | by phone, by email or at the front desk\nWe acknowledge it | within three working days\nWe look into it | a named officer, who may call you\nWe reply | in writing, within twenty working days" },
+    { "title": "A planning application, seven stages", "body": "# 14 Mill Lane: rear extension\n[x] Pre-application advice | 2 weeks\n[x] Drawings and surveys | 5 weeks\n[x] Application submitted\n[>] Consultation | neighbours and the parish council | 3 weeks\nOfficer's report\nDecision | 8 weeks from validation\nBuilding regulations" }
+  ],
+  "aliases": ["steps", "process", "stages", "how it works", "workflow", "progress", "stepper", "phases", "procedure", "onboarding"],
+  "helpBody": [
+    "Write one stage a line as `Name | what happens`, with a third cell for a time if you want one: `Design | two directions | 2 weeks`. The stages are drawn across the page as numbered discs joined by a line.",
+    "Put `[x]` before a stage that is done and `>` or `[>]` before the one under way; once any stage is marked, the rest are drawn quietly as still to come. More than five stages, or a phone, set the stages down the page."
+  ]
+}

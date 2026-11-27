@@ -1,0 +1,21 @@
+{
+  "name": "split",
+  "title": "Split of a whole",
+  "summary": "One whole divided into named shares, drawn as a single bar with a legend of amounts and percentages.",
+  "icon": "chart-column",
+  "description": [
+    "Write Name: amount, one share a line. The shares are worked out from the amounts and drawn side by side in one bar, and the legend under it gives each name, its amount as written and its share of the whole. Amounts are read as people write them: 1,200, 12k, £40, 8 h, 30 min. Every line must use the same kind of amount, and a bare number takes the kind of the others.",
+    "Write an amount as 35% to make it that much of the whole. A line such as of 2400 states the whole, and what the shares do not fill is drawn hatched as what is left. However small a share is, it keeps a sliver of the bar. Add | and a note for a small note beside a name, and put > before a name to light that share. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a list of names and amounts."
+  ],
+  "examples": [
+    { "title": "Where the month's pay goes", "body": "# Where the pay goes\nRent: £900\nFood: £320\n> Travel: £140 | season ticket\nBills: £180\nSavings: £400\nof £2,400" },
+    { "title": "A day on a hospital ward", "body": "# A nurse's twelve-hour shift\nWith patients: 6 h 30 min\nNotes and handover: 2 h\nMedicines round: 1 h 45 min\n> Breaks: 45 min\nof 12 h" },
+    { "title": "How a charity is funded", "body": "# Where the money comes from\nGrants: 35%\nDonations: £13k\nShop: £9k\nEvents: £4k\nof £40k" }
+  ],
+  "aliases": ["share", "breakdown", "proportion", "stacked bar", "budget split", "mix", "composition", "percentage", "where it goes", "pie"],
+  "helpBody": [
+    "Write `Name: amount`, one share a line, and each gets its share of one bar. Write `35%` to make a share that much of the whole, and a line `of 2400` to state the whole: what is not filled is shown as what is left.",
+    "Put `> ` before a name to light that share, and add ` | note` for a small note."
+  ]
+}

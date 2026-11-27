@@ -1,0 +1,21 @@
+{
+  "name": "family",
+  "title": "Family tree",
+  "summary": "A family tree drawn top down: couples side by side, each generation in a row under its parents.",
+  "icon": "network",
+  "description": [
+    "Write one person or one couple a line: a name, with details in brackets after it if you like, and + between two partners. Indent a line under a couple, or under one person, to make it their child; the first name on a child's line is the child, and a partner after + is who they married. Each person becomes a small card, couples are joined by a short line, and a line runs down from each couple to a bar over their children. The tree is laid out so each family sits centred over its children.",
+    "Put > before a name to light that person. A name ending in † or details holding two years, as in (1921 to 2004), show someone who has died. A line that says pedigree draws a medical pedigree instead: a square for a name marked (m), a circle for (f), a diamond when neither is given, filled for a name marked *, and struck through for someone who has died. Someone who married twice is written twice, once with each partner, and the second card has a dashed edge. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: an indented list of who descends from whom."
+  ],
+  "examples": [
+    { "title": "Three generations of a family", "body": "# The Hendersons\nMargaret (1921 to 2004) + Arthur (1919 to 1988)\n  Jean (1946) + Tom\n    Sarah (1972)\n    > David (1975) + Priya\n      Anil (2003)\n  Robert (1949)" },
+    { "title": "A pedigree for a genetic clinic", "body": "# Family history of hearing loss\npedigree\nGeorge (m) * + Edith (f)\n  Alan (m) + Rose (f)\n    Clare (f) *\n    Martin (m)\n  > Helen (f, 1958) * + Ravi (m)\n    Sam (m) *\n    Leela (f)" },
+    { "title": "A royal line", "body": "# Queen Victoria's eldest children\nVictoria (1819 to 1901) + Albert (1819 to 1861)\n  Victoria (1840 to 1901) + Frederick III\n    Wilhelm II (1859 to 1941)\n  Edward VII (1841 to 1910) + Alexandra\n    George V (1865 to 1936)\n  Alice (1843 to 1878) + Louis IV" }
+  ],
+  "aliases": ["family tree", "genealogy", "ancestors", "descendants", "pedigree", "relatives", "lineage", "generations", "heritage", "kin"],
+  "helpBody": [
+    "Write one person or couple a line, as `Jean (1946) + Tom`, and indent their children under them. Details go in brackets after a name. `>` before a name lights that person, and a name ending in `†` or details like `(1921 to 2004)` show someone who has died.",
+    "A line that says `pedigree` draws squares for `(m)`, circles for `(f)` and fills those marked `*`. Someone who married twice is written twice, once with each partner; the second card has a dashed edge. A wide tree scrolls sideways inside its frame."
+  ]
+}

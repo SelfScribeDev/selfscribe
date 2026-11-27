@@ -1,0 +1,4 @@
+/* palette */
+:where(.self-doc, .self-palette) { --accent: crimson; --soft: color-mix(in srgb, var(--accent) 12%, transparent); --sunrise: linear-gradient(90deg, var(--soft), transparent); --glow: linear-gradient(red, blue) }
+/* 141-palette.self:11 */
+.self-r1 { color: var(--accent); background: var(--soft) }

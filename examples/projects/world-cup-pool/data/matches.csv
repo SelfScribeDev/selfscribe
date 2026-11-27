@@ -1,0 +1,15 @@
+id:text required unique,round:choice(Round of 16|Quarter-final|Semi-final|Third place|Final),kickoff,city,home,away,home goals:number min 0,away goals:number min 0,full time:toggle,score = if("home goals" >= 0; concat("home goals"; '–'; "away goals"); 'v'),state = if("full time"; 'Full time'; if("home goals" >= 0; 'Playing'; kickoff))
+M01,Round of 16,Sat 4 July 18:00,Houston,🇧🇷 Brazil,🇯🇵 Japan,2,1,yes
+M02,Round of 16,Sat 4 July 22:00,Philadelphia,🇩🇪 Germany,🇲🇦 Morocco,0,1,yes
+M03,Round of 16,Sun 5 July 21:00,New York New Jersey,🇫🇷 France,🇺🇸 United States,3,1,yes
+M04,Round of 16,Mon 6 July 01:00,Mexico City,🇲🇽 Mexico,🇪🇸 Spain,1,2,yes
+M05,Round of 16,Mon 6 July 20:00,Dallas,🇦🇷 Argentina,🇳🇱 Netherlands,1,1,yes
+M06,Round of 16,Tue 7 July 01:00,Seattle,🇵🇹 Portugal,🇨🇴 Colombia,2,0,yes
+M07,Round of 16,Tue 7 July 17:00,Atlanta,🇺🇾 Uruguay,🇸🇳 Senegal,1,0,yes
+M08,Round of 16,Tue 7 July 21:00,Vancouver,🇭🇷 Croatia,🇨🇦 Canada,2,2,yes
+M09,Quarter-final,Thu 9 July 21:00,Boston,🇧🇷 Brazil,🇲🇦 Morocco,1,0,yes
+M10,Quarter-final,Fri 10 July 21:00,Los Angeles,🇫🇷 France,🇪🇸 Spain,1,2,yes
+M11,Quarter-final,Sat 11 July 22:00,Miami,🇦🇷 Argentina,🇵🇹 Portugal,2,1,yes
+M12,Quarter-final,Sun 12 July 02:00,Kansas City,🇺🇾 Uruguay,🇨🇦 Canada,3,1,yes
+M13,Semi-final,Tue 14 July 20:00,Dallas,🇧🇷 Brazil,🇪🇸 Spain,,,no
+M14,Semi-final,Wed 15 July 20:00,Atlanta,🇦🇷 Argentina,🇺🇾 Uruguay,,,no

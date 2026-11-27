@@ -1,0 +1,24 @@
+[package]
+name = "selfscribe-sync"
+description = "Keeps a folder of documents in step with another place: one engine, a place per kind of storage (D181)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# What a file holds is told by its SHA-256; S3 requests are signed with HMAC-SHA-256.
+sha2 = "0.10"
+hmac = "0.12"
+base64 = "0.22"
+# WebDAV, S3 and Google Drive are HTTP. The same client the desktop app's connectors use.
+ureq = { version = "2", default-features = false, features = ["tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# A sealed place: AES-256 (the block cipher only; the mode, the key and the tag are in
+# sealed.rs, over HMAC-SHA-256).
+aes = "0.8"
+getrandom = "0.2"
+
+[lints]
+workspace = true

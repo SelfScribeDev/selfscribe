@@ -1,0 +1,21 @@
+{
+  "name": "pricing",
+  "title": "Pricing plans",
+  "summary": "Plans side by side as cards: each with its price, who it is for and what it includes, the recommended one raised.",
+  "icon": "panels-top-left",
+  "description": [
+    "Name the plans on the first line, each after a bar: | Starter | *Team | Company. A * before a plan marks the one you recommend. Then write one row a line as Feature: Starter's | Team's | Company's, one cell a plan in the same order. A Price: row is drawn large in the head of each card, the amount large and the words after it small, so £8 a user a month shows £8 big. A For: row (or Best for:, Who:) goes under the plan's name.",
+    "Every other row is a feature listed in each card with its name beside the value: yes becomes a tick and no a quiet dash, and anything else is shown as written. The recommended plan is raised, edged in the accent colour and carries a ribbon that says Recommended; a line label: Most popular changes the word. Put > before a feature to light it, and start a line with => for a note under the cards. A row with too many or too few cells is pointed out. On a phone the cards stack, the recommended one first. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: what each plan costs and includes, row by row."
+  ],
+  "examples": [
+    { "title": "Plans for a booking app", "body": "# Plans for Harbour Books\n| Starter | *Team | Company\nPrice: Free | £8 a user a month | Talk to us\nFor: one person | a team of up to 50 | everyone\nProjects: 3 | unlimited | unlimited\nStorage: 1 GB | 50 GB | as much as you need\nSingle sign-on: no | no | yes\nPriority support: no | yes | yes\n=> Every plan starts with a month free." },
+    { "title": "A gym's memberships", "body": "# Membership at Riverside Fitness\n| Off peak | Anytime | *Anytime plus\nlabel: Best value\nPrice: £22 a month | £34 a month | £41 a month\nBest for: daytime visits | any hour | classes and the pool\nOpening hours: 10am to 4pm | 6am to 11pm | 6am to 11pm\nGroup classes: no | 4 a month | unlimited\n> Pool and sauna: no | no | yes\nGuest passes: no | 1 a month | 3 a month" },
+    { "title": "A consultancy's fixed offers", "body": "# Website review packages\n| Health check | *Full review | Review and rebuild\nPrice: £950 | £2,400 | from £9,500\nWho: small sites | sites that sell | sites starting again\nPages looked at: up to 10 | up to 50 | every page\nWritten report: yes | yes | yes\nWorkshop with your team: no | half a day | two days\nDelivered in: 1 week | 3 weeks | 8 to 10 weeks\n=> Prices exclude VAT." }
+  ],
+  "aliases": ["pricing", "price plans", "pricing table", "tiers", "packages", "subscriptions", "memberships", "offer", "rates", "price list", "plans"],
+  "helpBody": [
+    "Name the plans after bars, `| Starter | *Team | Company`, with `*` on the one you recommend. Then one row a line, `Storage: 1 GB | 50 GB | 1 TB`. A `Price:` row is drawn large at the head of each card and a `For:` row under the plan's name; `yes` and `no` become a tick and a dash.",
+    "The recommended card is raised with a ribbon; `label: Most popular` changes its word. `>` before a row lights it, and `=>` starts a note under the cards. On a phone the cards stack, the recommended one first."
+  ]
+}

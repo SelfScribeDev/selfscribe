@@ -1,0 +1,21 @@
+{
+  "name": "argument",
+  "title": "For and against",
+  "summary": "A claim with the reasons for it and against it, the answers to each, and what follows, in two columns.",
+  "icon": "panels-top-left",
+  "description": [
+    "Write the claim on the first line. Then write one reason a line: because: for a reason for it, but: for a reason against it, and so: for what follows. for: and against: work too, as do + and - at the start of a line and therefore: or =>, and because, but, however and so need no colon. Everything after a bar ( | ) is a small note, such as where the reason comes from.",
+    "Indent a line under a reason to answer it: however: (or but:, -) sets it against that reason, and because: (or +, or no word at all) backs it up. The claim is set on top, the reasons for and against stand in two columns with their answers nested inside them, and what follows is under both. A reason with an answer against it that still stands is shown as answered, and each column says quietly how many of its reasons are still unanswered. On a phone the columns stack. Put > before a line to light it, and a # Title line first for a caption.",
+    "Without the plugin the block is its own text: the claim, then the reasons, one a line."
+  ],
+  "examples": [
+    { "title": "Moving a launch", "body": "# Should the launch move?\nWe should move the launch to May\nbecause: The payments work will not be done in April | two engineers are out\nbecause: May has the trade fair\nbut: Marketing has booked April\n  however: the booking can be moved for £2k\nso: Move it, and pay the fee" },
+    { "title": "A four-day week at the clinic", "body": "# A four-day week at the clinic\nWe should try a four-day week from March\nbecause: Two nurses left last year, citing burnout\nbecause: The pilot in Leeds kept the same hours of cover | their report, June\nbut: Patients want appointments on Fridays\n  however: a rota keeps Fridays open with half the team\nbut: Wages stay the same for fewer hours\nso: Run it for three months, then look at waiting times" },
+    { "title": "A minibus for the club", "body": "# A minibus for the football club\nThe club should buy a minibus\n+ Away games are hard to reach by train\n+ Parents drive every Saturday and are tired of it\n- It costs £18,000\n  however: the council grant covers half\n  because: insurance for young drivers is high\n- Someone has to keep it serviced\n=> Apply for the grant before deciding" }
+  ],
+  "aliases": ["argument", "pros and cons", "for and against", "debate", "reasons", "objections", "rebuttal", "claim", "decision", "case for"],
+  "helpBody": [
+    "Write the claim first, then `because:` for a reason for it, `but:` for a reason against and `so:` for what follows. `+`, `-` and `=>` work too, and a note goes after ` | `.",
+    "Indent a line under a reason to answer it: `however:` sets it against the reason, `because:` backs it up. Each column counts the reasons that still stand unanswered."
+  ]
+}

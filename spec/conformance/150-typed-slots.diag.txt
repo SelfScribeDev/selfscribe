@@ -1,0 +1,3 @@
+warning 5:1 no digit slot in pattern
+warning 9:1 no digit slot in pattern
+warning 11:1 url needs a word rule with a slot

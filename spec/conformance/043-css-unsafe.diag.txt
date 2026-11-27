@@ -1,0 +1,2 @@
+warning 2:1 unsafe css dropped: 'background: url(http://x/y.png)'
+warning 3:1 unsafe css dropped: '@import "x"'

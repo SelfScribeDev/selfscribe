@@ -1,0 +1,30 @@
+{
+  "name": "arc",
+  "title": "Arc",
+  "summary": "One smooth curve over named beats, for the shape of something that rises and falls: a story, a season, a week of training.",
+  "icon": "activity",
+  "description": [
+    "Write one beat a line, in order, as Beat: height. The heights can be any numbers: the lowest beat sits near the floor and the highest near the top. A smooth curve runs through a dot on every beat, with a soft fill under it, and each beat is named under the line. The curve never bends higher than the highest beat or lower than the lowest.",
+    "Put > before a name to light that beat, with a larger dot and its name in bold, and add | and a note to set it small under the name. With six beats or more the names take two rows by turns, so neighbours never run into each other, and a long name wraps. Pointing at a dot shows its number. End with a line that starts => for a conclusion. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a list of beats and how high each one goes."
+  ],
+  "examples": [
+    {
+      "title": "The shape of a story",
+      "body": "# The shape of the story\nOrdinary world: 2\nThe call: 4\nTrials: 6\n> The ordeal: 9 | the darkest hour\nThe road back: 5\nHome, changed: 3"
+    },
+    {
+      "title": "A week of training",
+      "body": "# Training load before the half marathon\nMonday: 30 | easy run\nTuesday: 65 | intervals\nWednesday: 20\nThursday: 55\nFriday: 0 | rest\n> Saturday: 90 | long run\nSunday: 25"
+    },
+    {
+      "title": "A new idea, as people see it",
+      "body": "# How a new idea is seen\nFirst news: 2\nEveryone talks about it: 9\nDisappointment: 3\nQuiet work: 4\n=> Most of the value comes after the noise has gone."
+    }
+  ],
+  "aliases": ["story arc", "plot shape", "tension", "hype cycle", "curve", "rise and fall", "training load", "mood", "energy over time", "narrative"],
+  "helpBody": [
+    "Write `Beat: height` one a line, in order. A smooth curve runs through a dot on every beat, scaled from the lowest height to the highest, and each beat is named under the line.",
+    "Put `>` before a name to light it, add ` | note` for a small note under the name, and end with `=> ` for a conclusion. A `# Title` line first is a caption."
+  ]
+}

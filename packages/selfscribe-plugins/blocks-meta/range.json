@@ -1,0 +1,21 @@
+{
+  "name": "range",
+  "title": "Value in range",
+  "summary": "Values against their bands, such as a blood test against the normal range, with the band each falls in named and coloured.",
+  "icon": "activity",
+  "description": [
+    "Write Measure: value | band | band, one measure a line. A band is a name and where it runs: normal 3.5 to 5.1, low < 3.5, high > 5.1 (below, under, above, over and from work too, and 3.5-5.1 is a band with no name). Each measure gets a row with a track coloured by its bands, a pin at the value, and the value with the name of the band it falls in.",
+    "Put + , ~ or - and a space before a band to mark it good, a warning or bad. Left unmarked, the middle band is good, the ones beside it are warnings and any further out are bad. Each track is scaled to its own bands, so measures in different units sit one under another. A last cell that is not a band is a small note, and > before a name lights that row. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: each measure, its value and its bands."
+  ],
+  "examples": [
+    { "title": "A blood test", "body": "# Blood test, 3 March\nPotassium: 5.9 mmol/L | low < 3.5 | normal 3.5 to 5.1 | high > 5.1\nSodium: 139 mmol/L | low < 135 | normal 135 to 145 | high > 145\n> Glucose, fasting: 6.4 mmol/L | normal 3.9 to 5.5 | ~ raised 5.6 to 6.9 | - diabetic > 7 | before breakfast" },
+    { "title": "A machined part against its tolerance", "body": "# Shaft, batch 14\nDiameter: 24.97 mm | - undersize < 24.95 | + in tolerance 24.95 to 25.05 | - oversize > 25.05\nLength: 120.3 mm | - short < 119.8 | + in tolerance 119.8 to 120.2 | - long > 120.2" },
+    { "title": "A weather station's morning", "body": "# Garden station, 7 am\nTemperature: -2 °C | - frost < 0 | + mild 0 to 20 | ~ hot > 20\nHumidity: 82% | ~ dry < 30 | + comfortable 30 to 60 | ~ damp > 60\nWind: 14 mph | + calm < 8 | + breezy 8 to 24 | - gale > 24" }
+  ],
+  "aliases": ["reference range", "normal range", "blood test", "tolerance", "threshold", "bands", "within limits", "lab results", "health check", "target range"],
+  "helpBody": [
+    "Write `Measure: value | band | band`, as `Potassium: 5.9 | low < 3.5 | normal 3.5 to 5.1 | high > 5.1`. Each measure gets a banded track with a pin at the value, and the band it falls in is named beside it.",
+    "Put `+`, `~` or `-` and a space before a band to mark it good, a warning or bad; otherwise the middle band is good and the outer ones are warnings. A last cell that is not a band is a note, and `> ` before a name lights that row."
+  ]
+}

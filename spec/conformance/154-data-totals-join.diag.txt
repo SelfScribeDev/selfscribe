@@ -1,0 +1,1 @@
+warning 29:18 unknown column 'price' (column 'cost')

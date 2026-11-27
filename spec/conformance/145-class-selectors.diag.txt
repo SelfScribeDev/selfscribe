@@ -1,0 +1,7 @@
+warning 13:23 unsafe css dropped: 'content: "\203A"'
+warning 14:8 class 'card': after the name only an element (h3, > p) and ::before, ::after, ::marker, :hover, :first-child, :last-child or :nth-child() may follow
+warning 15:8 class 'card': after the name only an element (h3, > p) and ::before, ::after, ::marker, :hover, :first-child, :last-child or :nth-child() may follow
+warning 16:8 class 'card': after the name only ::before, ::after, ::marker, :hover, :first-child, :last-child or :nth-child() may follow
+warning 17:8 class 'card': after the name only ::before, ::after, ::marker, :hover, :first-child, :last-child or :nth-child() may follow
+warning 18:8 class 'card': after the name only an element (h3, > p) and ::before, ::after, ::marker, :hover, :first-child, :last-child or :nth-child() may follow
+warning 19:8 class name 'card,': use letters, digits, - and _, starting with a letter

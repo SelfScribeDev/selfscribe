@@ -1,0 +1,88 @@
+# Builds and tests the open parts of Selfscribe: the engine, the packages, the website and the
+# plugin starter. The app's installers are built elsewhere and published to this repository's
+# Releases.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WASM_BINDGEN: 0.2.127
+  # github.com/WebAssembly/binaryen releases: version_N
+  BINARYEN: '119'
+
+jobs:
+  engine:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: 'clippy, rustfmt' }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: engine }
+      - run: cargo fmt --all --check
+        working-directory: engine
+      - run: cargo test --workspace
+        working-directory: engine
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+        working-directory: engine
+      # Random rules and documents for 60 s: no parse may panic, hang or point outside its text.
+      - run: cargo test -p selfscribe-conformance --release -- --ignored fuzz_smoke
+        working-directory: engine
+        env: { SELFSCRIBE_FUZZ_SECS: '60' }
+
+  packages-and-site:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: wasm32-unknown-unknown }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: engine }
+      - run: cargo install wasm-bindgen-cli --version ${{ env.WASM_BINDGEN }} --locked
+      # A current wasm-opt: Ubuntu's own binaryen package writes an engine whose table cannot grow.
+      - name: wasm-opt (binaryen ${{ env.BINARYEN }})
+        run: |
+          curl -fsSL "https://github.com/WebAssembly/binaryen/releases/download/version_${BINARYEN}/binaryen-version_${BINARYEN}-x86_64-linux.tar.gz" | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/binaryen-version_${BINARYEN}/bin" >> "$GITHUB_PATH"
+      - run: pnpm install --frozen-lockfile
+      # The engine as WebAssembly, then every package.
+      - run: pnpm --filter "./packages/**" build
+      - run: pnpm --filter selfscribe size
+      - run: pnpm -r typecheck
+      # The Rust runner's results (engine/target/conformance-rust.json), which the JS runner
+      # must equal byte for byte.
+      - run: cargo test -p selfscribe-conformance --test conformance
+        working-directory: engine
+      # Vitest for the packages; the website is built and its node tests run.
+      - run: pnpm -r test
+
+  # The plugin starter and the map example build and pass their tests, as someone copying them would.
+  plugin-examples:
+    runs-on: ubuntu-22.04
+    strategy:
+      matrix:
+        dir: [tools/plugin-starter, tools/plugin-examples/map]
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build

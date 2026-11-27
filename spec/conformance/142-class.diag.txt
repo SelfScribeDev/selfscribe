@@ -1,0 +1,4 @@
+warning 8:7 class 'self-x': names starting with self- belong to Selfscribe
+warning 9:7 class 'cm-line': names starting with cm- belong to the editor
+warning 10:7 class 'quiet' has no { css }
+warning 11:12 unsafe css dropped: 'background: url(x.png)'

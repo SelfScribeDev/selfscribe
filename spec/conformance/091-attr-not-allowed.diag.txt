@@ -1,0 +1,2 @@
+warning 2:1 attribute 'onclick' is not allowed
+warning 2:1 attribute 'Title' is not allowed

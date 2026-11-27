@@ -1,0 +1,7 @@
+packages:
+  - "packages/selfscribe"
+  - "packages/selfscribe-cm6"
+  - "packages/selfscribe-plugins"
+  - "packages/selfscribe-embed"
+  - "packages/selfscribe-fs"
+  - "apps/site"

@@ -1,0 +1,4 @@
+warning 12:73 unknown source 'people'
+warning 14:6 'Nobody Inc' is not one of Harbour Co, Tide Ltd (column 'client')
+warning 18:1 unknown source 'nowhere'
+warning 18:25 unknown column 'phone'

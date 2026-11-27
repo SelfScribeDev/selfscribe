@@ -1,0 +1,21 @@
+{
+  "name": "formation",
+  "title": "Team formation",
+  "summary": "Players placed on a pitch or court, line by line from the goal to the front, numbered and named.",
+  "icon": "grid-3x3",
+  "description": [
+    "Name the sport on the first line, football, basketball or hockey, and the shape if you like: football 4-3-3. Then write one line of players a line, from the back to the front with the goalkeeper first, the players split by a bar: 2 Lindqvist | 3 Marsh | 5 Adeyemi. The number is optional. Players in a line are spread evenly across the pitch, and the lines are spread from your goal at the bottom to the front.",
+    "Put > before a player to light them. A line that says against, with a name and a shape if you like (against Rovers 4-4-2), starts the other side, drawn in the other half facing yours in another colour. When the shape and the lines disagree, the block says so under the pitch. Other sports, such as netball or rugby, are placed on a plain ground for now. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: the team sheet, line by line."
+  ],
+  "examples": [
+    { "title": "A Sunday league side", "body": "# How we line up\nfootball 4-3-3\n1 Okafor\n2 Lindqvist | 3 Marsh | 5 Adeyemi | 6 Barros\n8 Nakata | 4 Silva | 10 Rowe\n7 Ito | > 9 Hartmann | 11 Diallo" },
+    { "title": "A basketball five against a zone", "body": "# Against their 2-3 zone\nbasketball\n3 Moreno | 11 Achebe\n> 23 Kowalski\n7 Duarte | 15 Lindgren\nagainst Harbour Hawks\n5 Peters | 9 Ngata | 14 Ruiz\n4 Brandt | 12 Osei" },
+    { "title": "A hockey club's first eleven", "body": "# Saturday's first eleven\nhockey 3-4-3\n1 Fairweather\n4 Cole | 5 Ahmed | 6 Rees\n7 Patel | 8 O'Neill | 10 Grant | 11 Shaw\n9 Bell | > 12 Kaur | 14 Doyle" }
+  ],
+  "aliases": ["formation", "line-up", "team sheet", "football pitch", "soccer", "basketball court", "hockey", "tactics", "starting eleven", "positions"],
+  "helpBody": [
+    "Name the sport and the shape on the first line, as `football 4-3-3`, then one line of players a line from the goalkeeper forwards, split by bars: `8 Nakata | 4 Silva | 10 Rowe`. Football, basketball and hockey have their markings drawn; other sports use a plain ground.",
+    "`>` before a player lights them. A line `against Rovers 4-4-2` starts the other side, drawn in the other half. The pitch stands upright with your goal at the bottom, on a phone and on a page alike."
+  ]
+}

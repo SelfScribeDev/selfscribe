@@ -1,0 +1,21 @@
+{
+  "name": "odds",
+  "title": "Decision odds",
+  "summary": "Choices, what may happen on each with its chance and payoff, and what each choice is worth on average.",
+  "icon": "share-2",
+  "description": [
+    "Write each choice on a line at the left. Under it, indented, write what may happen: a name, its chance and, after a colon, its payoff, as Sells well 30%: +400k. A chance can be 30%, 0.3 or 3 in 10, and can also follow the colon (Sells well: 30% | +400k). One outcome with no chance takes what the others leave. An outcome can have outcomes of its own indented under it. A choice with a sure payoff is written Do nothing: 0, and a payoff on a line with outcomes under it is added to theirs, as a cost paid first.",
+    "The tree is drawn in the flow of the text on a thin rail: a square for each choice, a circle where chance decides, and a small arrowhead where a branch ends. The chances, payoffs and what each choice is worth on average stand in columns at the right. The choice worth most is marked best and named in a line under the tree. Chances under one point that do not add up to 100% are named in plain words, and the rest is still worked out. Put > before a line to light it, write your own verdict on a line starting =>, and put a # Title line first for a caption.",
+    "Without the plugin the block is its own text: an indented list of choices, chances and payoffs."
+  ],
+  "examples": [
+    { "title": "Launch the cider now or wait", "body": "# Launch the cider now, or wait a year\nLaunch now\n  Sells well 30%: +400k\n  Sells poorly 70%: -100k\nWait a year\n  Sells well 60%: +250k\n  Sells poorly: -50k" },
+    { "title": "A second shop", "body": "# Open a second shop?\nOpen in the high street: -£20k | the fit-out\n  Planning granted 3 in 4\n    Busy 40%: +£90k\n    Quiet: +£10k\n  Refused 25%: £0\nStay as we are: +£5k\n=> Apply, and keep the fit-out small until planning is through." },
+    { "title": "Settle or go to court", "body": "# The boundary dispute\nSettle now: -£8,000\nGo to court: -£3,000 | our own costs\n  Win 55%: £0\n  Lose 45%: -£15,000" }
+  ],
+  "aliases": ["decision tree", "expected value", "odds", "chance", "probability", "risk", "payoff", "gamble", "should we", "options"],
+  "helpBody": [
+    "Write each choice at the left and what may happen under it, indented, as `Sells well 30%: +400k`. A chance can be `30%`, `0.3` or `3 in 10`, and one outcome with no chance takes what the others leave. Outcomes can have outcomes of their own under them.",
+    "Each choice shows what it is worth on average, and the best is marked and named underneath. Chances that do not add up to 100% are named in plain words. `Do nothing: 0` is a sure payoff, and a line starting `=>` is your own verdict."
+  ]
+}

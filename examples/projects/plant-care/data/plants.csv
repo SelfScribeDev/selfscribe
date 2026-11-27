@@ -1,0 +1,13 @@
+name:text required unique,room:choice(Living room|Kitchen|Bedroom|Bathroom|Hallway|Office),light:choice(bright|medium|low),water every:number default 7,last watered:date default today,notes,next due:date = "last watered" + "water every"
+Monstera deliciosa,Living room,medium,7,2026-11-19,Wipe the leaves once a month
+Calathea orbifolia,Bathroom,low,4,2026-11-21,Rainwater or filtered water; the leaves curl when it is dry
+Fiddle-leaf fig,Living room,bright,10,2026-11-18,Turn it a quarter at each watering
+Snake plant,Bedroom,low,21,2026-11-10,Let the soil dry right out
+Marble Queen pothos,Office,medium,7,2026-11-20,Trim the long stems in spring
+Peace lily,Hallway,low,5,2026-11-20,Droops when thirsty and stands up again within the hour
+Boston fern,Bathroom,medium,3,2026-11-23,Mist it on dry days
+Aloe vera,Kitchen,bright,14,2026-11-15,Water at the edge of the pot
+ZZ plant,Office,low,18,2026-11-12,
+String of pearls,Kitchen,bright,10,2026-11-14,Water from below for ten minutes
+Bird of paradise,Living room,bright,7,2026-11-22,Repot in April
+Chinese money plant,Bedroom,medium,7,2026-11-19,Pups to give away at the base

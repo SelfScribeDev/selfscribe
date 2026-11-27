@@ -1,0 +1,40 @@
+<div class="self-view self-view-board" data-self-plugin="view">
+<div class="self-board">
+<section class="self-board-col" data-value="todo"><p class="self-group-title">todo <span class="self-count">2</span></p>
+<article class="self-card"><p class="self-card-title">Tests</p><dl><dt>hours</dt><dd>3</dd></dl></article>
+<article class="self-card"><p class="self-card-title">Docs</p><dl><dt>owner</dt><dd>Bo</dd></dl></article>
+</section>
+<section class="self-board-col" data-value="doing"><p class="self-group-title">doing <span class="self-count">1</span></p>
+<article class="self-card"><p class="self-card-title">Spec</p><dl><dt>owner</dt><dd>Ada</dd><dt>hours</dt><dd>5</dd></dl></article>
+</section>
+<section class="self-board-col" data-value="done"><p class="self-group-title">done <span class="self-count">0</span></p></section>
+</div>
+<script type="application/json" class="self-view-data">{"source":{"name":"tasks","file":null,"format":"csv","body":[51,162],"view":[28,50]},"columns":[{"name":"title","type":"text"},{"name":"status","type":"choice","choices":["todo","doing","done"]},{"name":"owner","type":"text"},{"name":"hours","type":"number"}],"records":[[110,129,"Spec","doing","Ada","5"],[130,146,"Tests","todo","","3"],[147,162,"Docs","todo","Bo",""]],"view":{"kind":"board","by":"status","group":null,"sort":[],"filter":[],"columns":["title","status","owner","hours"],"page":null,"search":null,"totals":[],"title":null}}</script>
+</div>
+<div class="self-view self-view-cards" data-self-plugin="view">
+<div class="self-group"><p class="self-group-title">Ada <span class="self-count">1</span></p><div class="self-cards">
+<article class="self-card"><p class="self-card-title">Spec</p><dl><dt>owner</dt><dd>Ada</dd><dt>hours</dt><dd>5</dd></dl></article>
+</div></div>
+<div class="self-group"><p class="self-group-title">Bo <span class="self-count">1</span></p><div class="self-cards">
+<article class="self-card"><p class="self-card-title">Docs</p><dl><dt>owner</dt><dd>Bo</dd></dl></article>
+</div></div>
+<div class="self-group"><p class="self-group-title">(none) <span class="self-count">1</span></p><div class="self-cards">
+<article class="self-card"><p class="self-card-title">Tests</p><dl><dt>hours</dt><dd>3</dd></dl></article>
+</div></div>
+<script type="application/json" class="self-view-data">{"source":{"name":"tasks","file":null,"format":"csv","body":[51,162],"view":[168,228]},"columns":[{"name":"title","type":"text"},{"name":"status","type":"choice","choices":["todo","doing","done"]},{"name":"owner","type":"text"},{"name":"hours","type":"number"}],"records":[[110,129,"Spec","doing","Ada","5"],[130,146,"Tests","todo","","3"],[147,162,"Docs","todo","Bo",""]],"view":{"kind":"cards","by":null,"group":"owner","sort":[],"filter":[],"columns":["title","owner","hours"],"page":null,"search":null,"totals":[],"title":null}}</script>
+</div>
+<div class="self-view self-view-board" data-self-plugin="view">
+<div class="self-board">
+<section class="self-board-col" data-value="Ada"><p class="self-group-title">Ada <span class="self-count">1</span></p>
+<article class="self-card"><p class="self-card-title">Spec</p><dl><dt>status</dt><dd><span class="self-chip">doing</span></dd><dt>hours</dt><dd>5</dd></dl></article>
+</section>
+<section class="self-board-col" data-value="Bo"><p class="self-group-title">Bo <span class="self-count">1</span></p>
+<article class="self-card"><p class="self-card-title">Docs</p><dl><dt>status</dt><dd><span class="self-chip">todo</span></dd></dl></article>
+</section>
+<section class="self-board-col" data-value=""><p class="self-group-title">(none) <span class="self-count">1</span></p>
+<article class="self-card"><p class="self-card-title">Tests</p><dl><dt>status</dt><dd><span class="self-chip">todo</span></dd><dt>hours</dt><dd>3</dd></dl></article>
+</section>
+</div>
+<p class="self-view-totals">avg hours 4 · 3 records</p>
+<script type="application/json" class="self-view-data">{"source":{"name":"tasks","file":null,"format":"csv","body":[51,162],"view":[229,274]},"columns":[{"name":"title","type":"text"},{"name":"status","type":"choice","choices":["todo","doing","done"]},{"name":"owner","type":"text"},{"name":"hours","type":"number"}],"records":[[110,129,"Spec","doing","Ada","5"],[130,146,"Tests","todo","","3"],[147,162,"Docs","todo","Bo",""]],"view":{"kind":"board","by":"owner","group":null,"sort":[],"filter":[],"columns":["title","status","owner","hours"],"page":null,"search":null,"totals":[["avg","hours"],["count",null]],"title":null}}</script>
+</div>

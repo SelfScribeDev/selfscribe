@@ -1,0 +1,5 @@
+warning 6:3 palette name 'Bad': use lower-case letters, digits and -, starting with a letter
+warning 7:3 palette 'glow': a dark value works for colours only; make the gradient from palette colours instead
+warning 8:3 palette 'empty' has no value
+warning 9:3 palette 'ui-fg': names starting with ui- belong to the editor
+info 10:10 palette 'accent' replaces an entry with a dark shade (141-palette.self line 2); add `dark COLOUR` to keep one for dark pages

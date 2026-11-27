@@ -1,0 +1,14 @@
+target/
+node_modules/
+dist/
+*.wasm
+!spec/**
+.selfscribe/
+pkg/
+.DS_Store
+packages/*/wasm/
+test-results/
+playwright-report/
+*.local.*
+.env
+.env.*

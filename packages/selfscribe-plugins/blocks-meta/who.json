@@ -1,0 +1,21 @@
+{
+  "name": "who",
+  "title": "Who does what",
+  "summary": "Tasks against people with each person's part as a lettered badge, flagging tasks no one does or two people sign off.",
+  "icon": "grid-3x3",
+  "description": [
+    "Name the people on the first line, each after a bar: | Ana | Ben | Chloe. Then write one task a line as Task: does | signs off | told, one cell a person in the same order. A part is a letter, R, A, C or I, or the plain words does, signs off, asked and told (owns, approves, consulted and informed work too). A dash or an empty cell is no part.",
+    "Each part is drawn as a small coloured badge with its letter, and a legend under the grid says what the letters mean. A cell that starts with a person's name, as in Ben signs off, goes to that person wherever it stands, and one person can have two parts (does, signs off). A task that no one does, or that more than one person signs off, is flagged under its name. Put > before a task to light it. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: who does what, task by task."
+  ],
+  "examples": [
+    { "title": "Launching a new menu", "body": "# Launching the spring menu\n| Ana | Ben | Chloe | Dev\nWrite the dishes: does | signs off | asked | told\nPrice the menu: asked | does, signs off | - | told\nOrder the produce: told | signs off | does | -\n> Print the menu cards: - | signs off | told | does\nTrain the floor staff: does | told | asked | does" },
+    { "title": "A clinic audit in letters", "body": "# Hand hygiene audit\n| Practice manager | Lead nurse | GP partner | Reception\nPlan the audit: R | A | C | I\nWatch and record: - | R | - | -\nWrite the report: R | C | A | -\nShare the results: R | I | A | I" },
+    { "title": "Spotting a gap", "body": "# Club kit order\n| Sara | Tom | Priya\nChoose the design: asked | signs off | signs off\nCollect sizes: does | told | -\nPay the supplier: - | signs off | told" }
+  ],
+  "aliases": ["raci", "responsibility matrix", "responsibility grid", "who does what", "roles", "accountable", "owners", "rasci", "duties", "task owners"],
+  "helpBody": [
+    "Name the people on the first line, each after a bar: `| Ana | Ben | Chloe`. Then write `Task: R | A | C`, or more readably `Task: does | signs off | told`, one cell a person. `asked` (or `C`) is someone consulted before, and `told` (or `I`) someone informed after. A dash or an empty cell is no part.",
+    "A cell that starts with a name, as in `Ben signs off`, goes to that person. A task that no one does, or that two people sign off, is flagged under its name."
+  ]
+}

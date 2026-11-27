@@ -1,0 +1,3 @@
+error 10:1 word pattern needs a literal
+error 11:1 word pattern cannot contain the digit slot
+error 12:1 word pattern has at most two slots

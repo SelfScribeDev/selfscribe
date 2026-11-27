@@ -1,0 +1,3 @@
+warning 2:1 unsafe css dropped: 'a: expression(1)'
+warning 2:1 unsafe css dropped: 'b: x\9'
+warning 2:1 unsafe css dropped: 'c: 1<2'

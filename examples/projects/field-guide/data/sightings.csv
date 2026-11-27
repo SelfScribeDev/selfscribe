@@ -1,0 +1,14 @@
+date:date,species:choice(Grey heron|Kingfisher|Banded demoiselle|Otter|Marsh marigold),place,count:number,who,lat:number,lng:number
+2026-02-14,Grey heron,Millbrook weir,2,Priya,52.0712,-2.7184
+2026-03-02,Marsh marigold,Meadow drain,40,Tom,52.0668,-2.7121
+2026-03-21,Kingfisher,Mill pond outflow,1,Priya,52.0745,-2.7233
+2026-04-07,Grey heron,Footbridge,2,Ellis,52.0690,-2.7150
+2026-04-19,Otter,Below the pump house,1,Tom,52.0731,-2.7206
+2026-05-03,Kingfisher,Mill pond outflow,2,Ana,52.0746,-2.7230
+2026-05-30,Banded demoiselle,Meadow gate,14,Ellis,52.0675,-2.7132
+2026-06-18,Banded demoiselle,Meadow gate,62,Ana,52.0674,-2.7135
+2026-06-22,Grey heron,Millbrook weir,1,Priya,52.0711,-2.7186
+2026-07-09,Kingfisher,Below the pump house,3,Tom,52.0729,-2.7209
+2026-07-15,Banded demoiselle,Footbridge,27,Priya,52.0691,-2.7148
+2026-08-04,Otter,Millbrook weir,2,Ellis,52.0713,-2.7181
+2026-08-26,Kingfisher,Footbridge,1,Ana,52.0689,-2.7152

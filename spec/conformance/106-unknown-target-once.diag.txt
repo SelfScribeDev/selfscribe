@@ -1,0 +1,2 @@
+warning 2:1 unknown target 'shout'
+warning 3:1 unknown target 'blink'

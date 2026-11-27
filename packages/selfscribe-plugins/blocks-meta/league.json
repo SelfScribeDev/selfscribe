@@ -1,0 +1,21 @@
+{
+  "name": "league",
+  "title": "League table",
+  "summary": "A league or group table worked out from the results: points, goals and form for each team, and the matches still to play.",
+  "icon": "trophy",
+  "description": [
+    "Write one match a line: Ravens 3 - 1 Otters once played, Herons - Ravens (or Herons v Ravens) before. The table works itself out from the results: played, won, drawn, lost, goals for and against, the difference, points, and each team's last five results as small W, D and L marks. The matches still to play are listed under it, with any note after a bar, such as the date: Herons - Ravens | 4 Dec.",
+    "Lines of their own change how it is worked out. points 3 1 0 gives the points for a win, a draw and a loss. top 2 marks the places that go through, and bottom 1 the places that go down. Teams level on points are split by goal difference, then goals for, then the matches between them, then their names. A line tie-break head-to-head, goal difference, goals for puts them in another order. Put > before a team's name anywhere and its row is lit.",
+    "A # line starts a group, so one block can hold every group of a tournament, each with its own table. Team names can have spaces and flags in them. Without the plugin the block is its own text: the results, in order."
+  ],
+  "examples": [
+    { "title": "A five-a-side league", "body": "# Thursday five-a-side\nRavens 3 - 1 Otters\nFoxes 2 - 2 Herons\nRavens 1 - 0 Foxes\nOtters 4 - 2 > Herons\nHerons - Ravens | 4 Dec\nOtters - Foxes | 4 Dec\ntop 2" },
+    { "title": "A World Cup group", "body": "# Group A\n🇲🇽 Mexico 2 - 1 🇿🇦 South Africa\n🇰🇷 Korea Republic 0 - 0 🇨🇿 Czechia\n🇲🇽 Mexico - 🇰🇷 Korea Republic | 18 June, Guadalajara\n🇿🇦 South Africa - 🇨🇿 Czechia | 18 June, Atlanta\ntop 2" },
+    { "title": "Darts night, two groups", "body": "points 2 0 0\ntie-break head-to-head, goal difference\n# Group one\nSam 3 - 1 Jo\nPriya 3 - 2 Sam\nJo 3 - 0 Dev\nDev 1 - 3 Priya\n# Group two\nAsha 3 - 2 Tom\nTom 3 - 1 Mo\nMo - Asha\ntop 1" }
+  ],
+  "aliases": ["league", "league table", "standings", "group table", "group stage", "round robin", "points table", "results", "five-a-side", "darts", "ladder", "world cup", "tournament"],
+  "helpBody": [
+    "Write one match a line: `Ravens 3 - 1 Otters` once played, `Herons - Ravens` or `Herons v Ravens` before, with a note after a bar if you like (`| 4 Dec`). The table works out played, won, drawn, lost, goals, the difference, points and the last five results, and lists the matches still to play under it.",
+    "`points 3 1 0` sets the points for a win, a draw and a loss. `top 2` marks the places that go through and `bottom 1` the places that go down. Level teams are split by goal difference, goals for, the matches between them and then their names. Write `tie-break head-to-head, goal difference` to change the order. A `#` line starts a group, and `>` before a team lights its row."
+  ]
+}

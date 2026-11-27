@@ -1,0 +1,21 @@
+{
+  "name": "formula",
+  "title": "Formula to try",
+  "summary": "A formula with each name given a value, worked out on the page, with a field for each value to try others.",
+  "icon": "sigma",
+  "description": [
+    "Write the formula on a line of its own as result = expression, with names, numbers, + - * / ^ and brackets (× ÷ and · work too). Then give each name its value on a line, as Name: amount, with a note after a bar ( | ). Write amounts as you would anywhere: 12,000, 2.5%, £40, 12k, 3 kg. Names can be several words, and their case does not matter.",
+    "The formula is set large with each name in its own colour, and under it each value has a card with a field, its unit beside the field and its note under it. The result is shown under the cards in the currency of the money in it, with thousands separated. Change a field and the result is worked out again at once; nothing is written into your text, and As written puts every value back. A later formula can use an earlier result, as profit = revenue - costs. Put > before a name to light its card. A name with no value, or a value no formula uses, is named under the block in plain words. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: the formula, then what each name stands for."
+  ],
+  "examples": [
+    { "title": "A month at the shop", "body": "# What the shop takes in a month\nrevenue = visitors × conversion × price\nvisitors: 12,000 | people a month\nconversion: 2.5% | of visitors buy\nprice: £40 | the average order" },
+    { "title": "A bakery's break-even", "body": "# Loaves a week to break even\nloaves = fixed costs ÷ (price - cost per loaf)\nfixed costs: £1,800 | rent, wages and the oven\nprice: £3.20 | a large white\ncost per loaf: £1.10 | flour, butter and power" },
+    { "title": "A cycling club's season", "body": "# The club's season\nincome = members × fee + sponsors\ncosts = races × entry + kit\nleft over = income - costs\nmembers: 64\nfee: £45 | a year\nsponsors: £1,200\nraces: 18\nentry: £60 | for the team\nkit: £900" }
+  ],
+  "aliases": ["formula", "equation", "what if", "calculator", "variables", "model", "break even", "worked example", "try values", "sum"],
+  "helpBody": [
+    "Write the formula as `revenue = visitors × conversion × price`, then one value a line as `visitors: 12,000 | people a month`. Amounts can be `2.5%`, `£40` or `12k`, and a later formula can use an earlier result: `profit = revenue - costs`.",
+    "Each value gets a field: change it and the result is worked out again, without touching the text. `As written` puts the values back. Put `>` before a name to light it."
+  ]
+}

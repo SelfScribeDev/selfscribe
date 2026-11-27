@@ -1,0 +1,1 @@
+warning 12:12 'x' is not one of Ada, Bo (column 'about')

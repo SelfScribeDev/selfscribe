@@ -1,0 +1,10 @@
+/* 142-class.self:2 */
+:where(.self-doc, .self-palette) .pill { padding: 0.1em 0.5em; border-radius: 99px }
+/* 142-class.self:7 */
+:where(.self-doc, .self-palette) .tag { color: navy }
+/* 142-class.self:6 */
+:where(.self-doc, .self-palette) .list { list-style: square }
+/* 142-class.self:11 */
+:where(.self-doc, .self-palette) .bad { color: gray }
+/* 142-class.self:4 */
+.self-r1 { color: orange }

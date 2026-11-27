@@ -1,0 +1,28 @@
+[package]
+name = "selfscribe-plugins"
+description = "Built-in Selfscribe plugin targets: emoji, csv/tsv, var, include, mermaid and math markers, data and views, footnotes, citations, equations, glossary and progress."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["emoji", "csv", "var", "include", "mermaid", "math", "data", "notes", "cite", "equation", "glossary", "progress"]
+emoji = []
+csv = []
+var = []
+include = []
+mermaid = []
+math = []
+data = []
+notes = []
+cite = ["data"]
+equation = []
+glossary = []
+progress = []
+
+[dependencies]
+selfscribe-core = { path = "../selfscribe-core" }
+
+[lints]
+workspace = true

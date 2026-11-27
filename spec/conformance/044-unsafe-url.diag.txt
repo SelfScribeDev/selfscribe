@@ -1,0 +1,5 @@
+warning 5:1 unsafe url dropped
+warning 5:19 unsafe url dropped
+warning 5:37 unsafe url dropped
+warning 5:56 unsafe url dropped
+warning 6:34 unsafe url dropped

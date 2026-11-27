@@ -1,0 +1,21 @@
+{
+  "name": "approvals",
+  "title": "Sign-off",
+  "summary": "Who prepared, reviewed and approved a document: signed with a date, awaiting with a line to sign on, or an open slot.",
+  "icon": "list-checks",
+  "description": [
+    "Write one sign-off a line as Role: Name | title | date, for example Approved by: Chloe Adeyemi | Managing director | 9 March 2026. A name and a date is signed. A name with no date is awaiting a signature. Leave the name out (Approved by: | Chair of the board) for an open slot that someone fills in by hand.",
+    "A signed cell has a small tick and the date. An awaiting cell has a ruled line to sign on and a short one for the date, and an open slot has lines for the name, the signature and the date, with the title under the first. A status word can stand in place of the date: declined or withdrawn (shown in red, with a date after it if you like), signed, or awaiting. The cells sit side by side, up to four across, and a line that says stacked sets them as the rows of a table instead. Under them a line says how many have signed. Put > before a role to light it, and a # Title line first is a caption. Everything is drawn in thin rules with no shading, so it prints and can be signed with a pen.",
+    "Without the plugin the block is its own text: a list of roles, names and dates."
+  ],
+  "examples": [
+    { "title": "A report waiting on the board", "body": "Prepared by: Ana Ruiz | Finance lead | 3 March 2026\nReviewed by: Ben Marsh | Operations | 5 March 2026\nApproved by: Chloe Adeyemi | Managing director\nApproved by: | Chair of the board" },
+    { "title": "Document control, as a table", "body": "# Document control\nstacked\nAuthor: Priya Shah | Project engineer | 12 Feb 2026\nChecked by: Tom Hale | Senior engineer | 14 Feb 2026\n> Approved by: Dr Sara Khan | Director of engineering\nClient acceptance: | Harbour Trust" },
+    { "title": "A request that was turned down", "body": "# Capital request CR-31\nRequested by: Owen Price | Head of facilities | 2 April 2026\nFinance review: Ana Ruiz | Finance lead | 4 April 2026\nApproved by: Chloe Adeyemi | Managing director | declined 9 April 2026\nBoard approval: | Chair of the board | withdrawn" }
+  ],
+  "aliases": ["approvals", "sign-off", "signatures", "signature block", "document control", "approved by", "reviewed by", "prepared by", "authorisation", "sign here"],
+  "helpBody": [
+    "Write `Approved by: Chloe Adeyemi | Managing director | 9 March 2026`, one role a line. With a date it is signed, with no date it is awaiting a signature, and with no name (`Approved by: | Chair of the board`) it is an open slot with lines to fill in by hand.",
+    "`declined` or `withdrawn` in place of the date is shown in red. A line that says `stacked` sets the sign-offs as a table. The lines are thin and unshaded, so the block prints and can be signed."
+  ]
+}

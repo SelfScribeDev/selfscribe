@@ -1,0 +1,1 @@
+warning 7:1 @end without @scope

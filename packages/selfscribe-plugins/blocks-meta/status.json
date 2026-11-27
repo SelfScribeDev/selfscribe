@@ -1,0 +1,30 @@
+{
+  "name": "status",
+  "title": "Status report",
+  "summary": "Workstreams marked red, amber or green, with a trend, what is going on and who owns each, under a bar counting each state.",
+  "icon": "panels-top-left",
+  "description": [
+    "Write one workstream a line as Workstream: state | what is going on | owner. The state is green, amber or red, or on track, at risk and off track, or done, not started or paused. After a comma it can take a trend: improving, slipping or steady. The note and the owner are both optional.",
+    "Each state is a coloured pill with its word, so it reads without colour and on paper. A small arrow shows the trend, the owner sits on the right, and a bar above the rows shows how many workstreams are at each state. Rows keep the order you write them in; a line worst first puts red at the top. Put > before a name to light its row, start with a # Title line for a caption, and end with a line that starts => for a conclusion.",
+    "Without the plugin the block is its own text: a list of workstreams and how each is doing."
+  ],
+  "examples": [
+    {
+      "title": "A programme in week 12",
+      "body": "# Programme status, week 12\nPayments: green | on track for the March release | Ana\nMobile app: amber, slipping | two weeks behind after the design change | Ben\nData migration: red | blocked on the supplier's export | Chloe\nTraining: green, improving | first sessions done\nWebsite: done"
+    },
+    {
+      "title": "A new hospital wing",
+      "body": "# East Wing build, monthly report\nworst first\nGroundworks: done | handed over in May | Morgan & Sons\nSteel frame: on track, steady | topping out on 14 June | Priya\n> Electrical fit-out: at risk, slipping | cable delivery moved twice | Tom\nMedical gases: off track | specialist contractor not yet appointed | Priya\nIT and phones: not started | starts after the fit-out\nLandscaping: paused | waiting on the planning condition\n=> One workstream off track; the board is asked to approve a second gas contractor."
+    },
+    {
+      "title": "A school's improvement plan",
+      "body": "# Improvement plan, spring term\nReading in Year 7: g, improving | catch-up groups working | Mrs Okafor\nAttendance: a, steady | 92%, aiming for 95% | Mr Lewis\nHomework policy: g | agreed by governors\nCareers fair: r | no venue booked | Ms Patel"
+    }
+  ],
+  "aliases": ["rag status", "red amber green", "traffic lights", "project status", "programme report", "workstreams", "health check", "on track at risk", "board report", "weekly update"],
+  "helpBody": [
+    "Write `Workstream: state | what is going on | owner` one a line. A state is `green`, `amber` or `red` (or `on track`, `at risk`, `off track`), `done`, `not started` or `paused`, and after a comma a trend: `improving`, `slipping` or `steady`.",
+    "A bar above the rows counts each state. A bare line `worst first` puts red at the top, `>` before a name lights its row, and a line `=> ` is a conclusion."
+  ]
+}

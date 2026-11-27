@@ -1,0 +1,9 @@
+* text=auto eol=lf
+spec/conformance/** -text
+*.png binary
+*.ico binary
+*.icns binary
+*.zip binary
+*.gz binary
+*.wasm binary
+*.sqlite binary

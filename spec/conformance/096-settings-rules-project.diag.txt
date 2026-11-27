@@ -1,0 +1,2 @@
+warning 4:1 invalid value for 'rules': 'maybe'
+warning 5:1 invalid value for 'project': 'nah'

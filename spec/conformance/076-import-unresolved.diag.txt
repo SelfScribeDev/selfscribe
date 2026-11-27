@@ -1,0 +1,3 @@
+error 2:1 cannot resolve import './does-not-exist.self'
+error 3:1 unknown template 'nosuchtemplate'
+error 4:1 remote imports are disabled: 'https://example.com/team.self'

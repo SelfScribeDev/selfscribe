@@ -1,0 +1,20 @@
+/* palette */
+:where(.self-doc, .self-palette) { --critical: #b42318; --critical: light-dark(#b42318, #ff8a80); --question: #175cd3; --question: light-dark(#175cd3, #8ab8ff); --info: #1d5f8a; --info: light-dark(#1d5f8a, #8ecbf0); --highlight: #8a5a00; --highlight: light-dark(#8a5a00, #f5c451); --done: #5f6b7a; --done: light-dark(#5f6b7a, #a3adb9); --comment: #59636e; --comment: light-dark(#59636e, #a4acb6); --todo: #a14a00; --todo: light-dark(#a14a00, #ffab61); --on-critical: light-dark(#ffffff, #16181d); --on-question: light-dark(#ffffff, #16181d); --on-info: light-dark(#ffffff, #16181d); --on-highlight: light-dark(#ffffff, #16181d); --on-done: light-dark(#ffffff, #16181d); --on-comment: light-dark(#ffffff, #16181d); --on-todo: light-dark(#ffffff, #16181d) }
+/* comments:13 */
+.critical { color: var(--critical); font-weight: 600 }
+/* comments:14 */
+.question { color: var(--question) }
+/* comments:15 */
+.info { color: var(--info) }
+/* comments:16 */
+.highlight { color: var(--highlight) }
+/* comments:17 */
+.done { color: var(--done); text-decoration: line-through }
+/* comments:18 */
+.comment { color: var(--comment) }
+/* comments:19 */
+.self-r7 { color: var(--todo); font-weight: 600 }
+/* comments:20 */
+.self-r8 { color: var(--critical); font-weight: 600 }
+/* comments:21 */
+.self-r9 { color: var(--info); font-weight: 600 }

@@ -1,0 +1,14 @@
+/* 145-class-selectors.self:3 */
+:where(.self-doc, .self-palette) .crumb::after { content: " › "; opacity: 0.5 }
+/* 145-class-selectors.self:4 */
+:where(.self-doc, .self-palette) .crumb:last-child::after { content: none }
+/* 145-class-selectors.self:10 */
+:where(.self-doc, .self-palette) .card h3 { margin: 0 }
+/* 145-class-selectors.self:8 */
+:where(.self-doc, .self-palette) .card > p:nth-child(2n+1) { color: gray }
+/* 145-class-selectors.self:9 */
+:where(.self-doc, .self-palette) .card:hover { outline: 1px solid teal }
+/* 145-class-selectors.self:12 */
+:where(.self-doc, .self-palette) .steps li::marker { color: teal }
+/* 145-class-selectors.self:13 */
+:where(.self-doc, .self-palette) .crumb::before { color: gray }

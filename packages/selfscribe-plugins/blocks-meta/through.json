@@ -1,0 +1,30 @@
+{
+  "name": "through",
+  "title": "Flows through",
+  "summary": "Where an amount comes from and where it goes, drawn as bands as wide as the amount that joins one thing to the next.",
+  "icon": "share-2",
+  "description": [
+    "Write one flow a line as From -> To: amount (an arrow → works too). Each thing becomes a short upright bar as tall as what passes through it, with its name and total beside it, and each flow a band as wide as its amount in the colour of where it comes from. Things with nothing coming in stand in the first column, and every other thing one column further on than the furthest thing that feeds it.",
+    "A chain such as Solar -> Battery -> House: 2 sends the same amount along each step, and the same pair written twice adds up. Put > before a line to light that band, add | and a note to have it read out with the band, and end with a line that starts => for a conclusion. Pointing at a thing lights its bands. A flow that runs back to where it started cannot be drawn, so it is left out with a note saying which line. A # Title line first is a caption.",
+    "Without the plugin the block is its own text: a list of what goes where, and how much."
+  ],
+  "examples": [
+    {
+      "title": "Where the month's money goes",
+      "body": "# Where the month's money goes\nSalary -> Rent: £900\nSalary -> Food: 320\nSalary -> Savings: 300\nFreelance -> Savings: 400\n> Savings -> Holiday: 250"
+    },
+    {
+      "title": "A house with solar panels",
+      "body": "# A summer day, in kWh\nSolar -> Battery: 6\nSolar -> House: 9\nSolar -> Grid: 4\nGrid -> House: 2\nBattery -> House: 5.4 | the rest is lost charging\nHouse -> Heating water: 5\nHouse -> Cooking: 3\nHouse -> Everything else: 8.4"
+    },
+    {
+      "title": "Visitors to a museum's website",
+      "body": "# Visitors in March\nSearch -> Home page: 14k\nSocial -> Exhibitions: 6k\nNewsletter -> Exhibitions: 3k\nHome page -> Exhibitions: 5k\nHome page -> Tickets: 4k\nExhibitions -> Tickets: 7k\n=> Most tickets are sold from the exhibition pages, not the home page."
+    }
+  ],
+  "aliases": ["sankey", "flow diagram", "where money goes", "energy flow", "budget breakdown", "sources and uses", "traffic", "inputs and outputs", "allocation", "streams"],
+  "helpBody": [
+    "Write `From -> To: amount` one a line. Each thing is a bar as tall as what passes through it, and each flow a band as wide as its amount. `A -> B -> C: 2` sends the same amount along each step.",
+    "Put `>` before a line to light its band and end with `=> ` for a conclusion. A flow that loops back to where it started is left out and named. A `# Title` line first is a caption."
+  ]
+}

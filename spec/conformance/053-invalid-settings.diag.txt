@@ -1,0 +1,3 @@
+warning 2:1 invalid value for 'slot': '.'
+warning 3:1 invalid value for 'indent': '0'
+warning 4:1 invalid value for 'blanklines': 'maybe'

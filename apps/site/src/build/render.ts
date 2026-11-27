@@ -9,6 +9,8 @@ import { EXAMPLE_PATH, EXAMPLE_VARS, resolveVirtual, sampleFor } from '../shared
 import { type LiveKind, liveKind, liveSource } from '../shared/live.ts';
 import { escapeAttr, escapeText, slugify } from './html.ts';
 import { highlightHtml, parseCodeInfo } from 'selfscribe-plugins';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 export { init };
 
@@ -172,8 +174,59 @@ export function liveExample(code: string, id: string): LiveExample | null {
  * pages, or to the file on GitHub when it has none. Done on the source, before the engine: its
  * URL check drops a relative link longer than 16 bytes with no `/` (`getting-started.md`).
  * With no public source (`repoUrl` null), a link to a file outside the docs is its text alone.
+ * Code (fenced blocks and inline spans) is left exactly as written: a link shown as an example
+ * is not a link. A bare name (`LICENSE`, not `../x`) is a file only when the repository has it.
  */
-export function linkPages(source: string, path: string, pageOf: ReadonlyMap<string, string>, repoUrl: string | null): string {
+export function linkPages(source: string, path: string, pageOf: ReadonlyMap<string, string>, repoUrl: string | null, inRepo: (key: string) => boolean = repoHas): string {
+  return outsideCode(source, (text) => linkText(text, path, pageOf, repoUrl, inRepo));
+}
+
+const REPO_ROOT = new URL('../../../../', import.meta.url);
+
+/** Whether the repository holds this path (relative to its root). */
+function repoHas(key: string): boolean {
+  return existsSync(fileURLToPath(new URL(key, REPO_ROOT)));
+}
+
+/**
+ * Inline code: a run of backticks, then anything but a blank line, then a run of the same length
+ * (CommonMark).
+ */
+const CODE_SPAN = /(`+)(?:[^\n]|\n(?![ \t]*\n))*?(?<!`)\1(?!`)/g;
+
+/**
+ * Applies `fn` to the Markdown outside code; fenced blocks and inline code stay as written. Inline
+ * code is held aside while `fn` runs (a link's label may be code: [`demo`](../demo)).
+ */
+export function outsideCode(source: string, fn: (text: string) => string): string {
+  const out: string[] = [];
+  let prose: string[] = [];
+  let fence: string | null = null;
+  const flush = (): void => {
+    if (prose.length === 0) return;
+    const held: string[] = [];
+    const text = prose.join('').replace(CODE_SPAN, (span) => `${held.push(span) - 1}`);
+    prose = [];
+    out.push(fn(text).replace(/(\d+)/g, (_all, i: string) => held[Number(i)] ?? ''));
+  };
+  for (const line of source.split(/(?<=\n)/)) {
+    const open = /^[ \t]{0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (fence) {
+      out.push(line);
+      if (open && open[0] === fence[0] && open.length >= fence.length && /^[ \t]{0,3}[`~]+[ \t]*\r?\n?$/.test(line)) fence = null;
+    } else if (open) {
+      flush();
+      fence = open;
+      out.push(line);
+    } else {
+      prose.push(line);
+    }
+  }
+  flush();
+  return out.join('');
+}
+
+function linkText(source: string, path: string, pageOf: ReadonlyMap<string, string>, repoUrl: string | null, inRepo: (key: string) => boolean): string {
   const dir = path.includes('/') ? path.slice(0, path.lastIndexOf('/') + 1) : '';
   // Pictures of docs/images/ are copied to assets/images/ (scripts/build.ts).
   source = source.replace(/\]\(((?:\.\.?\/)*images\/[\w.-]+\.(?:png|jpe?g|gif|svg|webp))\)/g, (_all, target: string) => `](./assets/images/${target.slice(target.lastIndexOf('/') + 1)})`);
@@ -192,6 +245,9 @@ export function linkPages(source: string, path: string, pageOf: ReadonlyMap<stri
     if (/\.(md|html?)$/i.test(target) || /^(\.\/)?assets\//.test(target)) return all;
     const key = resolve(target);
     if (!key) return all;
+    // A bare name is a file of the repository only when there is one (`[market.self](market.self)`
+    // in a guide is an example of a link, not a file here).
+    if (!target.startsWith('../') && !inRepo(key)) return all;
     if (!repoUrl) return label;
     // A name with an extension, or in capitals (LICENSE, NOTICE), is a file; anything else a folder.
     const file = /\.[a-z0-9]+$/i.test(key) || /(^|\/)[A-Z][A-Z0-9_-]*$/.test(key);

@@ -13,8 +13,9 @@ const tauriFile = new URL('apps/desktop/src-tauri/tauri.conf.json', repo);
 const tauri = existsSync(tauriFile) ? (JSON.parse(readFileSync(tauriFile, 'utf8')) as { plugins: { updater: { endpoints: string[] } } }) : null;
 
 describe('releases and updates', () => {
-  test('the desktop app asks the site first, then the latest release on GitHub', { skip: !tauri }, () => {
-    assert.deepEqual(tauri?.plugins.updater.endpoints, [UPDATES_URL, LATEST_JSON]);
+  test('the desktop app asks the site first, then the latest release on GitHub', () => {
+    if (!tauri) return;
+    assert.deepEqual(tauri.plugins.updater.endpoints, [UPDATES_URL, LATEST_JSON]);
     assert.equal(LATEST_JSON, `https://github.com/${RELEASES_REPO}/releases/latest/download/latest.json`);
   });
 
@@ -36,5 +37,11 @@ describe('releases and updates', () => {
     const root = 'MIT ([LICENSE](LICENSE)), see [the site](https://selfscribe.dev) and [the guide](download.html).';
     assert.equal(linkPages(root, 'LICENSING.md', pageOf, null), 'MIT (LICENSE), see [the site](https://selfscribe.dev) and [the guide](download.html).');
     assert.equal(linkPages(root, 'LICENSING.md', pageOf, 'https://github.com/o/r'), 'MIT ([LICENSE](https://github.com/o/r/blob/main/LICENSE)), see [the site](https://selfscribe.dev) and [the guide](download.html).');
+    // Code is left as written, and a bare name the repository does not have is an example link.
+    const code = 'Write `[a](b)` or [market.self](market.self).\n\n```\n[x](LICENSE) and [y](../packages/z.ts)\n```\n';
+    assert.equal(linkPages(code, 'docs/guide/folders.md', pageOf, null), code);
+    assert.equal(linkPages(code, 'docs/guide/folders.md', pageOf, 'https://github.com/o/r'), code);
+    // A link whose label is code is still a link.
+    assert.equal(linkPages('See [`demo`](../packages/demo).', 'docs/x.md', pageOf, 'https://github.com/o/r'), 'See [`demo`](https://github.com/o/r/tree/main/packages/demo).');
   });
 });

@@ -11,22 +11,59 @@ export interface Assets {
   scripts: Record<string, string>;
   /** Preloaded CSS of those bundles, if Vite split any out. */
   css: string[];
+  /** The chunks' loader (src/client/load.ts), minified, inlined into every page. */
+  loader: string;
 }
 
 /** Where the app lives. Releases and the source: tools/release.json (release.ts). */
 export const APP_URL = 'https://selfscriber.app';
 export { RELEASES_REPO, RELEASES_URL, SOURCE_URL } from './release.ts';
 
-/** Sets the stored theme before first paint (no flash); no stored theme follows the system. */
+/**
+ * Sets the stored theme before first paint (no flash); no stored theme follows the system. From a
+ * web server it also starts the first screen's face with the page. A page opened from disk gets
+ * `is-file` instead: a browser fetches no font from file:// (FONTS_FROM_DISK has them).
+ */
 const THEME_INIT =
-  "(function(){try{var d=document.documentElement,t=localStorage.getItem('self-site-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t)}catch(e){}})();";
+  "(function(){var d=document.documentElement;try{var t=localStorage.getItem('self-site-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t)}catch(e){}if(location.protocol==='file:'){d.classList.add('is-file');return}var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='';l.href='assets/fonts/instrument-sans.woff2';document.head.appendChild(l)})();";
 
-const FAVICON =
-  "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1024 1024%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f28a4b%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23d9531f%22/%3E%3Cstop offset=%221%22 stop-color=%22%23a8340f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%2232%22 y=%2232%22 width=%22960%22 height=%22960%22 rx=%22230%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M512 512C600 548 678 575 678 640C678 724 604 774 506 774C426 774 364 744 330 690%22 fill=%22none%22 stroke=%22%23f3d2b8%22 stroke-width=%22124%22/%3E%3Ccircle cx=%22330%22 cy=%22690%22 r=%2262%22 fill=%22%23f3d2b8%22/%3E%3Cpath d=%22M676 352C646 282 584 250 508 250C414 250 346 304 346 382C346 452 424 482 512 512%22 fill=%22none%22 stroke=%22%23fff8f1%22 stroke-width=%22124%22/%3E%3Ccircle cx=%22676%22 cy=%22352%22 r=%2262%22 fill=%22%23fff8f1%22/%3E%3Ccircle cx=%22738%22 cy=%22764%22 r=%2240%22 fill=%22%23fff8f1%22/%3E%3C/svg%3E";
+/**
+ * Opened from disk, the faces come from fonts-file.css, which holds them as data: URLs. It goes
+ * after site.css, so its faces replace site.css's and the browser never asks for the files.
+ */
+const FONTS_FROM_DISK = "if(location.protocol==='file:')document.write('<link rel=\"stylesheet\" href=\"assets/fonts-file.css\">');";
 
-/** The mark (design/icon.svg), drawn in the accent so it follows the look and the theme. */
-export const MARK =
-  '<svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true"><rect x="32" y="32" width="960" height="960" rx="230" fill="var(--accent)"/><g fill="none" stroke="var(--accent-fg)" stroke-width="124"><path d="M512 512C600 548 678 575 678 640C678 724 604 774 506 774C426 774 364 744 330 690" stroke-opacity=".8"/><path d="M676 352C646 282 584 250 508 250C414 250 346 304 346 382C346 452 424 482 512 512"/></g><circle cx="330" cy="690" r="62" fill="var(--accent-fg)" fill-opacity=".8"/><circle cx="676" cy="352" r="62" fill="var(--accent-fg)"/><circle cx="738" cy="764" r="40" fill="var(--accent-fg)"/></svg>';
+/**
+ * The mark: an S that is a ruler along its top and a pencil at its end, on a tile. The same
+ * drawing as the app's (apps/editor/src/ui/brand.tsx, `logoSvg`; test/mark.test.ts keeps them
+ * the same). The ruler's marks are cut out of the S, so the tile shows through them.
+ */
+export const MARK_S = 'M388 140H226A58 58 0 0 0 226 256H286A58 58 0 0 1 286 372H190';
+const MARK_TICKS: readonly [number, number][] = [
+  [228, 58],
+  [288, 32],
+  [348, 58],
+];
+
+/** The mark as SVG text: `tile` behind, `ink` for the S, `soft` for the pencil's wood. */
+export function markSvg(tile: string, ink: string, soft: string, id: string, attrs = ''): string {
+  const ticks = MARK_TICKS.map(([x, h]) => `<rect x="${x}" y="90" width="20" height="${h}"/>`).join('');
+  return (
+    `<svg${attrs} viewBox="0 0 512 512">` +
+    `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><g fill="#000">${ticks}</g></mask></defs>` +
+    `<rect width="512" height="512" rx="112" fill="${tile}"/>` +
+    `<path d="${MARK_S}" fill="none" stroke="${ink}" stroke-width="100" stroke-linejoin="round" mask="url(#${id})"/>` +
+    `<path d="M190 322L100 372L190 422Z" fill="${soft}"/>` +
+    `<path d="M136 352L100 372L136 392Z" fill="${ink}"/>` +
+    `</svg>`
+  );
+}
+
+/** The tab's icon: the mark in the site's light-theme accent. */
+const FAVICON = `data:image/svg+xml,${encodeURIComponent(markSvg('#d9531f', '#ffffff', '#f2c8b7', 'm', ' xmlns="http://www.w3.org/2000/svg"'))}`;
+
+/** The mark in the header, drawn in the accent so it follows the theme. */
+export const MARK = markSvg('var(--accent)', 'var(--accent-fg)', 'color-mix(in srgb, var(--accent-fg) 68%, var(--accent))', 'site-mark', ' class="mark" aria-hidden="true"');
 
 const MENU = '<svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 
@@ -48,12 +85,12 @@ function head(page: PageDef, title: string, assets: Assets, script: string, extr
     '<meta property="og:site_name" content="Selfscribe">',
     `<link rel="icon" href="${FAVICON}">`,
     `<script>${THEME_INIT}</script>`,
-    // The two faces the first screen uses, fetched with the page rather than after the CSS.
-    '<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>',
     '<link rel="stylesheet" href="assets/site.css">',
     '<link rel="stylesheet" href="assets/doc.css">',
     ...[...assets.css, ...extraCss].map((c) => `<link rel="stylesheet" href="${escapeAttr(c)}">`),
-    `<script type="module" src="${escapeAttr(script)}"></script>`,
+    `<script>${FONTS_FROM_DISK}</script>`,
+    // Classic scripts, not modules: they also run from a page opened from disk (load.ts).
+    script ? `<script>${assets.loader};__ssMain(${JSON.stringify(script).replace(/</g, '\\u003c')})</script>` : '',
     '</head>',
   ].join('\n');
 }
@@ -75,7 +112,9 @@ export const SECTIONS: readonly { label: string; file: string; groups: readonly 
 
 function topbar(page: PageDef): string {
   const nav = SECTIONS.map((s) => {
-    const cur = page.file === s.file || s.groups.includes(page.group) ? ' aria-current="page"' : '';
+    // A page made from a section's page (an example's, from Examples) is in that section too.
+    const here = page.file === s.file || PAGES.find((p) => p.file === s.file)?.id === page.id || s.groups.includes(page.group);
+    const cur = here ? ' aria-current="page"' : '';
     return `<a href="${s.file}"${s.fold ? ` data-fold="${s.fold}"` : ''}${cur}>${s.label}</a>`;
   }).join('');
   return (
@@ -83,7 +122,6 @@ function topbar(page: PageDef): string {
     `<a class="brand" href="index.html" aria-label="Selfscribe, home">${MARK}<span class="wordmark">Selfscribe</span></a>` +
     `<nav class="topnav" aria-label="Sections">${nav}</nav>` +
     '<span class="topbar-gap"></span>' +
-    `<a class="top-link" href="pricing.html" data-fold="2"${page.id === 'pricing' ? ' aria-current="page"' : ''}>Pricing</a>` +
     `<a class="top-link" href="download.html"${page.id === 'download' ? ' aria-current="page"' : ''}>Download</a>` +
     `<a class="open-app" href="${APP_URL}">Open the app <span aria-hidden="true">↗</span></a>` +
     `<button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle dark mode">${SUN_MOON}</button>` +
@@ -124,8 +162,8 @@ function footer(page: PageDef): string {
     '<footer class="footer">' +
     `<p>${src}Drawn by Selfscribe itself when the site was built. The examples run the same engine in your browser.</p>` +
     '<p class="footer-row">' +
-    `<span><a href="${SOURCE_URL ?? `${RELEASES_URL}/releases`}">GitHub</a> · <a href="${APP_URL}">selfscriber.app</a> · <a href="download.html">Download</a> · <a href="pricing.html">Pricing</a></span>` +
-    `<span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a> · <a href="licensing.html">Licences</a></span>` +
+    `<span><a href="${SOURCE_URL ?? `${RELEASES_URL}/releases`}">GitHub</a> · <a href="${APP_URL}">selfscriber.app</a> · <a href="download.html">Download</a> · <a href="donate.html">Donate</a></span>` +
+    `<span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="licensing.html">Licences</a></span>` +
     '</p>' +
     '</footer>'
   );
@@ -153,11 +191,30 @@ export function docPage(page: PageDef, title: string, body: string, toc: TocEntr
 export function homePage(page: PageDef, body: string, assets: Assets): string {
   const script = assets.scripts['home'] ?? assets.scripts['docs'] ?? '';
   return [
-    head(page, 'Selfscribe', assets, script),
+    head(page, 'Selfscribe', assets, script, ['assets/showcase.css']),
     '<body class="page page-home">',
     '<a class="skip" href="#main">Skip to content</a>',
     topbar(page),
     `<main id="main" class="home">\n${body}\n</main>`,
+    `<div class="home-foot">${footer(page)}</div>`,
+    '</body>',
+    '</html>',
+    '',
+  ].join('\n');
+}
+
+/**
+ * A page that needs the whole width and no page list: the examples gallery and the page of each
+ * example. `kind` names it for the stylesheet (`page-gallery`, `page-example`).
+ */
+export function widePage(page: PageDef, title: string, body: string, assets: Assets, kind: string, entry = 'examples'): string {
+  const script = assets.scripts[entry] ?? assets.scripts['docs'] ?? '';
+  return [
+    head(page, title, assets, script, ['assets/showcase.css']),
+    `<body class="page page-${page.id} page-${kind}">`,
+    '<a class="skip" href="#main">Skip to content</a>',
+    topbar(page),
+    `<main id="main" class="wide">\n${body}\n</main>`,
     `<div class="home-foot">${footer(page)}</div>`,
     '</body>',
     '</html>',

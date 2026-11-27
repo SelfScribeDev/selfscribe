@@ -1,7 +1,9 @@
 //! What a view draws (D82): static HTML for every renderer, plus the JSON payload of every
 //! record for the client half.
 
+use super::figures::{say_count, words_of, Figures, PageLook};
 use super::filter::{eval, fits, order, Expr};
+use super::looks::{self, Look, Rule};
 use super::spec::{Agg, FormLine, Kind, Spec};
 use super::table::{items, Cell, Format, Record, Table};
 use super::types::{days_from_civil, parse_bool, rating_of, ColType, DateVal, Dec};
@@ -160,9 +162,11 @@ impl<T> AllOr<T> for Option<&T> {
     }
 }
 
-/// One cell as HTML (D82).
-fn cell_html(out: &mut String, ty: &ColType, cell: Option<&Cell>) {
+/// One cell as HTML (D82): a number grouped, with its currency, and a date in the reader's
+/// short form, as the client writes them (`figures`).
+fn cell_html(out: &mut String, fig: &Figures, t: &Table, c: usize, cell: Option<&Cell>) {
     let Some(cell) = cell else { return };
+    let ty = ty_of(t, c);
     let v = cell.text.trim();
     if v.is_empty() {
         return;
@@ -174,7 +178,8 @@ fn cell_html(out: &mut String, ty: &ColType, cell: Option<&Cell>) {
         return;
     }
     match ty {
-        ColType::Text | ColType::Number | ColType::Suggest(_) => esc(out, &cell.text),
+        ColType::Text | ColType::Suggest(_) => esc(out, &cell.text),
+        ColType::Number => esc(out, &fig.number(c, v)),
         ColType::Rating(max) => {
             let n = rating_of(v).unwrap_or(0).min(u32::from(*max));
             let _ = write!(out, "<span class=\"self-rating\" role=\"img\" aria-label=\"{n} of {max}\">");
@@ -198,7 +203,7 @@ fn cell_html(out: &mut String, ty: &ColType, cell: Option<&Cell>) {
             out.push_str("<time datetime=\"");
             push_escaped_attr(out, v);
             out.push_str("\">");
-            esc(out, v);
+            esc(out, &fig.date(c, v));
             out.push_str("</time>");
         }
         ColType::Bool => {
@@ -295,68 +300,140 @@ pub(super) fn groups<'r>(
 
 fn group_title(out: &mut String, label: &str, n: usize) {
     out.push_str("<p class=\"self-group-title\">");
-    esc(out, if label.is_empty() { "(none)" } else { label });
+    esc(out, label);
     let _ = write!(out, " <span class=\"self-count\">{n}</span></p>");
 }
 
-fn card(out: &mut String, t: &Table, r: &Record, shown: &[usize], skip: Option<usize>) {
-    out.push_str("<article class=\"self-card\"><p class=\"self-card-title\">");
-    if let Some(&first) = shown.first() {
-        cell_html(out, ty_of(t, first), r.cells.get(first));
-    }
-    out.push_str("</p>");
-    let rest: Vec<usize> =
-        shown.iter().skip(1).copied().filter(|&c| Some(c) != skip && !empty(t.cell(r, c))).collect();
-    if !rest.is_empty() {
-        out.push_str("<dl>");
-        for c in rest {
-            out.push_str("<dt>");
-            esc(out, name_of(t, c));
-            out.push_str("</dt><dd>");
-            cell_html(out, ty_of(t, c), r.cells.get(c));
-            out.push_str("</dd>");
-        }
-        out.push_str("</dl>");
-    }
-    out.push_str("</article>");
+/// What draws a record: the table, how its figures read, and the view's highlights (D259).
+struct Draw<'a> {
+    t: &'a Table,
+    fig: &'a Figures,
+    rules: &'a [Rule],
+    today: Option<DateVal>,
+    off: &'a [i64],
 }
 
-fn list_item(out: &mut String, t: &Table, r: &Record, shown: &[usize]) {
-    out.push_str("<li><span class=\"self-card-title\">");
-    if let Some(&first) = shown.first() {
-        cell_html(out, ty_of(t, first), r.cells.get(first));
+impl Draw<'_> {
+    /// A group's heading: its value as a cell shows it, or `(none)`.
+    fn group_label(&self, c: usize, label: &str) -> String {
+        if label.is_empty() {
+            "(none)".to_string()
+        } else {
+            self.fig.text(self.t, c, label)
+        }
     }
-    out.push_str("</span>");
-    let rest: Vec<usize> = shown.iter().skip(1).copied().filter(|&c| !empty(t.cell(r, c))).collect();
-    if !rest.is_empty() {
-        out.push_str(" <span class=\"self-meta\">");
-        for (i, c) in rest.into_iter().enumerate() {
-            if i > 0 {
-                out.push_str(" · ");
+
+    fn look(&self, r: &Record, cell: Option<usize>) -> Look {
+        if self.rules.is_empty() {
+            return Look::default();
+        }
+        looks::look_of(self.rules, r, self.t, self.today, self.off, cell)
+    }
+
+    fn cell(&self, out: &mut String, r: &Record, c: usize) {
+        cell_html(out, self.fig, self.t, c, r.cells.get(c));
+    }
+
+    fn card(&self, out: &mut String, r: &Record, shown: &[usize], skip: Option<usize>) {
+        let t = self.t;
+        let look = self.look(r, None);
+        out.push_str("<article");
+        look.attrs(out, "self-card");
+        out.push_str("><p class=\"self-card-title\">");
+        if look.mark {
+            out.push_str(looks::MARK);
+        }
+        if let Some(&first) = shown.first() {
+            self.cell(out, r, first);
+        }
+        out.push_str("</p>");
+        let rest: Vec<usize> =
+            shown.iter().skip(1).copied().filter(|&c| Some(c) != skip && !empty(t.cell(r, c))).collect();
+        if !rest.is_empty() {
+            out.push_str("<dl>");
+            for c in rest {
+                out.push_str("<dt>");
+                esc(out, name_of(t, c));
+                out.push_str("</dt><dd>");
+                self.cell(out, r, c);
+                out.push_str("</dd>");
             }
-            cell_html(out, ty_of(t, c), r.cells.get(c));
+            out.push_str("</dl>");
+        }
+        out.push_str("</article>");
+    }
+
+    fn list_item(&self, out: &mut String, r: &Record, shown: &[usize]) {
+        let t = self.t;
+        let look = self.look(r, None);
+        out.push_str("<li");
+        look.attrs(out, "");
+        out.push_str("><span class=\"self-card-title\">");
+        if look.mark {
+            out.push_str(looks::MARK);
+        }
+        if let Some(&first) = shown.first() {
+            self.cell(out, r, first);
         }
         out.push_str("</span>");
+        let rest: Vec<usize> = shown.iter().skip(1).copied().filter(|&c| !empty(t.cell(r, c))).collect();
+        if !rest.is_empty() {
+            out.push_str(" <span class=\"self-meta\">");
+            for (i, c) in rest.into_iter().enumerate() {
+                if i > 0 {
+                    out.push_str(" · ");
+                }
+                self.cell(out, r, c);
+            }
+            out.push_str("</span>");
+        }
+        out.push_str("</li>");
     }
-    out.push_str("</li>");
+
+    fn table_row(&self, out: &mut String, r: &Record, shown: &[usize]) {
+        let look = self.look(r, None);
+        out.push_str("<tr");
+        look.attrs(out, "");
+        out.push('>');
+        for (k, &c) in shown.iter().enumerate() {
+            out.push_str("<td");
+            // A cell nobody types in (worked out, or read only) reads quieter, as the client's.
+            let fixed = self.t.columns.get(c).is_some_and(|col| col.calc.is_some() || col.rules.readonly);
+            let base = match (num_class(self.t, c), fixed) {
+                ("", true) => "self-calc",
+                (_, true) => "self-num self-calc",
+                (n, false) => n,
+            };
+            if looks::has_cell_rule(self.rules, c) {
+                self.look(r, Some(c)).attrs(out, base);
+            } else if !base.is_empty() {
+                let _ = write!(out, " class=\"{base}\"");
+            }
+            out.push('>');
+            if k == 0 && look.mark {
+                out.push_str(looks::MARK);
+            }
+            self.cell(out, r, c);
+            out.push_str("</td>");
+        }
+        out.push_str("</tr>");
+    }
 }
 
 fn num_class(t: &Table, c: usize) -> &'static str {
     if matches!(ty_of(t, c), ColType::Number) {
-        " class=\"self-num\""
+        "self-num"
     } else {
         ""
     }
 }
 
-fn table_row(out: &mut String, t: &Table, r: &Record, shown: &[usize]) {
-    out.push_str("<tr>");
-    for &c in shown {
-        let _ = write!(out, "<td{}>", num_class(t, c));
-        cell_html(out, ty_of(t, c), r.cells.get(c));
-        out.push_str("</td>");
+fn num_attr(t: &Table, c: usize) -> &'static str {
+    if matches!(ty_of(t, c), ColType::Number) {
+        " class=\"self-num\""
+    } else {
+        ""
     }
-    out.push_str("</tr>");
 }
 
 /// The value of one total over `rows` (D82), or `None` when it has no values.
@@ -400,7 +477,16 @@ pub(super) fn total(t: &Table, rows: &[&Record], agg: Agg, c: Option<usize>) -> 
     }
 }
 
-fn totals_line(t: &Table, spec: &Spec, all: &[&Record], only: impl Fn(Option<usize>) -> bool) -> Vec<String> {
+/// The totals as words under a view (`Amount £1,009.55 · 5 records`), as the client's foot
+/// writes them: the column's name as a heading, without its currency, the figure grouped and
+/// with it.
+fn totals_line(
+    t: &Table,
+    spec: &Spec,
+    all: &[&Record],
+    fig: &Figures,
+    only: impl Fn(Option<usize>) -> bool,
+) -> Vec<String> {
     let mut parts = Vec::new();
     for &(agg, c) in &spec.totals {
         if !only(c) {
@@ -409,10 +495,209 @@ fn totals_line(t: &Table, spec: &Spec, all: &[&Record], only: impl Fn(Option<usi
         let Some(v) = total(t, all, agg, c) else { continue };
         match c {
             None => parts.push(v),
-            Some(c) => parts.push(format!("{} {} {v}", agg.name(), name_of(t, c))),
+            Some(c) => parts.push(fig.total_words(t, agg, c, &v)),
         }
     }
     parts
+}
+
+/// A table's totals row (D82): each total under its column, a count under the first, and
+/// `Total` in the first column when it holds none of its own. A sum is a bare figure, as on an
+/// invoice; another total says what it is (`avg 12.50`).
+fn totals_row(out: &mut String, t: &Table, spec: &Spec, all: &[&Record], fig: &Figures, shown: &[usize]) {
+    let mut cells: Vec<Vec<String>> = shown.iter().map(|_| Vec::new()).collect();
+    for &(agg, c) in &spec.totals {
+        if c.is_none() {
+            if let (Some(v), Some(first)) = (total(t, all, agg, None), cells.first_mut()) {
+                first.push(v);
+            }
+        }
+    }
+    for (k, &col) in shown.iter().enumerate() {
+        for &(agg, c) in &spec.totals {
+            if c != Some(col) {
+                continue;
+            }
+            let Some(v) = total(t, all, agg, c) else { continue };
+            let v = fig.total(t, agg, c, &v);
+            if let Some(cell) = cells.get_mut(k) {
+                cell.push(if agg == Agg::Sum { v } else { format!("{} {v}", agg.name()) });
+            }
+        }
+    }
+    let any = cells.iter().any(|c| !c.is_empty());
+    out.push_str("<tfoot><tr>");
+    for (k, (&c, parts)) in shown.iter().zip(&cells).enumerate() {
+        if k == 0 && parts.is_empty() && any {
+            out.push_str("<td class=\"self-total-label\">Total</td>");
+            continue;
+        }
+        let _ = write!(out, "<td{}>", num_attr(t, c));
+        esc(out, &parts.join(" · "));
+        out.push_str("</td>");
+    }
+    out.push_str("</tr></tfoot>");
+}
+
+/// A group's line in a table: how many records, and its totals (`6 · Amount £1,455.25`).
+fn group_meta(t: &Table, spec: &Spec, list: &[&Record], fig: &Figures) -> String {
+    let mut parts = vec![list.len().to_string()];
+    for &(agg, c) in &spec.totals {
+        let Some(col) = c.filter(|_| agg != Agg::Count) else { continue };
+        if let Some(v) = total(t, list, agg, c) {
+            parts.push(fig.total_words(t, agg, col, &v));
+        }
+    }
+    parts.join(" · ")
+}
+
+/// Tiles (D186), as the client draws them: the run of days a yes/no column was yes and the last
+/// two weeks as bars, each yes/no column shown as a share with a ring, and each total as a large
+/// figure. With none of those, how many records.
+fn tiles(
+    out: &mut String,
+    t: &Table,
+    spec: &Spec,
+    fig: &Figures,
+    shown: &[usize],
+    rows: &[&Record],
+    today: Option<DateVal>,
+) {
+    let mut tiles: Vec<String> = Vec::new();
+    let bools: Vec<usize> = shown.iter().copied().filter(|&c| ty_of(t, c).is_bool()).collect();
+    let date = t.columns.iter().position(|c| c.ty == ColType::Date);
+    if let (Some(date), Some(&first)) = (date, bools.first()) {
+        tiles.push(streak(t, rows, date, first, fig, today));
+    }
+    let n = rows.len();
+    for &c in &bools {
+        let yes = rows.iter().filter(|r| parse_bool(t.cell(r, c)) == Some(true)).count();
+        let share = if n == 0 { 0.0 } else { yes as f64 / n as f64 };
+        let caption = format!("{}: {} of {}", name_of(t, c), say_count(yes), say_count(n));
+        tiles.push(tile(&format!("{}%", (share * 100.0).round()), &caption, Some(share), ""));
+    }
+    let count_words = if n == 1 { "record" } else { "records" };
+    for &(agg, c) in &spec.totals {
+        let Some(col) = c.filter(|_| agg != Agg::Count) else {
+            tiles.push(tile(&say_count(n), count_words, None, ""));
+            continue;
+        };
+        let v = total(t, rows, agg, c).map_or_else(|| "–".to_string(), |v| fig.total(t, agg, c, &v));
+        let name = words_of(t, col);
+        let caption = if agg == Agg::Sum { name } else { format!("{} {name}", agg.name()) };
+        tiles.push(tile(&v, &caption, None, ""));
+    }
+    if tiles.is_empty() {
+        tiles.push(tile(&say_count(n), count_words, None, ""));
+    }
+    out.push_str("<div class=\"self-stats\">");
+    for s in tiles {
+        out.push_str(&s);
+    }
+    out.push_str("</div>");
+}
+
+/// One tile: a large figure and its caption, a ring that fills with `ring` (a share), and
+/// `more` (bars) under them.
+fn tile(figure: &str, caption: &str, ring: Option<f64>, more: &str) -> String {
+    let mut s = String::new();
+    s.push_str(if ring.is_some() {
+        "<div class=\"self-stat self-has-ring\">"
+    } else {
+        "<div class=\"self-stat\">"
+    });
+    s.push_str("<strong class=\"self-stat-figure\">");
+    esc(&mut s, figure);
+    s.push_str("</strong><span class=\"self-stat-caption\">");
+    esc(&mut s, caption);
+    s.push_str("</span>");
+    if let Some(share) = ring {
+        // A ring that fills with the share: the figure at a glance, before it is read.
+        let round = 2.0 * std::f64::consts::PI * 18.0;
+        let _ = write!(
+            s,
+            "<svg class=\"self-stat-ring\" viewBox=\"0 0 44 44\" aria-hidden=\"true\"><circle class=\"self-stat-ring-track\" cx=\"22\" cy=\"22\" r=\"18\"></circle><circle class=\"self-stat-ring-fill\" cx=\"22\" cy=\"22\" r=\"18\" stroke-dasharray=\"{:.2} {round:.2}\"></circle></svg>",
+            share.clamp(0.0, 1.0) * round
+        );
+    }
+    s.push_str(more);
+    s.push_str("</div>");
+    s
+}
+
+/// The tile of days in a row every record was yes, with the last two weeks as bars. The days
+/// end today while a record falls in them, else on the latest record, and the caption says so.
+fn streak(
+    t: &Table,
+    rows: &[&Record],
+    date: usize,
+    yes_col: usize,
+    fig: &Figures,
+    today: Option<DateVal>,
+) -> String {
+    // Per day: every record yes, and how many of how many.
+    let mut days: Vec<(i64, bool, usize, usize)> = Vec::new();
+    for r in rows {
+        let Some(d) = DateVal::parse(t.cell(r, date)) else { continue };
+        let day = days_from_civil(d.ymd.0, d.ymd.1, d.ymd.2);
+        let yes = parse_bool(t.cell(r, yes_col)) == Some(true);
+        match days.iter_mut().find(|x| x.0 == day) {
+            Some(x) => {
+                x.1 &= yes;
+                x.2 += usize::from(yes);
+                x.3 += 1;
+            }
+            None => days.push((day, yes, usize::from(yes), 1)),
+        }
+    }
+    let now = today.map(|d| days_from_civil(d.ymd.0, d.ymd.1, d.ymd.2));
+    let latest = days.iter().map(|x| x.0).max();
+    let end = match (now, latest) {
+        (Some(n), _) if days.iter().any(|x| x.0 <= n && x.0 > n - 14) => n,
+        (_, Some(l)) => l,
+        (Some(n), None) => n,
+        (None, None) => 0,
+    };
+    let until = if Some(end) == now { String::new() } else { format!(" to {}", fig.day(&iso(end))) };
+    let all_yes = |day: i64| days.iter().any(|x| x.0 == day && x.1);
+    // Today not finished yet does not break a run: it is counted from yesterday.
+    let mut at = if Some(end) == now && !all_yes(end) { end - 1 } else { end };
+    let mut run = 0usize;
+    while all_yes(at) && run < 100_000 {
+        run += 1;
+        at -= 1;
+    }
+    let mut bars = String::new();
+    let mut full = 0;
+    for i in 0..14 {
+        let day = end - 13 + i;
+        let part = days.iter().find(|x| x.0 == day);
+        let share = part.map_or(0.0, |x| if x.3 > 0 { x.2 as f64 / x.3 as f64 } else { 0.0 });
+        if part.is_some() && (share - 1.0).abs() < f64::EPSILON {
+            full += 1;
+        }
+        let height = if part.is_some() { (share * 22.0).round().max(2.0) } else { 1.0 };
+        let class = match part {
+            None => "self-stat-bar self-is-none",
+            Some(_) if (share - 1.0).abs() < f64::EPSILON => "self-stat-bar self-is-full",
+            Some(_) => "self-stat-bar",
+        };
+        let _ = write!(
+            bars,
+            "<rect class=\"{class}\" x=\"{}\" y=\"{}\" width=\"4\" height=\"{height}\" rx=\"1\"></rect>",
+            i * 6,
+            24.0 - height
+        );
+    }
+    let label = if until.is_empty() { "The last 14 days".to_string() } else { format!("The 14 days{until}") };
+    let mut svg =
+        String::from("<svg class=\"self-stat-bars\" viewBox=\"0 0 84 24\" role=\"img\" aria-label=\"");
+    push_escaped_attr(&mut svg, &format!("{label}: {full} complete"));
+    svg.push_str("\">");
+    svg.push_str(&bars);
+    svg.push_str("</svg>");
+    let caption = format!("{}{until}", if run == 1 { "day in a row" } else { "days in a row" });
+    tile(&run.to_string(), &caption, None, &svg)
 }
 
 fn note(out: &mut String, text: &str) {
@@ -838,7 +1123,9 @@ fn field(out: &mut String, t: &Table, c: usize) {
     out.push_str("</label>");
 }
 
-/// Draws the view: the root element, its content, notes, totals and payload (D82).
+/// Draws the view: the root element, its content, notes, totals and payload (D82). `page` is
+/// what the document says about figures and dates (`set currency`, `set dates`, `set lang`).
+#[allow(clippy::too_many_arguments)]
 pub fn render(
     t: &Table,
     spec: &Spec,
@@ -847,6 +1134,7 @@ pub fn render(
     wrap: &Wrapper<'_>,
     today: Option<DateVal>,
     off: &[i64],
+    page: &PageLook,
 ) -> String {
     // A `hidden` column (D153) shows only where `columns` names it.
     let shown: Vec<usize> = spec
@@ -872,15 +1160,21 @@ pub fn render(
         esc(&mut out, title);
         out.push_str("</p>");
     }
+    let fig = Figures::new(t, page);
+    let rules = looks::read(&spec.when, t);
+    let draw = Draw { t, fig: &fig, rules: &rules, today, off };
     let mut notes: Vec<String> = Vec::new();
+    // The totals written as words under the view: those of columns a table does not show, and
+    // all of them under cards, a list, a board, a calendar, a timeline and a chart that is not
+    // plain (the client's foot). Tiles are the totals themselves.
     let mut outside = Vec::new();
     match plan.kind {
-        // Tiles and a heat grid are drawn by the app; a static page prints their records as a
-        // table, with the totals under it (D186).
-        Kind::Table | Kind::Hidden | Kind::Stats | Kind::Heat | Kind::Map | Kind::Flow => {
+        // A heat grid, a map and a diagram are drawn by the app; a static page prints their
+        // records as a table, with the totals under it (D186).
+        Kind::Table | Kind::Hidden | Kind::Heat | Kind::Map | Kind::Flow => {
             out.push_str("<table class=\"self-table\"><thead><tr>");
             for &c in &shown {
-                let _ = write!(out, "<th{}>", num_class(t, c));
+                let _ = write!(out, "<th{}>", num_attr(t, c));
                 esc(&mut out, name_of(t, c));
                 out.push_str("</th>");
             }
@@ -890,10 +1184,12 @@ pub fn render(
                     for (label, list) in groups(t, visible, g, false) {
                         let _ =
                             write!(out, "<tbody><tr class=\"self-group\"><th colspan=\"{}\">", shown.len());
-                        esc(&mut out, if label.is_empty() { "(none)" } else { &label });
-                        let _ = write!(out, " <span class=\"self-count\">{}</span></th></tr>", list.len());
+                        esc(&mut out, &draw.group_label(g, &label));
+                        out.push_str(" <span class=\"self-count\">");
+                        esc(&mut out, &group_meta(t, spec, &list, &fig));
+                        out.push_str("</span></th></tr>");
                         for r in list {
-                            table_row(&mut out, t, r, &shown);
+                            draw.table_row(&mut out, r, &shown);
                         }
                         out.push_str("</tbody>");
                     }
@@ -901,35 +1197,20 @@ pub fn render(
                 _ if !visible.is_empty() => {
                     out.push_str("<tbody>");
                     for r in visible {
-                        table_row(&mut out, t, r, &shown);
+                        draw.table_row(&mut out, r, &shown);
                     }
                     out.push_str("</tbody>");
                 }
                 _ => {}
             }
             if !spec.totals.is_empty() {
-                out.push_str("<tfoot><tr>");
-                for (i, &c) in shown.iter().enumerate() {
-                    let mut parts = Vec::new();
-                    if i == 0 {
-                        parts.extend(totals_line(t, spec, &all, |x| x.is_none()));
-                    }
-                    for &(agg, tc) in &spec.totals {
-                        if tc == Some(c) {
-                            if let Some(v) = total(t, &all, agg, tc) {
-                                parts.push(format!("{} {v}", agg.name()));
-                            }
-                        }
-                    }
-                    let _ = write!(out, "<td{}>", num_class(t, c));
-                    esc(&mut out, &parts.join(" · "));
-                    out.push_str("</td>");
-                }
-                out.push_str("</tr></tfoot>");
-                outside = totals_line(t, spec, &all, |x| x.is_some_and(|c| !shown.contains(&c)));
+                totals_row(&mut out, t, spec, &all, &fig, &shown);
+                outside = totals_line(t, spec, &all, &fig, |x| x.is_some_and(|c| !shown.contains(&c)));
             }
             out.push_str("</table>");
         }
+        // Tiles (D186): each total as a large figure, as the client draws them.
+        Kind::Stats => tiles(&mut out, t, spec, &fig, &shown, &all, today),
         Kind::Cards | Kind::List => {
             let (open, close) = if plan.kind == Kind::Cards {
                 ("<div class=\"self-cards\">", "</div>")
@@ -938,16 +1219,16 @@ pub fn render(
             };
             let item = |out: &mut String, r: &Record| {
                 if plan.kind == Kind::Cards {
-                    card(out, t, r, &shown, None);
+                    draw.card(out, r, &shown, None);
                 } else {
-                    list_item(out, t, r, &shown);
+                    draw.list_item(out, r, &shown);
                 }
             };
             match plan.group {
                 Some(g) => {
                     for (label, list) in groups(t, visible, g, false) {
                         out.push_str("<div class=\"self-group\">");
-                        group_title(&mut out, &label, list.len());
+                        group_title(&mut out, &draw.group_label(g, &label), list.len());
                         out.push_str(open);
                         for r in list {
                             item(&mut out, r);
@@ -973,9 +1254,9 @@ pub fn render(
                 out.push_str("<section class=\"self-board-col\" data-value=\"");
                 push_escaped_attr(&mut out, &label);
                 out.push_str("\">");
-                group_title(&mut out, &label, list.len());
+                group_title(&mut out, &draw.group_label(by, &label), list.len());
                 for r in list {
-                    card(&mut out, t, r, &shown, Some(by));
+                    draw.card(&mut out, r, &shown, Some(by));
                 }
                 out.push_str("</section>");
             }
@@ -998,19 +1279,16 @@ pub fn render(
         Kind::Chart => {
             let data = super::chart::build(t, spec, plan, &all);
             if !all.is_empty() {
-                super::chart::draw(
-                    &mut out,
-                    &data,
-                    spec.chart.unwrap_or_default(),
-                    name_of(t, plan.by.unwrap_or(0)),
-                );
+                let ty = spec.chart.unwrap_or_default();
+                let look = super::chart::look(t, spec, plan, &fig, ty, &data);
+                super::chart::draw(&mut out, &data, ty, name_of(t, plan.by.unwrap_or(0)), &look);
             }
             if data.undated > 0 {
                 notes.push(format!("{} without a date", records(data.undated)));
             }
         }
     }
-    if plan.kind != Kind::Form {
+    if plan.kind != Kind::Form && plan.kind != Kind::Stats {
         if all.is_empty() {
             notes.insert(0, "No records".into());
         } else if visible.len() < all.len() && plan.kind != Kind::Chart {
@@ -1020,8 +1298,11 @@ pub fn render(
     for n in notes {
         note(&mut out, &n);
     }
-    if plan.kind != Kind::Table && plan.kind != Kind::Form {
-        outside = totals_line(t, spec, &all, |_| true);
+    let table_like = matches!(plan.kind, Kind::Table | Kind::Hidden | Kind::Heat | Kind::Map | Kind::Flow);
+    let quiet =
+        plan.kind == Kind::Form || plan.kind == Kind::Stats || (plan.kind == Kind::Chart && spec.plain);
+    if !table_like && !quiet {
+        outside = totals_line(t, spec, &all, &fig, |_| true);
     }
     if !outside.is_empty() {
         out.push_str("<p class=\"self-view-totals\">");

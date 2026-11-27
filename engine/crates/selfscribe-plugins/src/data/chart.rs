@@ -1,13 +1,16 @@
 //! Chart views (D134): a total per category, drawn as a static SVG with a table of the same
 //! numbers, for hosts without the client half. The client draws its own chart from the payload
-//! (and the same rules), so the static drawing stays simple: no animation, no legend buttons.
+//! (and the same rules); the static drawing (`chartdraw`) has its size and axes, so nothing moves
+//! when the client draws over it.
 
+use super::chartdraw::Look;
+use super::figures::{heading, total_heading, words_of, Figures};
 use super::render::{groups, iso, name_of, total, ty_of, Plan, MONTHS};
 use super::spec::{Agg, ChartType, Period, Spec};
 use super::table::{Record, Table};
 use super::types::{days_from_civil, rating_of, ColType, DateVal, Dec};
-use selfscribe_core::render::html::{push_escaped_attr, push_escaped_text};
-use std::fmt::Write as _;
+
+pub use super::chartdraw::draw;
 
 /// At most this many date buckets are filled in between the first and the last; a longer
 /// range shows only the buckets that have records.
@@ -48,11 +51,10 @@ pub fn measures(t: &Table, spec: &Spec) -> Vec<(Agg, Option<usize>)> {
     }
 }
 
+/// A series of one total, named by its column as a heading writes it (`Planned`, `Average
+/// joints`, `Records`), as the client names it.
 fn measure_name(t: &Table, (agg, c): (Agg, Option<usize>)) -> String {
-    match c {
-        None => agg.name().to_string(),
-        Some(c) => format!("{} {}", agg.name(), name_of(t, c)),
-    }
+    total_heading(agg, &c.map(|c| words_of(t, c)).unwrap_or_default())
 }
 
 /// One value: `count` is a whole number, the others exact decimals (a rating counts its stars).
@@ -184,457 +186,67 @@ pub fn build(t: &Table, spec: &Spec, plan: &Plan, rows: &[&Record]) -> ChartData
     ChartData { categories: cats.into_iter().map(|(label, _)| label).collect(), series, undated }
 }
 
-// ------------------------------------------------------------------ the static drawing
-
-const W: f64 = 640.0;
-
-fn num(v: Option<&String>) -> Option<f64> {
-    v.and_then(|s| s.parse::<f64>().ok()).filter(|f| f.is_finite())
-}
-
-/// A round step near `range` (1, 2, 2.5 or 5 times a power of ten), as the chart plugin picks.
-fn nice(range: f64) -> f64 {
-    let exp = range.log10().floor();
-    let f = range / 10f64.powf(exp);
-    let nf = if f < 1.5 {
-        1.0
-    } else if f < 2.25 {
-        2.0
-    } else if f < 3.5 {
-        2.5
-    } else if f < 7.5 {
-        5.0
+/// What the chart's axes say and how its figures read (the client's `chartAxes`): the measured
+/// columns' currency on the values when they share one; where the categories are numbers, the
+/// category column's name under them and the measured column's beside them; the categories as
+/// the page writes dates; and each value as the view's tables write that column's totals.
+pub fn look(t: &Table, spec: &Spec, plan: &Plan, fig: &Figures, ty: ChartType, data: &ChartData) -> Look {
+    let pie_like = matches!(ty, ChartType::Pie | ChartType::Donut);
+    let all = measures(t, spec);
+    // With a series per group, only the first total is drawn; a pie draws only the first.
+    let ms: Vec<(Agg, Option<usize>)> =
+        if plan.group.is_some() || pie_like { all.into_iter().take(1).collect() } else { all };
+    let cols: Vec<Option<usize>> = ms.iter().map(|(_, c)| *c).collect();
+    let sign = fig.shared_sign(&cols, t);
+    let prefix = if sign.len() == 3 && sign.bytes().all(|b| b.is_ascii_uppercase()) {
+        format!("{sign} ")
     } else {
-        10.0
+        sign
     };
-    nf * 10f64.powf(exp)
-}
-
-/// Axis ticks covering `lo..hi`: the lowest, the highest and the step.
-fn ticks(lo: f64, hi: f64) -> (f64, f64, f64) {
-    let (lo, hi) = if (hi - lo).abs() < f64::EPSILON {
-        if lo == 0.0 {
-            (0.0, 1.0)
+    let by = plan.by.unwrap_or(0);
+    let (mut x_label, mut y_label) = (None, None);
+    if !pie_like && ty_of(t, by) == &ColType::Number {
+        // Axis titles read as headings: `Temperature`, `Rate`.
+        let mut names: Vec<String> = Vec::new();
+        for (_, c) in &ms {
+            let name = heading(&c.map_or_else(|| "records".to_string(), |c| words_of(t, c)));
+            if !names.contains(&name) {
+                names.push(name);
+            }
+        }
+        let measured = if names.len() == 1 { names.pop() } else { None };
+        if ty == ChartType::Hbar {
+            x_label = measured;
         } else {
-            (lo - lo.abs() * 0.5, hi + hi.abs() * 0.5)
+            x_label = Some(heading(name_of(t, by)));
+            y_label = measured;
         }
+    }
+    // Days and weeks of a date column read as the view's dates do; months and years already read.
+    let categories = if ty_of(t, by) == &ColType::Date {
+        data.categories.iter().map(|c| fig.date(by, c)).collect()
     } else {
-        (lo, hi)
+        data.categories.clone()
     };
-    let step = nice((hi - lo) / 5.0);
-    ((lo / step + 1e-9).floor() * step, (hi / step - 1e-9).ceil() * step, step)
-}
-
-fn tick_text(v: f64, step: f64) -> String {
-    let v = if v.abs() < step / 1e6 { 0.0 } else { v };
-    let decimals = if step >= 1.0 { 0 } else { (-step.log10()).ceil().max(0.0) as usize };
-    format!("{v:.decimals$}")
-}
-
-fn short(s: &str, max: usize) -> String {
-    if s.chars().count() > max {
-        let mut out: String = s.chars().take(max.saturating_sub(1)).collect();
-        out.push('…');
-        out
-    } else {
-        s.to_string()
-    }
-}
-
-fn title(out: &mut String, cat: &str, series: Option<&str>, v: &str) {
-    out.push_str("<title>");
-    push_escaped_text(out, cat);
-    if let Some(s) = series {
-        out.push_str(" · ");
-        push_escaped_text(out, s);
-    }
-    out.push_str(": ");
-    push_escaped_text(out, v);
-    out.push_str("</title>");
-}
-
-/// The series' colour class: eight, then again.
-fn colour(i: usize) -> String {
-    format!("self-chart-s{}", i % 8 + 1)
-}
-
-/// The kind of chart, for the image's label.
-fn kind_label(ty: ChartType, data: &ChartData) -> &'static str {
-    match ty {
-        ChartType::Bar if data.series.len() > 1 => "Grouped bar chart",
-        ChartType::Bar => "Bar chart",
-        ChartType::Hbar => "Horizontal bar chart",
-        ChartType::Line => "Line chart",
-        ChartType::Area => "Area chart",
-        ChartType::Pie => "Pie chart",
-        ChartType::Donut => "Donut chart",
-    }
-}
-
-fn svg_open(out: &mut String, w: f64, h: f64, label: &str) {
-    let _ =
-        write!(out, "<svg class=\"self-chart-svg\" viewBox=\"0 0 {w:.0} {h:.0}\" role=\"img\" aria-label=\"");
-    push_escaped_attr(out, label);
-    out.push_str("\">");
-}
-
-/// Draws the chart (D134): the SVG, a legend when there are several series or slices, and the
-/// numbers as a table.
-pub fn draw(out: &mut String, data: &ChartData, ty: ChartType, by_name: &str) {
-    let names: Vec<&str> = data.series.iter().map(|s| s.name.as_str()).collect();
-    let label = format!("{} of {} by {by_name}", kind_label(ty, data), names.join(", "));
-    let _ = write!(out, "<figure class=\"self-chart self-chart-{}\">", ty.name());
-    if !data.categories.is_empty() {
-        match ty {
-            ChartType::Bar => bars(out, data, &label),
-            ChartType::Hbar => hbars(out, data, &label),
-            ChartType::Line | ChartType::Area => lines(out, data, &label, ty == ChartType::Area),
-            ChartType::Pie | ChartType::Donut => pie(out, data, &label, ty == ChartType::Donut),
-        }
-        let pie_like = matches!(ty, ChartType::Pie | ChartType::Donut);
-        if pie_like || data.series.len() > 1 {
-            out.push_str("<ul class=\"self-chart-legend\">");
-            let items: Vec<&str> =
-                if pie_like { data.categories.iter().map(String::as_str).collect() } else { names.clone() };
-            for (i, name) in items.iter().enumerate() {
-                let _ = write!(out, "<li><span class=\"self-chart-swatch {}\"></span>", colour(i));
-                push_escaped_text(out, name);
-                out.push_str("</li>");
-            }
-            out.push_str("</ul>");
-        }
-    }
-    table(out, data, by_name);
-    out.push_str("</figure>");
-}
-
-/// The numbers behind the chart, for screen readers and for reading off exact values.
-fn table(out: &mut String, data: &ChartData, by_name: &str) {
-    out.push_str("<details class=\"self-chart-table\"><summary>Numbers</summary><table class=\"self-table\"><thead><tr><th>");
-    push_escaped_text(out, by_name);
-    out.push_str("</th>");
-    for s in &data.series {
-        out.push_str("<th class=\"self-num\">");
-        push_escaped_text(out, &s.name);
-        out.push_str("</th>");
-    }
-    out.push_str("</tr></thead><tbody>");
-    for (i, c) in data.categories.iter().enumerate() {
-        out.push_str("<tr><th scope=\"row\">");
-        push_escaped_text(out, c);
-        out.push_str("</th>");
-        for s in &data.series {
-            out.push_str("<td class=\"self-num\">");
-            if let Some(Some(v)) = s.values.get(i) {
-                push_escaped_text(out, v);
-            }
-            out.push_str("</td>");
-        }
-        out.push_str("</tr>");
-    }
-    out.push_str("</tbody></table></details>");
-}
-
-/// Ticks for the chart's values: whole steps when every value is whole (a count).
-fn value_ticks(data: &ChartData, zero: bool) -> (f64, f64, f64) {
-    let (lo, hi) = range(data, zero);
-    let (min, max, step) = ticks(lo, hi);
-    let whole = data
+    let figures = data
         .series
         .iter()
-        .flat_map(|s| s.values.iter().filter_map(|v| num(v.as_ref())))
-        .all(|v| v.fract() == 0.0);
-    if whole && step < 1.0 {
-        (min.floor(), max.ceil().max(min.floor() + 1.0), 1.0)
-    } else {
-        (min, max, step)
-    }
-}
-
-/// The value range of every series, with zero when `zero`.
-fn range(data: &ChartData, zero: bool) -> (f64, f64) {
-    let all = data.series.iter().flat_map(|s| s.values.iter().filter_map(|v| num(v.as_ref())));
-    let (mut lo, mut hi) = all.fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| (a.min(v), b.max(v)));
-    if !lo.is_finite() {
-        return (0.0, 1.0);
-    }
-    if zero {
-        lo = lo.min(0.0);
-        hi = hi.max(0.0);
-    }
-    (lo, hi)
-}
-
-/// Gridlines and their labels along the value axis.
-fn value_axis(out: &mut String, (min, max, step): (f64, f64, f64), top: f64, bottom: f64, left: f64) {
-    let y = |v: f64| bottom - (v - min) / (max - min) * (bottom - top);
-    out.push_str("<g class=\"self-chart-axis\">");
-    let mut v = min;
-    let mut n = 0;
-    while v <= max + step / 2.0 && n < 50 {
-        let yy = y(v);
-        let class = if v.abs() < step / 1e6 { "self-chart-zero" } else { "self-chart-grid" };
-        let _ = write!(
-            out,
-            "<line class=\"{class}\" x1=\"{left:.1}\" x2=\"{:.1}\" y1=\"{yy:.1}\" y2=\"{yy:.1}\"></line><text x=\"{:.1}\" y=\"{:.1}\" text-anchor=\"end\">{}</text>",
-            W - 12.0,
-            left - 6.0,
-            yy + 4.0,
-            tick_text(v, step)
-        );
-        v += step;
-        n += 1;
-    }
-    out.push_str("</g>");
-}
-
-fn left_edge(t: (f64, f64, f64)) -> f64 {
-    let wide = [t.0, t.1].iter().map(|v| tick_text(*v, t.2).len()).max().unwrap_or(1);
-    wide as f64 * 7.0 + 14.0
-}
-
-/// Category labels under the plot, thinned when they would crowd.
-fn category_labels(out: &mut String, cats: &[String], x: impl Fn(usize) -> f64, band: f64, y: f64) {
-    let every = ((60.0 / band.max(1.0)).ceil() as usize).max(1);
-    let max = ((band * every as f64) / 7.0).floor().max(4.0) as usize;
-    out.push_str("<g class=\"self-chart-axis\">");
-    for (i, c) in cats.iter().enumerate() {
-        if i % every != 0 {
-            continue;
-        }
-        let _ = write!(out, "<text x=\"{:.1}\" y=\"{y:.1}\" text-anchor=\"middle\">", x(i));
-        push_escaped_text(out, &short(c, max.min(18)));
-        out.push_str("</text>");
-    }
-    out.push_str("</g>");
-}
-
-fn bars(out: &mut String, data: &ChartData, label: &str) {
-    let h = 320.0;
-    let t = value_ticks(data, true);
-    let (top, bottom, left) = (12.0, h - 30.0, left_edge(t));
-    svg_open(out, W, h, label);
-    value_axis(out, t, top, bottom, left);
-    let y = |v: f64| bottom - (v - t.0) / (t.1 - t.0) * (bottom - top);
-    let n = data.categories.len();
-    let band = (W - 12.0 - left) / n.max(1) as f64;
-    let k = data.series.len().max(1);
-    let group = band * if k == 1 { 0.62 } else { 0.78 };
-    let bar = group / k as f64;
-    let zero = y(0.0f64.clamp(t.0, t.1));
-    let many = data.series.len() > 1;
-    out.push_str("<g class=\"self-chart-marks\">");
-    for (i, cat) in data.categories.iter().enumerate() {
-        let x0 = left + band * i as f64 + (band - group) / 2.0;
-        for (j, s) in data.series.iter().enumerate() {
-            let Some(v) = num(s.values.get(i).and_then(Option::as_ref)) else { continue };
-            let (a, b) = (zero.min(y(v)), zero.max(y(v)));
-            let _ = write!(
-                out,
-                "<rect class=\"self-chart-bar {}\" x=\"{:.1}\" y=\"{a:.1}\" width=\"{:.1}\" height=\"{:.1}\">",
-                colour(j),
-                x0 + bar * j as f64,
-                (bar - if many { 2.0 } else { 0.0 }).max(0.5),
-                (b - a).max(0.5)
-            );
-            let text = s.values.get(i).and_then(Option::as_deref).unwrap_or("");
-            title(out, cat, many.then_some(s.name.as_str()), text);
-            out.push_str("</rect>");
-        }
-    }
-    out.push_str("</g>");
-    category_labels(out, &data.categories, |i| left + band * i as f64 + band / 2.0, band, bottom + 18.0);
-    out.push_str("</svg>");
-}
-
-fn hbars(out: &mut String, data: &ChartData, label: &str) {
-    let n = data.categories.len();
-    let k = data.series.len().max(1);
-    let row = if k == 1 { 28.0 } else { 14.0 * k as f64 + 12.0 };
-    let (top, plot) = (8.0, (n as f64 * row).max(60.0));
-    let h = top + plot + 28.0;
-    let t = value_ticks(data, true);
-    let wide = data.categories.iter().map(|c| short(c, 20).chars().count()).max().unwrap_or(4);
-    let left = (wide as f64 * 7.0 + 14.0).min(170.0);
-    let right = W - 20.0;
-    let x = |v: f64| left + (v - t.0) / (t.1 - t.0) * (right - left);
-    svg_open(out, W, h, label);
-    out.push_str("<g class=\"self-chart-axis\">");
-    let mut v = t.0;
-    let mut guard = 0;
-    while v <= t.1 + t.2 / 2.0 && guard < 50 {
-        let xx = x(v);
-        let class = if v.abs() < t.2 / 1e6 { "self-chart-zero" } else { "self-chart-grid" };
-        let _ = write!(
-            out,
-            "<line class=\"{class}\" x1=\"{xx:.1}\" x2=\"{xx:.1}\" y1=\"{top:.1}\" y2=\"{:.1}\"></line><text x=\"{xx:.1}\" y=\"{:.1}\" text-anchor=\"middle\">{}</text>",
-            top + plot,
-            top + plot + 18.0,
-            tick_text(v, t.2)
-        );
-        v += t.2;
-        guard += 1;
-    }
-    out.push_str("</g>");
-    let band = plot / n.max(1) as f64;
-    let group = band * if k == 1 { 0.64 } else { 0.8 };
-    let bar = group / k as f64;
-    let zero = x(0.0f64.clamp(t.0, t.1));
-    let many = data.series.len() > 1;
-    out.push_str("<g class=\"self-chart-marks\">");
-    for (i, cat) in data.categories.iter().enumerate() {
-        let y0 = top + band * i as f64 + (band - group) / 2.0;
-        for (j, s) in data.series.iter().enumerate() {
-            let Some(v) = num(s.values.get(i).and_then(Option::as_ref)) else { continue };
-            let (a, b) = (zero.min(x(v)), zero.max(x(v)));
-            let _ = write!(
-                out,
-                "<rect class=\"self-chart-bar {}\" x=\"{a:.1}\" y=\"{:.1}\" width=\"{:.1}\" height=\"{:.1}\">",
-                colour(j),
-                y0 + bar * j as f64,
-                (b - a).max(0.5),
-                (bar - if many { 2.0 } else { 0.0 }).max(0.5)
-            );
-            let text = s.values.get(i).and_then(Option::as_deref).unwrap_or("");
-            title(out, cat, many.then_some(s.name.as_str()), text);
-            out.push_str("</rect>");
-        }
-    }
-    out.push_str("</g><g class=\"self-chart-axis\">");
-    for (i, cat) in data.categories.iter().enumerate() {
-        let _ = write!(
-            out,
-            "<text x=\"{:.1}\" y=\"{:.1}\" text-anchor=\"end\">",
-            left - 8.0,
-            top + band * i as f64 + band / 2.0 + 4.0
-        );
-        push_escaped_text(out, &short(cat, 20));
-        out.push_str("</text>");
-    }
-    out.push_str("</g></svg>");
-}
-
-fn lines(out: &mut String, data: &ChartData, label: &str, area: bool) {
-    let h = 300.0;
-    let t = value_ticks(data, area);
-    let (top, bottom, left) = (12.0, h - 30.0, left_edge(t));
-    let right = W - 20.0;
-    svg_open(out, W, h, label);
-    value_axis(out, t, top, bottom, left);
-    let y = |v: f64| bottom - (v - t.0) / (t.1 - t.0) * (bottom - top);
-    let n = data.categories.len();
-    let step = if n > 1 { (right - left) / (n - 1) as f64 } else { 0.0 };
-    let x = |i: usize| if n > 1 { left + step * i as f64 } else { (left + right) / 2.0 };
-    let floor = y(0.0f64.clamp(t.0, t.1));
-    let many = data.series.len() > 1;
-    out.push_str("<g class=\"self-chart-marks\">");
-    for (j, s) in data.series.iter().enumerate() {
-        // Runs of points: a category without a value breaks the line.
-        let mut runs: Vec<Vec<(f64, f64)>> = vec![Vec::new()];
-        for (i, v) in s.values.iter().enumerate() {
-            match num(v.as_ref()) {
-                Some(v) => {
-                    if let Some(run) = runs.last_mut() {
-                        run.push((x(i), y(v)));
-                    }
-                }
-                None => runs.push(Vec::new()),
-            }
-        }
-        for run in runs.iter().filter(|r| !r.is_empty()) {
-            let d: Vec<String> = run.iter().map(|(a, b)| format!("{a:.1},{b:.1}")).collect();
-            if area {
-                let (first, last) = (run.first().map_or(0.0, |p| p.0), run.last().map_or(0.0, |p| p.0));
-                let _ = write!(
-                    out,
-                    "<path class=\"self-chart-area {}\" d=\"M{first:.1},{floor:.1}L{}L{last:.1},{floor:.1}Z\"></path>",
-                    colour(j),
-                    d.join("L")
-                );
-            }
-            if run.len() > 1 {
-                let _ = write!(
-                    out,
-                    "<path class=\"self-chart-line {}\" d=\"M{}\"></path>",
-                    colour(j),
-                    d.join("L")
-                );
-            }
-        }
-        for (i, v) in s.values.iter().enumerate() {
-            let Some(f) = num(v.as_ref()) else { continue };
-            let _ = write!(
-                out,
-                "<circle class=\"self-chart-dot {}\" cx=\"{:.1}\" cy=\"{:.1}\" r=\"{}\">",
-                colour(j),
-                x(i),
-                y(f),
-                if n > 40 { 2 } else { 3 }
-            );
-            let cat = data.categories.get(i).map_or("", String::as_str);
-            title(out, cat, many.then_some(s.name.as_str()), v.as_deref().unwrap_or(""));
-            out.push_str("</circle>");
-        }
-    }
-    out.push_str("</g>");
-    let band = if n > 1 { step } else { right - left };
-    category_labels(out, &data.categories, x, band, bottom + 18.0);
-    out.push_str("</svg>");
-}
-
-fn pie(out: &mut String, data: &ChartData, label: &str, donut: bool) {
-    let Some(s) = data.series.first() else { return };
-    let values: Vec<f64> = s.values.iter().map(|v| num(v.as_ref()).unwrap_or(0.0).max(0.0)).collect();
-    let sum: f64 = values.iter().sum();
-    let (size, r) = (280.0, 128.0);
-    let (c, ri) = (size / 2.0, if donut { 80.0 } else { 0.0 });
-    svg_open(out, size, size, label);
-    out.push_str("<g class=\"self-chart-marks\">");
-    let mut a0 = -std::f64::consts::FRAC_PI_2;
-    let p = |a: f64, rad: f64| format!("{:.1},{:.1}", c + rad * a.cos(), c + rad * a.sin());
-    for (i, v) in values.iter().enumerate() {
-        if *v <= 0.0 || sum <= 0.0 {
-            continue;
-        }
-        let frac = v / sum;
-        let a1 = a0 + frac * std::f64::consts::TAU;
-        let large = u8::from(a1 - a0 > std::f64::consts::PI);
-        let d = if frac >= 0.9999 {
-            // A whole circle is two half arcs.
-            let half = a0 + std::f64::consts::PI;
-            if donut {
-                format!(
-                    "M{}A{r},{r} 0 1 1 {}A{r},{r} 0 1 1 {}ZM{}A{ri},{ri} 0 1 0 {}A{ri},{ri} 0 1 0 {}Z",
-                    p(a0, r),
-                    p(half, r),
-                    p(a0, r),
-                    p(a0, ri),
-                    p(half, ri),
-                    p(a0, ri)
-                )
-            } else {
-                format!("M{}A{r},{r} 0 1 1 {}A{r},{r} 0 1 1 {}Z", p(a0, r), p(half, r), p(a0, r))
-            }
-        } else if donut {
-            format!(
-                "M{}A{r},{r} 0 {large} 1 {}L{}A{ri},{ri} 0 {large} 0 {}Z",
-                p(a0, r),
-                p(a1, r),
-                p(a1, ri),
-                p(a0, ri)
-            )
-        } else {
-            format!("M{c:.1},{c:.1}L{}A{r},{r} 0 {large} 1 {}Z", p(a0, r), p(a1, r))
-        };
-        let _ =
-            write!(out, "<path class=\"self-chart-slice {}\" fill-rule=\"evenodd\" d=\"{d}\">", colour(i));
-        let cat = data.categories.get(i).map_or("", String::as_str);
-        let text = s.values.get(i).and_then(Option::as_deref).unwrap_or("");
-        title(out, cat, None, &format!("{text} ({:.0}%)", frac * 100.0));
-        out.push_str("</path>");
-        a0 = a1;
-    }
-    out.push_str("</g></svg>");
+        .enumerate()
+        .map(|(j, s)| {
+            let (agg, c) = if plan.group.is_some() { ms.first() } else { ms.get(j) }
+                .copied()
+                .unwrap_or((Agg::Count, None));
+            s.values.iter().map(|v| v.as_ref().map(|v| fig.total(t, agg, c, v))).collect()
+        })
+        .collect();
+    // A donut's middle: the sum of its slices, as its column's total.
+    let total = data.series.first().and_then(|s| {
+        let (agg, c) = ms.first().copied()?;
+        let ds: Vec<Dec> = s.values.iter().flatten().filter_map(|v| Dec::parse(v)).collect();
+        let sum = Dec::sum(&ds).to_text();
+        Some(fig.total(t, if agg == Agg::Count { Agg::Count } else { Agg::Sum }, c, &sum))
+    });
+    Look { prefix, x_label, y_label, categories, figures, total }
 }
 
 /// The first day of a date bucket, for tests.
@@ -651,6 +263,7 @@ fn bucket_start(p: Period, k: i64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::data::figures::PageLook;
     use crate::data::render::{civil_from_days, Plan};
     use crate::data::spec::{parse, tokenize, Kind};
     use crate::data::table::{self, Format};
@@ -670,12 +283,17 @@ mod tests {
         (s, p.into_iter().map(|p| p.message).collect())
     }
 
-    fn chart(text: &str) -> ChartData {
-        let t = table();
-        let (spec, problems) = spec_of(&t, text);
+    fn planned(t: &Table, text: &str) -> (Spec, Plan) {
+        let (spec, problems) = spec_of(t, text);
         assert!(problems.is_empty(), "{problems:?}");
         let mut diags = Vec::new();
-        let plan: Plan = crate::data::plan(&t, &spec, 0, Kind::Table, &mut diags);
+        let plan: Plan = crate::data::plan(t, &spec, 0, Kind::Table, &mut diags);
+        (spec, plan)
+    }
+
+    fn chart(text: &str) -> ChartData {
+        let t = table();
+        let (spec, plan) = planned(&t, text);
         let rows: Vec<&Record> = t.records.iter().collect();
         build(&t, &spec, &plan, &rows)
     }
@@ -719,7 +337,7 @@ mod tests {
         let c = chart("as chart by kind sum amount");
         assert_eq!(c.categories, vec!["home", "food", "fun"]);
         assert_eq!(c.series.len(), 1);
-        assert_eq!(c.series[0].name, "sum amount");
+        assert_eq!(c.series[0].name, "Amount");
         assert_eq!(vals(&c.series[0]), vec!["950.00", "100.00", "29"]);
     }
 
@@ -727,7 +345,7 @@ mod tests {
     fn counts_when_there_is_no_total() {
         let c = chart("as chart");
         assert_eq!(c.categories, vec!["home", "food", "fun"]);
-        assert_eq!(c.series[0].name, "count");
+        assert_eq!(c.series[0].name, "Records");
         assert_eq!(vals(&c.series[0]), vec!["1", "2", "2"]);
     }
 
@@ -736,7 +354,7 @@ mod tests {
         let c = chart("as chart line by date month sum amount avg amount");
         assert_eq!(c.categories, vec!["Jul 2026", "Aug 2026", "Sep 2026"]);
         assert_eq!(vals(&c.series[0]), vec!["1030.50", "0", "43.50"]);
-        assert_eq!(c.series[1].name, "avg amount");
+        assert_eq!(c.series[1].name, "Average amount");
         assert_eq!(vals(&c.series[1]), vec!["515.25", "-", "21.75"]);
         assert_eq!(c.undated, 1);
     }
@@ -759,18 +377,44 @@ mod tests {
         assert_eq!(civil_from_days(bucket(Period::Day, &d)), (2026, 9, 20));
     }
 
-    #[test]
-    fn draws_an_svg_and_a_table() {
-        let c = chart("as chart by kind sum amount");
+    fn drawn(text: &str, ty: ChartType, set: &[(&str, &str)]) -> String {
+        let t = table();
+        let (spec, plan) = planned(&t, text);
+        let rows: Vec<&Record> = t.records.iter().collect();
+        let data = build(&t, &spec, &plan, &rows);
+        let values: Vec<(String, String)> =
+            set.iter().map(|(k, v)| ((*k).to_string(), (*v).to_string())).collect();
+        let fig = Figures::new(&t, &PageLook::from_settings(&values));
+        let look = look(&t, &spec, &plan, &fig, ty, &data);
         let mut out = String::new();
-        draw(&mut out, &c, ChartType::Bar, "kind");
-        assert_eq!(out.matches("<rect class=\"self-chart-bar").count(), 3);
-        assert!(out.contains("aria-label=\"Bar chart of sum amount by kind\""));
-        assert!(out.contains("<th scope=\"row\">food</th><td class=\"self-num\">100.00</td>"));
+        draw(&mut out, &data, ty, name_of(&t, plan.by.unwrap_or(0)), &look);
+        out
+    }
+
+    #[test]
+    fn draws_the_clients_chart_with_values_and_a_table() {
+        let out = drawn("as chart by kind sum amount", ChartType::Bar, &[]);
+        // The client's view box: 640 wide, 340 high for bars.
+        assert!(out.contains("viewBox=\"0 0 640 340\""), "{out}");
+        assert_eq!(out.matches("<path class=\"self-chart-bar").count(), 3);
+        assert!(out.contains("aria-label=\"Bar chart of Amount by kind\""));
+        // The value over each bar, as the column's totals read; the numbers as written for readers.
+        assert!(out.contains(">950.00</text>"), "{out}");
+        assert!(out.contains("<th scope=\"row\">food</th><td>100.00</td>"), "{out}");
         for ty in [ChartType::Hbar, ChartType::Line, ChartType::Area, ChartType::Pie, ChartType::Donut] {
-            let mut out = String::new();
-            draw(&mut out, &c, ty, "kind");
+            let out = drawn("as chart by kind sum amount", ty, &[]);
             assert!(out.contains("<svg"), "{ty:?}");
         }
+    }
+
+    #[test]
+    fn money_carries_the_documents_currency_on_axis_and_values() {
+        let out = drawn("as chart hbar by kind sum amount", ChartType::Hbar, &[("currency", "£")]);
+        assert!(out.contains(">£950.00</text>"), "{out}");
+        assert!(out.contains(">£800</text>"), "{out}");
+        // Rows of 30 for one series, never under 120: 8 + 120 + 30.
+        assert!(out.contains("viewBox=\"0 0 640 158\""), "{out}");
+        let pie = drawn("as chart pie by kind sum amount", ChartType::Pie, &[("currency", "£")]);
+        assert!(pie.contains("£950.00 · 88%"), "{pie}");
     }
 }

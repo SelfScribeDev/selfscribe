@@ -1349,6 +1349,22 @@ editing, sorting and filters keep ISO. `set dates weekday` adds the day of the w
 iso` keeps the dates as written, and `for A, B` limits either to those columns. It reaches the
 page as `--self-dates`, as the currency does.
 
+**And the engine's own output follows (27 Nov 2026).** Without JavaScript (the CLI's `self
+render`, a mail, a page opened from disk, a print) the engine's HTML was what people saw, and it
+read unfinished: `1627.88` with no sign, `sum 1627.88` in a total cell, a plain "sum …" line
+under the table, a chart of bare bars. The engine now writes figures and dates by the client's
+rules (`selfscribe-plugins/src/data/figures.rs`, ported from `numbers.ts` and `dateshow.ts`,
+with shared vectors in `spec/conformance/data/vectors.json`): it reads `set currency`, `set
+dates` and `set lang` for that, which the paragraph above said it did not. A table's totals row
+has `Total` in its first column and the bare sums; a group line names its count and totals
+(`Home 6 · Amount £1,455.25`); the totals line is tidy and is left out under a plain chart or
+tiles. `as stats` draws tiles, as the client does (D186's static table is replaced). Highlights
+(`when … -> red`, D259) are applied. A chart is drawn with the client's geometry
+(`chartdraw.rs`: axis, ticks, currency on the axis, legend, values on the marks); its numbers
+table stays for screen readers, hidden from view. On both sides a total is named as a heading of
+its column: `Planned`, `Average joints`, `Lowest …`, `Highest …`, a count `Records`, never `sum
+planned`. A plain view keeps its height when the client draws over it. Fixtures 163 and 164.
+
 ### D83. Plugins that edit the source: the write-back API
 A cell edit, a card dragged to another column or a submitted form must end as text in the data
 block or the data file (text behind every GUI), as one undo step. Client plugins could only read
@@ -2938,6 +2954,9 @@ receipt that opens the app and activates the key removes that step.
 **Rejected for now.** macOS and Linux need Tauri's deep-link plugin (Apple events, desktop
 files), not in the dependencies yet; there the email's key is pasted as before.
 
+**Replaced (27 Nov 2026)** by D273: the `activate` links are gone. The scheme and its Windows
+registration stay for pairing links (D217, D271).
+
 ### D144. The worker parses only what changed, and checks itself
 **Context.** The engine parses a whole document: under 1 ms for an ordinary one, 100 ms for
 2 MB, where the preview trailed the typing by about 170 ms. Making the engine itself
@@ -4173,6 +4192,31 @@ tick, the tiles and the day squares, off D186's list.
 **Not yet.** A time of day noticed with the app closed: the question is asked when the
 folder is next opened after it, not at the time.
 
+### D273. No Pro and no supporter key: everything is free, donations only
+**Context.** D216 made Pro free to use and asked for donations; D266 moved the donations to
+Stripe and made the supporter key a signed key checked offline. What was left still spoke of
+Pro: a dialog, a status bar label, a note every fifth start, a key to enter, the site's pricing,
+costs, refunds and thank-you pages, and a key service. The owner (27 Nov 2026): there is no Pro
+and no supporter key. Selfscribe is free, every feature unlocked, with no account, no key and
+no purchase. People may donate.
+
+**Adopted.**
+- **Nothing in the app is Pro.** The gates, the "Pro" tags in menus and the palette, the
+  support dialog, the status bar's Support, the occasional note and the supporter key are gone,
+  with `features/pro/`. Help › Donate… opens the site's donate page; that is the only mention.
+- **The desktop shell keeps no key.** `licence.rs`, its commands and the
+  `selfscriber://activate/KEY` links are gone. `selfscriber://` stays for pairing links
+  (D217, D271). A `licence.json` left in an app data folder is never read.
+- **The key service is gone** (`tools/supporter-keys`), and nothing goes online about a key.
+- **The site has one page about money**, `donate.html`: the app is free with everything in
+  it, and a donation helps pay for code signing and the domain. Its Donate button is
+  `DONATE_URL` in `apps/site/src/build/donate.ts`, a Stripe Payment Link; while that is
+  empty, the page says donations open soon and shows no button. `pricing.html`, `costs.html`,
+  `refunds.html` and `thanks.html` redirect to it (`_redirects`). Terms and privacy say that a
+  donation through Stripe is the only payment, with no keys and no accounts.
+
+This replaces D216 and D266. Nothing had been sold: the payment link was never set.
+
 ### D272. Folders on a phone live in the app
 **Context.** The owner (27 Nov) wants folders on the phone, "batteries included", and device
 sync (D271) needs a folder there to keep in step. The Android app had none. Android gives a web
@@ -4530,6 +4574,9 @@ Link with its redirect, run `node scripts/keypair.ts`, put the public key in
 `apps/editor/src/features/pro/key.ts` and the link in `apps/site/src/build/store.ts`, make a
 restricted Stripe key that reads Checkout Sessions, and deploy the Worker with wrangler and its
 two secrets.
+
+**Replaced (27 Nov 2026)** by D273: the keys, the Worker and the thank-you page are gone. A
+donation is a Stripe Payment Link on the donate page.
 
 ### D265. The app is called Selfscribe too
 **Context.** D121 named the format Selfscribe and the app Selfscriber. The owner (26 Nov 2026):
@@ -5806,6 +5853,8 @@ in colour after day 14), and about every fifth start, after the first few days, 
 dialog opens with a short, friendly ask. A donation brings a supporter key (the licence key
 of before); with it the note and the ask stop. A lapsed or refused key switches nothing off.
 Nothing is ever locked. Development builds show neither.
+
+**Replaced (27 Nov 2026)** by D273: there is no Pro and no supporter key.
 
 ### D215. A form filled in from a link on your network
 **Context.** D212's page comes back as a file. With the desktop app open there is a

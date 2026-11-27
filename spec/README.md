@@ -2,7 +2,7 @@
 
 This folder says exactly what a Selfscribe engine must do: for people building or changing an
 engine, or checking a detail. To *use* Selfscribe, start with the
-[guide](../docs/guide/getting-started.md) instead.
+[guide](../docs/guide/getting-started.self) instead.
 
 Read in order:
 

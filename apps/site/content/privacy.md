@@ -11,22 +11,12 @@ browser's storage for the web app. Nothing you write is sent anywhere unless you
 - **What you ask for.** Automations and connectors you set up call the services you choose.
   Pictures and fonts from the web load when a document uses them.
 
-The app no longer contacts us about supporter keys. It checks a key itself, offline, and keeps
-it in `licence.json` in its app data folder. Delete that file and the key is gone from that
-computer.
-
 ## What does Stripe keep?
 
 Stripe takes donations for us as the merchant of record. It keeps your name, email address,
 billing country and payment, to take the payment, pay sales tax and send receipts. Its own
-privacy policy covers that. We see your name, email address and payment, to help you with your
-key. We never sell or share them.
-
-## What does the key service see?
-
-The thank-you page asks our key service for your key. The service asks Stripe whether the
-payment went through and makes the key from it. It keeps nothing. The key holds your first
-name, the day of the donation and a code made from the payment, and nothing else.
+privacy policy covers that. We see your name, email address and payment, to answer you about
+your donation. We never sell or share them.
 
 ## What does this website keep?
 
@@ -40,4 +30,4 @@ Reply to your receipt from Stripe. To have your details deleted, ask there too.
 ## Next
 
 - [Terms](terms.html)
-- [Refunds](refunds.html)
+- [Donate](donate.html)

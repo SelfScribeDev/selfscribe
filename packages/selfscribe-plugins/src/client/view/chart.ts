@@ -6,6 +6,7 @@
  */
 
 import { civilFromDays, daysFromCivil, decText, groupRows, parseDate, parseDec, ratingOf, total, type Agg, type Row, type Table, type ViewOptions } from "./model.js";
+import { totalHeading, totalWords } from "./numbers.js";
 
 export type ChartType = "bar" | "hbar" | "line" | "area" | "pie" | "donut";
 export type Period = "day" | "week" | "month" | "quarter" | "year";
@@ -157,7 +158,11 @@ export function chartOf(rows: readonly Row[], table: Table, view: ViewOptions): 
       });
     }
   } else {
-    for (const [agg, c] of ms) series.push({ name: c === null ? agg : `${agg} ${c}`, values: cats.map((x) => value(x.rows, table, agg, c)) });
+    // Each series by its column, as a heading writes it (`Planned`, `Average joints`).
+    for (const [agg, c] of ms) {
+      const words = c === null ? null : totalWords(table.columns[table.index(c)], c);
+      series.push({ name: totalHeading(agg, words), values: cats.map((x) => value(x.rows, table, agg, c)) });
+    }
   }
   return { header, categories: cats.map((x) => x.label), series, undated };
 }

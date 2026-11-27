@@ -1,29 +1,23 @@
 # Terms
 
-These terms cover donations to Selfscribe and the supporter key that comes with one. The app's
-code has its own licences, described in
-[LICENSING.md](licensing.html).
+These terms cover using Selfscribe and donating to it. The app's code has its own licences,
+described in [LICENSING.md](licensing.html).
 
-## Who takes the payment?
+## What does Selfscribe cost?
 
-Stripe takes the payment as the merchant of record. Your payment, receipt, sales tax and refund
-go through Stripe, and its buyer terms apply to the sale. These terms cover the supporter key
-you get.
+Nothing. Every feature works in the browser and in the desktop app, for as long as you like.
+There is no account to make and no key to enter.
 
-## What does a supporter key do?
+## Who takes a donation?
 
-- It says thank you, and the app stops asking for support.
-- It works on all your computers, for as long as you like.
-- It adds nothing else. Every feature of the app is free, with or without a key.
+Stripe takes a donation as the merchant of record. Your payment, receipt and any sales tax go
+through Stripe, and its buyer terms apply. A donation is the only payment Selfscribe takes. It
+is a gift, and it changes nothing in the app.
 
-A supporter key is for one person.
+## Can I get a donation back?
 
-## What may I not do?
-
-- Publish your key, or sell it.
-
-Building the app from its source code is allowed. Development builds have every feature, for
-trying and for contributing.
+Yes, within 30 days, with no reason needed. Reply to your receipt from Stripe, and Stripe pays
+it back to the card or account you used.
 
 ## What do you promise?
 
@@ -33,9 +27,9 @@ your country allows. Keep copies of what matters to you.
 
 ## Can these terms change?
 
-Yes, for new donations. The terms you donated under keep applying to your key.
+Yes. A donation keeps the terms it was made under.
 
 ## Next
 
 - [Privacy](privacy.html)
-- [Refunds](refunds.html)
+- [Donate](donate.html)

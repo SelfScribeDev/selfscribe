@@ -9,7 +9,8 @@ import { EXAMPLE_PATH, EXAMPLE_VARS, resolveVirtual, sampleFor } from '../shared
 import { type LiveKind, liveKind, liveSource } from '../shared/live.ts';
 import { escapeAttr, escapeText, slugify } from './html.ts';
 import { highlightHtml, parseCodeInfo } from 'selfscribe-plugins';
-import { existsSync } from 'node:fs';
+import { isolatedPreview } from './bodies.ts';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export { init };
@@ -166,16 +167,13 @@ export function liveExample(code: string, id: string): LiveExample | null {
 }
 
 /**
- * A Markdown file as a page body: the first `h1` is the title, `h2`/`h3` get anchors and
- * TOC entries, fenced code gets a toolbar and, if it is a Selfscribe example, "Try it".
- */
-/**
- * Links between repository Markdown files (`rules.md`, `../PLUGINS.md`) become links to their
- * pages, or to the file on GitHub when it has none. Done on the source, before the engine: its
- * URL check drops a relative link longer than 16 bytes with no `/` (`getting-started.md`).
- * With no public source (`repoUrl` null), a link to a file outside the docs is its text alone.
- * Code (fenced blocks and inline spans) is left exactly as written: a link shown as an example
- * is not a link. A bare name (`LICENSE`, not `../x`) is a file only when the repository has it.
+ * Links between repository pages (`rules.md`, `../PLUGINS.md`, a guide page's `data.self`)
+ * become links to their pages, or to the file on GitHub when it has none. Done on the source,
+ * before the engine: its URL check drops a relative link longer than 16 bytes with no `/`
+ * (`getting-started.self`). With no public source (`repoUrl` null), a link to a file outside the
+ * docs is its text alone. Code (fenced blocks, the rules block and inline spans) is left exactly
+ * as written: a link shown as an example is not a link. A bare name (`LICENSE`, not `../x`) is a
+ * file only when the repository has it, and a `.self` link that is no page is an example.
  */
 export function linkPages(source: string, path: string, pageOf: ReadonlyMap<string, string>, repoUrl: string | null, inRepo: (key: string) => boolean = repoHas): string {
   return outsideCode(source, (text) => linkText(text, path, pageOf, repoUrl, inRepo));
@@ -186,6 +184,16 @@ const REPO_ROOT = new URL('../../../../', import.meta.url);
 /** Whether the repository holds this path (relative to its root). */
 function repoHas(key: string): boolean {
   return existsSync(fileURLToPath(new URL(key, REPO_ROOT)));
+}
+
+/**
+ * The rulebooks a page of the repository `use`s (`use ./guide.self` from `docs/guide/`), read
+ * from the repository. Only `.self` files under the root; anything else is not found.
+ */
+export function repoResolver(key: string): string | null {
+  if (key.includes('://') || key.split('/').includes('..') || !key.endsWith('.self')) return null;
+  const file = fileURLToPath(new URL(key, REPO_ROOT));
+  return existsSync(file) ? readFileSync(file, 'utf8') : null;
 }
 
 /**
@@ -244,7 +252,8 @@ function linkText(source: string, path: string, pageOf: ReadonlyMap<string, stri
   source = source.replace(/(?<!!)\[([^\]\n]*)\]\(((?:\.\.\/)+[^)\s#]+|(?:\.\/)?[A-Za-z][\w.-]*(?:\/[\w.-]+)*)(#[^)\s]*)?\)/g, (all, label: string, target: string, frag: string | undefined) => {
     if (/\.(md|html?)$/i.test(target) || /^(\.\/)?assets\//.test(target)) return all;
     const key = resolve(target);
-    if (!key) return all;
+    // A page of the site (a guide page's `data.self`) is linked by the next step.
+    if (!key || pageOf.has(key)) return all;
     // A bare name is a file of the repository only when there is one (`[market.self](market.self)`
     // in a guide is an example of a link, not a file here).
     if (!target.startsWith('../') && !inRepo(key)) return all;
@@ -253,28 +262,51 @@ function linkText(source: string, path: string, pageOf: ReadonlyMap<string, stri
     const file = /\.[a-z0-9]+$/i.test(key) || /(^|\/)[A-Z][A-Z0-9_-]*$/.test(key);
     return `[${label}](${repoUrl}/${file ? 'blob' : 'tree'}/main/${key}${frag ?? ''})`;
   });
-  return source.replace(/(?<!!)\[([^\]\n]*)\]\(((?:\.\.?\/)*[\w./-]+\.md)(#[^)\s]*)?\)/g, (all, label: string, target: string, frag: string | undefined) => {
-    const stack: string[] = [];
-    for (const part of `${dir}${target}`.split('/')) {
-      if (part === '..') stack.pop();
-      else if (part !== '.' && part !== '') stack.push(part);
-    }
-    const key = stack.join('/');
+  return source.replace(/(?<!!)\[([^\]\n]*)\]\(((?:\.\.?\/)*[\w./-]+\.(?:md|self))(#[^)\s]*)?\)/g, (all, label: string, target: string, frag: string | undefined) => {
+    const key = resolve(target);
     const page = pageOf.get(key);
     if (page) return `[${label}](./${page}${frag ?? ''})`;
-    if (!key) return all;
+    // A `.self` link that is no page was dealt with above (a file on GitHub) or is an example.
+    if (!key || key.endsWith('.self')) return all;
     return repoUrl ? `[${label}](${repoUrl}/blob/main/${key}${frag ?? ''})` : label;
   });
 }
 
+/**
+ * A ```demo block of a guide page (`code.demo`, docs/guide/guide.self): its text, a whole
+ * document, with "Try it", and beside it that document drawn by the engine at build time. A
+ * demo with long lines, or a look of its own (a page needs room), puts the page under its text;
+ * one with data views (boards, tables) also takes the margin beside the column, where there is one.
+ */
+export function demoBlock(pre: string, code: string, live: LiveExample | null): string {
+  const r = renderExample(live?.source ?? code);
+  const views = r.html.includes('class="self-view');
+  const stacked = views || r.style.length > 0 || code.split('\n').some((l) => l.length > 44);
+  const page = isolatedPreview(r.html, r.css, r.style);
+  return (
+    `<div class="guide-demo${stacked ? ' guide-demo-stacked' : ''}${views ? ' guide-demo-wide' : ''}">` +
+    codeBlock(highlightPre(pre.replace(' class="demo"', ''), code, 'selfscribe'), 'The text', live) +
+    `<div class="guide-demo-out"><div class="guide-demo-label">The page</div>${page}</div>` +
+    '</div>'
+  );
+}
+
+/**
+ * A repository page as a page body: Markdown (no rules block, the built-in `markdown` rules) or
+ * a Selfscribe document (the guide: `use ./guide.self`, its CSS kept with the page). The first
+ * `h1` is the title, `h2`/`h3` get anchors and TOC entries, fenced code gets a toolbar and, if
+ * it is a Selfscribe example, "Try it"; a ```demo block is drawn beside its text.
+ */
 export function renderMarkdownPage(source: string, path: string, pageId: string): DocPage {
-  const r = renderSource(source, { path });
+  const r = renderSource(source, { path, resolver: repoResolver });
   let title = '';
   const toc: TocEntry[] = [];
   const examples: LiveExample[] = [];
   const used = new Set<string>();
   let codeBlocks = 0;
-  const parts: string[] = [];
+  // A page with rules of its own (the guide's components) carries their CSS; the engine scopes
+  // it to `.self-doc`, the article.
+  const parts: string[] = r.css === '' ? [] : [`<style>${r.css.replace(/<\//g, '<\\/')}</style>`];
   // Margin notes: each footnote is also drawn beside the block that cites it (the list at the
   // end stays, for narrow screens and for print).
   const notes = new Map<string, string>();
@@ -314,6 +346,10 @@ export function renderMarkdownPage(source: string, path: string, pageId: string)
       const lang = n.attrs.find(([k]) => k === 'lang')?.[1] ?? '';
       const live = liveExample(code, `${pageId}-${examples.length + 1}`);
       if (live) examples.push(live);
+      if (n.classes.includes('demo')) {
+        parts.push(demoBlock(b.html, code, live));
+        continue;
+      }
       parts.push(codeBlock(highlightPre(b.html, code, live ? 'selfscribe' : lang), live ? 'selfscribe' : lang || 'text', live));
       continue;
     }

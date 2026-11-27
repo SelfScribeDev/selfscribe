@@ -114,14 +114,15 @@ describe("a chart view", () => {
     await createViewClient().hydrate(el, { name: "view", root: el.parentElement as HTMLElement, warnOnce: () => undefined });
     const bars = el.querySelectorAll("[data-testid=view-chart] svg .selfp-bar");
     expect(bars).toHaveLength(2);
-    expect(bars[0]?.getAttribute("aria-label")).toBe("a · sum n: 3");
+    // A series of a sum is named by its column, as a heading writes it.
+    expect(bars[0]?.getAttribute("aria-label")).toBe("a · N: 3");
     expect(bars[0]?.getAttribute("tabindex")).toBe("0");
     bars[1]?.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
-    expect(el.querySelector(".v-chart-value")?.textContent).toBe("b · sum n: 5");
+    expect(el.querySelector(".v-chart-value")?.textContent).toBe("b · N: 5");
     // The kinds switcher offers Chart, and the totals stay under it.
     const kinds = Array.from(el.querySelectorAll(".v-kinds button")).map((b) => b.textContent);
     expect(kinds).toContain("Chart");
-    expect(el.querySelector(".v-foot")?.textContent).toContain("sum n 8");
+    expect(el.querySelector(".v-foot")?.textContent).toContain("N 8");
   });
 
   it("redraws when a number changes in the table, and keeps the chart when none does", async () => {
@@ -141,7 +142,7 @@ describe("a chart view", () => {
     expect(host.text).toContain("y, b, 9");
     (Array.from(el.querySelectorAll(".v-kinds button")).find((b) => b.textContent === "Chart") as HTMLElement).click();
     const bars = el.querySelectorAll("[data-testid=view-chart] svg .selfp-bar");
-    expect(bars[1]?.getAttribute("aria-label")).toBe("b · sum n: 9");
+    expect(bars[1]?.getAttribute("aria-label")).toBe("b · N: 9");
     expect(el.querySelector("[data-testid=view-chart]")).not.toBe(first);
     // Searching for nothing new keeps the same numbers, so the same chart.
     const again = el.querySelector("[data-testid=view-chart]");

@@ -241,7 +241,8 @@ function plugins(): Promise<Drawing | null> {
 /** Starts the engine and the plugins loading at the first sign of use, so the page is quick to draw. */
 let warmed = false;
 function warm(): void {
-  if (warmed) return;
+  // Opened from disk, no worker starts (a browser allows one only from a web server): show() says so.
+  if (warmed || location.protocol === 'file:') return;
   warmed = true;
   void engine().parse('', { path: 'warm.self' }).catch(() => undefined);
   void plugins();
@@ -421,6 +422,10 @@ function parseOptions(o: Opened) {
 }
 
 async function show(o: Opened): Promise<void> {
+  if (location.protocol === 'file:') {
+    say('The reader draws a document with the engine, which your browser runs only for a page from a web server, not one opened from disk.', true);
+    return;
+  }
   const seq = ++shown;
   current = o;
   webAllowed = false;

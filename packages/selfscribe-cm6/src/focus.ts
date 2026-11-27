@@ -81,7 +81,10 @@ export function focusMode(): Extension {
   return [EditorView.editorAttributes.of({ class: 'self-focus-mode' }), focusPlugin];
 }
 
-/** Typewriter scrolling: the caret line stays vertically centred. */
+/**
+ * Typewriter scrolling: once the caret reaches the middle of the editor, its line stays there.
+ * A short document starts at the top like any other.
+ */
 export function typewriter(): Extension {
   return [
     EditorView.editorAttributes.of({ class: 'self-typewriter' }),

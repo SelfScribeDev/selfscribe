@@ -20,10 +20,8 @@ lets you.
 with the app's code except offer it, or something built from it, as a competing commercial
 product. Two years after each version is released, that version becomes MIT too.
 
-**The app is free, every feature of it.** There is no paid tier, no trial and no locked
-feature. A donation gets a supporter key, which says thank you and stops the occasional note
-asking for support; it adds nothing else. What may cost money is hosting on servers we pay
-for; syncing and publishing through your own account or your own hardware is free.
+**The app is free, every feature of it.** There is no paid tier, no trial, no key and no
+locked feature. People who want to can [donate](https://selfscribe.dev/donate.html).
 
 **Put it on your own pages.** `packages/selfscribe-embed` (MIT) draws TikZ pictures, flow
 diagrams, any block of the catalog and whole documents on any web page from one script tag,

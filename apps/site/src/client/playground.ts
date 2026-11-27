@@ -78,6 +78,8 @@ let astWorker: Worker | null = null;
 let astId = 0;
 let astTimer = 0;
 function requestAst(): void {
+  // Opened from disk, no worker starts (engine.ts); the page says so.
+  if (location.protocol === 'file:') return;
   window.clearTimeout(astTimer);
   astTimer = window.setTimeout(() => {
     if (!astWorker) {

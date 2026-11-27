@@ -305,22 +305,38 @@
 
 /* ------------------------------------------------------------------ data views (D82) */
 
-/* The static output of data views for every host (CLI, site, the editor before the client
-   half takes over). Zero specificity, colours only through document tokens. */
+/* The static output of data views for every host (CLI, site, print, the editor before the
+   client half takes over). Zero specificity, colours only through document tokens. It has the
+   client view's measures (`client/view/styles.ts`): its type, row height, tiles and chart
+   card, so the client draws over it without the page moving. */
 :where(.self-view) {
-  margin: 1.2em 0;
+  --self-v-fg: var(--doc-fg, currentColor);
+  --self-v-muted: var(--doc-muted, color-mix(in srgb, currentColor 60%, transparent));
+  --self-v-border: var(--doc-border, color-mix(in srgb, currentColor 16%, transparent));
+  --self-v-bg: var(--doc-bg, Canvas);
+  --self-v-panel: color-mix(in srgb, var(--self-v-bg) 96%, var(--self-v-fg));
+  --self-v-head: var(--doc-table-head, color-mix(in srgb, var(--self-v-bg) 92%, var(--self-v-fg)));
+  --self-v-soft: color-mix(in srgb, var(--doc-link, #3b6fd8) 14%, transparent);
+  display: block;
+  margin: 1.35em 0;
+  font: 13.5px/1.45 var(--doc-font-ui, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+/* The client keeps a line under every view for what it says (`v-status`), and one under a
+   chart for the value under the pointer: the static page keeps the room. */
+:where(.self-view:not(.selfp-view)) {
+  padding-bottom: 12px;
+}
+:where(.self-view-chart:not(.selfp-view)) {
+  padding-bottom: calc(12px + 4px + 1.45 * 12px);
 }
 :where(.self-view) :where(.self-view-title) {
   font-weight: 600;
-  margin: 0 0 0.4em;
+  margin: 0 0 8px;
 }
 :where(.self-view) :where(.self-view-note, .self-view-totals) {
-  font-size: 0.88em;
-  color: var(--doc-muted, #59636e);
-  margin: 0.4em 0 0;
-}
-:where(.self-view) :where(.self-view-totals) {
-  font-weight: 600;
+  font-size: 12px;
+  color: var(--self-v-muted);
+  margin: 8px 0 0;
 }
 :where(.self-view-missing) {
   font-family: var(--font-mono, ui-monospace, "Cascadia Code", Menlo, Consolas, monospace);
@@ -328,33 +344,175 @@
   color: var(--doc-muted, #59636e);
 }
 :where(.self-view) :where(table.self-table) {
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   width: 100%;
   margin: 0;
+  font-size: 13px;
+  border: 1px solid var(--self-v-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--self-v-bg);
 }
 :where(.self-view) :where(.self-table th, .self-table td) {
-  border: 1px solid var(--doc-border, #d5dbe1);
-  padding: 0.35em 0.65em;
+  box-sizing: border-box;
+  border: 0;
+  border-bottom: 1px solid var(--self-v-border);
+  padding: 0 10px;
+  height: 34px;
   text-align: start;
-  vertical-align: top;
+  vertical-align: middle;
 }
-:where(.self-view) :where(.self-table thead th, .self-table tfoot td, .self-table .self-group th) {
-  background: var(--doc-table-head, #f3f5f7);
+:where(.self-view) :where(.self-table thead th) {
+  background: var(--self-v-head);
+  font-size: 12px;
+  font-weight: 600;
+}
+:where(.self-view) :where(.self-table tfoot td) {
+  background: var(--self-v-head);
+  font-size: 12px;
+  font-weight: 600;
+}
+:where(.self-view) :where(.self-table tr.self-group th) {
+  background: var(--self-v-panel);
+  font-size: 12px;
+  font-weight: 650;
+  padding-top: 10px;
+}
+:where(.self-view) :where(.self-table tr.self-group .self-count) {
+  margin-left: 8px;
+  font-weight: 400;
 }
 :where(.self-view) :where(.self-table .self-num) {
   text-align: end;
   font-variant-numeric: tabular-nums;
 }
+:where(.self-view) :where(.self-table td.self-num) {
+  white-space: nowrap;
+}
+:where(.self-view) :where(.self-table .self-calc) {
+  color: var(--self-v-muted);
+  font-style: italic;
+}
 :where(.self-view) :where(.self-chip) {
   display: inline-block;
-  padding: 0 0.55em;
+  padding: 0 8px;
   border-radius: 999px;
-  font-size: 0.88em;
-  background: color-mix(in srgb, var(--doc-link, #0b5cc7) 13%, transparent);
+  font-size: 12px;
+  line-height: 20px;
+  background: var(--self-v-soft);
 }
 :where(.self-view) :where(.self-bad) {
   text-decoration: underline wavy;
   text-decoration-color: #c62828;
+}
+/* Highlights (D259): a row or a card in its colour, a cell in it, bold, faded, struck, marked. */
+:where(.self-view) :where(tr.self-look > td) {
+  background: color-mix(in srgb, var(--self-look) 9%, var(--self-v-bg));
+}
+:where(.self-view) :where(tr.self-look > td:first-child) {
+  box-shadow: inset 3px 0 0 var(--self-look);
+}
+:where(.self-view) :where(td.self-look) {
+  color: var(--self-look);
+  font-weight: 600;
+}
+:where(.self-view) :where(.self-card.self-look) {
+  border-left: 4px solid var(--self-look);
+  background: color-mix(in srgb, var(--self-look) 7%, var(--self-v-bg));
+}
+:where(.self-view) :where(li.self-look) {
+  color: var(--self-look);
+}
+:where(.self-view) :where(.self-is-bold) {
+  font-weight: 700;
+}
+:where(.self-view) :where(.self-is-faded) {
+  opacity: 0.55;
+}
+:where(.self-view) :where(.self-is-strike) {
+  text-decoration: line-through;
+}
+:where(.self-view) :where(.self-mark) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--self-look, #c62828);
+  color: #fff;
+  font: 700 10.5px/1 var(--doc-font-ui, system-ui, sans-serif);
+  vertical-align: 1px;
+}
+/* Tiles (D186): a large figure each, a ring for a share, bars for the last two weeks. */
+:where(.self-view) :where(.self-stats) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+:where(.self-view) :where(.self-stat) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--self-v-border);
+  border-radius: 12px;
+  background: var(--self-v-bg);
+}
+:where(.self-view) :where(.self-stat-figure) {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+:where(.self-view) :where(.self-stat-caption) {
+  color: var(--self-v-muted);
+  font-size: 12.5px;
+}
+:where(.self-view) :where(.self-stat.self-has-ring) {
+  position: relative;
+  padding-right: 68px;
+}
+:where(.self-view) :where(.self-stat-ring) {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  transform: rotate(-90deg);
+}
+:where(.self-view) :where(.self-stat-ring circle) {
+  fill: none;
+  stroke-width: 5;
+}
+:where(.self-view) :where(.self-stat-ring-track) {
+  stroke: var(--self-v-soft);
+}
+:where(.self-view) :where(.self-stat-ring-fill) {
+  stroke: var(--doc-link, #3b6fd8);
+  stroke-linecap: round;
+}
+:where(.self-view) :where(.self-stat-bars) {
+  display: block;
+  width: 84px;
+  height: 24px;
+  margin-top: 8px;
+}
+:where(.self-view) :where(.self-stat-bar) {
+  fill: var(--doc-link, #3b6fd8);
+  opacity: 0.45;
+}
+:where(.self-view) :where(.self-stat-bar.self-is-full) {
+  opacity: 1;
+}
+:where(.self-view) :where(.self-stat-bar.self-is-none) {
+  fill: var(--self-v-soft);
+  opacity: 1;
 }
 :where(.self-view) :where(.self-cards) {
   display: grid;
@@ -408,10 +566,35 @@
   font-weight: 400;
 }
 :where(.self-view) :where(.self-list) {
-  padding-left: 1.2em;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--self-v-border);
+  border-radius: 8px;
+}
+:where(.self-view) :where(.self-list > li) {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--self-v-border);
+}
+:where(.self-view) :where(.self-list > li:last-child) {
+  border-bottom: 0;
+}
+:where(.self-view) :where(.self-list .self-card-title) {
+  margin: 0;
+  font-weight: 700;
 }
 :where(.self-view) :where(.self-meta) {
-  color: var(--doc-muted, #59636e);
+  color: var(--self-v-muted);
+  font-size: 12.5px;
+}
+:where(.self-view) :where(.self-list .self-meta) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 :where(.self-view) :where(.self-calendar) {
   display: grid;
@@ -571,7 +754,8 @@
   flex: 1 1 10em;
   min-width: 0;
 }
-:where(.self-view) :where(.self-group) {
+/* A form's group of fields; a table's group row and a list's group are not boxes. */
+:where(.self-view) :where(fieldset.self-group) {
   display: flex;
   flex-direction: column;
   gap: 0.7em;
@@ -579,6 +763,9 @@
   padding: 0.6em 0.9em 0.9em;
   border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
   border-radius: 0.5em;
+}
+:where(.self-view) :where(div.self-group + div.self-group) {
+  margin-top: 14px;
 }
 :where(.self-view) :where(.self-group > legend) {
   padding: 0 0.4em;
@@ -604,38 +791,92 @@
 :where(.self-view) :where(.self-field > small) {
   opacity: 0.7;
 }
-/* Chart views (D134): the engine's SVG, a legend and the numbers behind it. */
+/* Chart views (D134): the engine's SVG in the client chart's card, a legend and the numbers
+   behind it for screen readers. The colours are the client's theme palette. */
 :where(.self-view) :where(.self-chart) {
+  --self-chart-1: var(--ui-accent, #4c6ef5);
+  --self-chart-2: var(--ui-success, #2e9d5b);
+  --self-chart-3: var(--ui-warning, #d9901a);
+  --self-chart-4: var(--syn-directive, #8e5cc2);
+  --self-chart-5: var(--syn-style, #1f8a9e);
+  --self-chart-6: var(--ui-danger, #d64545);
+  --self-chart-7: var(--ui-info, #2f80ed);
+  --self-chart-8: var(--syn-attr, #a07c2c);
+  --self-chart-bg: color-mix(in srgb, var(--self-v-bg) 96.5%, var(--self-v-fg));
+  position: relative;
   margin: 0;
-  --self-chart-1: var(--doc-accent, #0b6bcb);
-  --self-chart-2: #e8590c;
-  --self-chart-3: #2f9e44;
-  --self-chart-4: #ae3ec9;
-  --self-chart-5: #1098ad;
-  --self-chart-6: #e03131;
-  --self-chart-7: #f08c00;
-  --self-chart-8: #5c7cfa;
+  padding: 18px 20px 14px;
+  border: 1px solid var(--self-v-border);
+  border-radius: 12px;
+  background: var(--self-chart-bg);
+  font-family: var(--doc-font-blocks, var(--doc-font-ui, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif));
+}
+:where(.self-view) :where(.self-chart-plot) {
+  margin-top: 6px;
 }
 :where(.self-view) :where(.self-chart-svg) {
   display: block;
   width: 100%;
-  max-width: 44em;
   height: auto;
   overflow: visible;
+  font-family: inherit;
 }
-:where(.self-view) :where(.self-chart-pie .self-chart-svg, .self-chart-donut .self-chart-svg) {
-  max-width: 18em;
+:where(.self-view) :where(.self-chart-pie-row) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 36px;
+}
+:where(.self-view) :where(.self-chart-pie-wrap) {
+  flex: 0 1 260px;
+  min-width: 180px;
 }
 :where(.self-view) :where(.self-chart-axis text) {
   font-size: 11px;
-  fill: var(--doc-muted, #59636e);
+  fill: var(--self-v-muted);
+  font-variant-numeric: tabular-nums;
+}
+:where(.self-view) :where(.self-chart-axis-title) {
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--self-v-muted);
 }
 :where(.self-view) :where(.self-chart-grid) {
-  stroke: var(--doc-border, #d5dbe1);
+  stroke: var(--self-v-border);
+  stroke-width: 1;
   stroke-dasharray: 2 4;
 }
 :where(.self-view) :where(.self-chart-zero) {
-  stroke: var(--doc-muted, #59636e);
+  stroke: color-mix(in srgb, var(--self-v-fg) 38%, transparent);
+  stroke-width: 1;
+}
+:where(.self-view) :where(.self-chart-value) {
+  font-size: 10.5px;
+  font-weight: 600;
+  fill: var(--self-v-fg);
+  font-variant-numeric: tabular-nums;
+}
+:where(.self-view) :where(.self-chart-value-in) {
+  fill: var(--doc-bg, #fff);
+}
+:where(.self-view) :where(.self-chart-slice-label) {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--doc-bg, #fff);
+}
+:where(.self-view) :where(.self-chart-donut-total) {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  fill: var(--doc-heading, var(--self-v-fg));
+}
+:where(.self-view) :where(.self-chart-donut-label) {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  fill: var(--self-v-muted);
 }
 :where(.self-view) :where(.self-chart-s1) { --self-c: var(--self-chart-1); }
 :where(.self-view) :where(.self-chart-s2) { --self-c: var(--self-chart-2); }
@@ -649,7 +890,13 @@
   fill: var(--self-c);
 }
 :where(.self-view) :where(.self-chart-slice) {
-  stroke: var(--doc-bg, #fff);
+  stroke: var(--self-chart-bg);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+:where(.self-view) :where(.self-chart-dot) {
+  stroke: var(--self-chart-bg);
   stroke-width: 2;
 }
 :where(.self-view) :where(.self-chart-line) {
@@ -657,31 +904,65 @@
   stroke: var(--self-c);
   stroke-width: 2.4;
   stroke-linejoin: round;
+  stroke-linecap: round;
 }
 :where(.self-view) :where(.self-chart-area) {
   fill: var(--self-c);
   fill-opacity: 0.18;
 }
+/* The legend, over the chart (beside a pie): the client's buttons, as still labels. */
 :where(.self-view) :where(.self-chart-legend) {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3em 1em;
+  gap: 4px 6px;
   list-style: none;
-  margin: 0.4em 0 0;
+  margin: 4px 0 0;
   padding: 0;
-  font-size: 0.88em;
+}
+:where(.self-view) :where(.self-chart-legend > li) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 5px 9px 5px 7px;
+  border: 1px solid transparent;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+}
+:where(.self-view) :where(.self-chart-legend-pie) {
+  flex-direction: column;
+  flex: 0 1 260px;
+  gap: 2px;
+}
+:where(.self-view) :where(.self-chart-legend-pie > li) {
+  box-sizing: border-box;
+  width: 100%;
+}
+:where(.self-view) :where(.self-chart-legend-value) {
+  margin-left: auto;
+  padding-left: 10px;
+  color: var(--self-v-muted);
+  font-variant-numeric: tabular-nums;
 }
 :where(.self-view) :where(.self-chart-swatch) {
-  display: inline-block;
-  width: 0.7em;
-  height: 0.7em;
-  margin-inline-end: 0.4em;
-  border-radius: 0.15em;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
   background: var(--self-c);
 }
+/* The numbers behind the chart, for screen readers: in the page, out of sight. */
 :where(.self-view) :where(.self-chart-table) {
-  margin-top: 0.4em;
-  font-size: 0.88em;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ------------------------------------------------------------------ notes, citations, equations, terms, progress (D86-D91) */
@@ -785,7 +1066,8 @@
   color: var(--doc-muted, inherit);
   text-align: center;
 }
-:where(.self-num) {
+/* The label of a numbered block; a data view's number cell (`td.self-num`) is not one. */
+:where(span.self-num) {
   font-weight: 600;
   color: var(--doc-fg, inherit);
 }

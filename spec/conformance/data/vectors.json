@@ -1,5 +1,69 @@
 {
   "about": "Shared test vectors for D80-D82 typing, ordering, totals and filters. Read by selfscribe-plugins (Rust) and selfscribe-plugins (JS) tests; both must agree.",
+  "figures": {
+    "about": "How a view writes figures and dates (D82, 26-27 Nov 2026): the client's numbers.ts and dateshow.ts, the engine's data/figures.rs. 'says': [column name, every value of the column, the document's currency for it or '', text, total or null, as written]. 'dates' are British English: [text, style, as written].",
+    "currencyNames": [
+      ["€ refunded", "€", "refunded"], ["amount £", "£", "amount"], ["price (£)", "£", "price"],
+      ["cost (CHF)", "CHF", "cost"], ["fare in $", "$", "fare"], ["cost ( £ )", "£", "cost"],
+      ["amount", null, null], ["still to pay", null, null], ["orders (all)", null, null], ["price per kg", null, null]
+    ],
+    "docCurrency": [
+      ["£", "£", [], []],
+      ["chf with rate, Day Rate without deposit", "CHF", ["rate", "day rate"], ["deposit"]],
+      ["€ without \"tips\"", "€", [], ["tips"]],
+      ["", null], ["pounds", null], ["12", null], ["££", null]
+    ],
+    "money": [
+      ["£", "planned, billed = sum(bills.amount), spent = sum(bills.cleared), still to pay = sum(bills.unpaid), left = planned - sum(bills.amount)", ["planned", "billed", "spent", "still to pay", "left"]],
+      ["£", "qty, price, cost, revenue = qty * price, margin = qty * (price - cost), orders = 1", ["price", "cost", "revenue", "margin"]],
+      ["£", "hours, rate, total = hours * rate, year, attempts, share %", []],
+      ["£ with rate", "hours, rate, total = hours * rate", ["rate", "total"]],
+      ["£ without tips", "amount, tips", ["amount"]],
+      ["£", "€ refunded, amount", ["amount"]]
+    ],
+    "says": [
+      ["amount", ["1095.00", "18.65", "96.4"], "", "3241.5", "sum", "3,241.50"],
+      ["amount", ["1095.00", "18.65", "96.4"], "", "96.4", null, "96.4"],
+      ["amount", ["1095.00"], "", "n/a", null, "n/a"],
+      ["n", ["12500"], "", "12500", null, "12,500"],
+      ["n", ["0.125"], "", "1234567.125", "sum", "1,234,567.125"],
+      ["n", ["1.5"], "", "2", "sum", "2.0"],
+      ["n", ["-1500"], "", "-1500", null, "-1,500"],
+      ["revenue €", ["12", "3572"], "", "12500", "sum", "€12,500"],
+      ["revenue €", ["12", "3572"], "", "162.3636", "avg", "€162.36"],
+      ["€ refunded", ["120", "45.5"], "", "2716.45", "sum", "€2,716.45"],
+      ["€ refunded", ["120", "45.5"], "", "120", null, "€120.00"],
+      ["left (£)", ["1.10"], "", "-82.57", "sum", "-£82.57"],
+      ["cost (CHF)", ["1200", "45"], "", "1200", null, "CHF 1,200"],
+      ["fuel £", ["1.459", "1.5"], "", "1.459", null, "£1.459"],
+      ["year", ["1998", "2026"], "", "2026", null, "2026"],
+      ["year", ["1998", "2026"], "", "4024", "sum", "4,024"],
+      ["released", ["1998", "2004"], "", "2004", null, "2004"],
+      ["wholesale", ["1197"], "", "1197", null, "1,197"],
+      ["planned", ["1480.00", "150.00"], "£", "1630.00", "sum", "£1,630"],
+      ["left", ["82.57", "-30.28"], "£", "52.29", "sum", "£52.29"],
+      ["amount", ["10"], "CHF", "1234.5", "sum", "CHF 1,234.50"]
+    ],
+    "dates": [
+      ["2026-07-14", "short", "14 Jul 2026"],
+      ["2026-07-14", "weekday", "Tue, 14 Jul 2026"],
+      ["2026-09-01", "short", "1 Sept 2026"],
+      ["2026-07-14 09:30", "short", "14 Jul 2026, 09:30"],
+      ["2026-07-14", "iso", "2026-07-14"],
+      ["soon", "short", "soon"]
+    ],
+    "headings": [
+      ["sum", "planned", "Planned"], ["sum", "still to pay", "Still to pay"], ["avg", "joints", "Average joints"],
+      ["min", "price", "Lowest price"], ["max", "score", "Highest score"], ["count", null, "Records"],
+      ["sum", "été", "Été"]
+    ],
+    "dateSettings": [
+      ["weekday for due, \"Start\"", "weekday", ["due", "start"]],
+      ["ISO", "iso", []],
+      ["long", null, null],
+      ["shortly", null, null]
+    ]
+  },
   "numbers": [
     ["12", true], ["-3.50", true], ["+.5", true], ["1.", true], ["1e3", true], ["2.5E-2", true],
     ["0012", true], [" 7 ", true], ["abc", false], ["1,000", false], ["", false], ["-", false],

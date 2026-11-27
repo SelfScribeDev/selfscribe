@@ -193,8 +193,9 @@ view: tasks as cards columns title, due
   the record (calculated cells included). A host that runs actions gives each cell to the
   action under its column's name, a run of spaces written `-`, and `record` as `column: value`
   lines; a host that does not leaves the button inert.
-- The engine draws a static table, cards, board, list, calendar, timeline, chart or form, plus a JSON payload of
-  every record for the client half, which makes it interactive (D82). Edits made in a view go
+- The engine draws a static table, cards, board, list, calendar, timeline, chart, tiles or form, plus a JSON payload of
+  every record for the client half, which makes it interactive (D82). Its figures and dates follow
+  `set currency`, `set dates` and `set lang` as the client's do. Edits made in a view go
   back to the text through the host, as one undo step (D83).
 - `view: sqlite …` is reserved for a future read-only connector.
 

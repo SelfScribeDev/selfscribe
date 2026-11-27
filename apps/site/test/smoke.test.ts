@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { before, describe, test } from 'node:test';
 import { init, parse, type Diagnostic } from 'selfscribe/node';
+import { DONATE_URL } from '../src/build/donate.ts';
 import { PAGES } from '../src/build/pages.ts';
 import { EXAMPLE_PATH, EXAMPLE_VARS, resolveVirtual, TEMPLATE_INFO, templateDocument } from '../src/shared/examples.ts';
 import { type LiveKind, liveKind, liveSource } from '../src/shared/live.ts';
@@ -200,13 +201,41 @@ describe('site build', () => {
     assert.deepEqual(list.map((t) => t.name), ['start', 'markdown', 'bbcode', 'comments', 'form', 'plain', 'workbook']);
   });
 
+  test('the guide is drawn with its own rules: boxes, keys, steps, page cards and demos', async () => {
+    const start = pages.get('guide-getting-started.html') ?? '';
+    assert.match(start, /<style>[^<]*\.box \{/, "the guide rulebook's CSS comes with the page");
+    assert.match(start, /<kbd class="keycap">Ctrl\+N<\/kbd>/);
+    assert.match(start, /<aside class="box tip-box">/);
+    assert.match(start, /<nav class="page-cards"><div class="page-card"><a href="\.\/guide-writing\.html">/);
+    // A demo is its text, live, beside the page it draws (in a shadow root).
+    const demos = [...start.matchAll(/<div class="guide-demo[^"]*"><figure class="codeblock" data-live="document"[\s\S]*?<div class="guide-demo-out">[\s\S]*?<div class="preview-host"><template shadowrootmode="open">/g)];
+    assert.equal(demos.length, 4);
+    assert.match(pages.get('guide-writing.html') ?? '', /<ol class="step-list">|<kbd class="keycap">/);
+    assert.match(pages.get('guide-data.html') ?? '', /class="self-view self-view-board"/, 'a data demo draws its board');
+    const sends = await readFile(new URL('_redirects', dist), 'utf8');
+    assert.match(sends, /^\/guide-how-to\.html \/guide-writing\.html 301$/m, 'old guide addresses lead on');
+  });
+
+  test('one donate page says the app is free, and the old pricing pages lead to it', async () => {
+    const donate = pages.get('donate.html') ?? '';
+    assert.match(donate, /Selfscribe is free, with every feature in it/);
+    assert.match(donate, DONATE_URL ? /data-donate>Donate/ : /data-donate-soon>Donations open soon\./);
+    // The decisions keep their history; every other page, the guide too, sells nothing.
+    for (const [file, html] of pages) {
+      if (/^decisions/.test(file)) continue;
+      assert.ok(!/supporter|Selfscribe Pro|pricing\.html|refunds\.html/i.test(html), `${file} mentions what is gone`);
+    }
+    const sends = await readFile(new URL('_redirects', dist), 'utf8');
+    for (const old of ['pricing', 'costs', 'refunds', 'thanks']) assert.match(sends, new RegExp(`^/${old}\\.html /donate\\.html 301$`, 'm'), `${old}.html leads to donate.html`);
+  });
+
   test('the top bar folds its least-used links before it runs out of room, and they stay in the page list', async () => {
     const guide = pages.get('guide-getting-started.html') ?? '';
     const bar = /<header class="topbar">([\s\S]*?)<\/header>/.exec(guide)?.[1] ?? '';
     const sidebar = /<nav class="sidebar"[\s\S]*?<\/nav>/.exec(guide)?.[0] ?? '';
     assert.match(bar, /<a href="read\.html">Read<\/a>/, 'Read is in the bar');
     const folded = [...bar.matchAll(/<a [^>]*href="([^"]+)"[^>]*data-fold="(\d)"/g)].map((m) => ({ href: m[1] ?? '', level: m[2] ?? '' }));
-    assert.deepEqual(folded.map((f) => f.href).sort(), ['01-kernel.html', 'dictionary.html', 'pricing.html']);
+    assert.deepEqual(folded.map((f) => f.href).sort(), ['01-kernel.html', 'dictionary.html']);
     for (const f of folded) assert.match(sidebar, new RegExp(`href="${f.href.replace('.', '\\.')}"`), `${f.href} stays in the page list`);
     // Each level is hidden by a media query wider than the menu's (860px), the first fold widest.
     const css = await readFile(new URL('src/styles/site.css', site), 'utf8');
@@ -217,5 +246,27 @@ describe('site build', () => {
     };
     const [one, two] = [widthOf('1'), widthOf('2')];
     assert.ok(one > two && two > 860, `folds at ${one}px and ${two}px, before the menu at 860px`);
+  });
+
+  test('the site also runs opened from disk: classic scripts, and its faces inlined', async () => {
+    // A browser runs no module script and fetches no font from file:// (layout.ts, load.ts).
+    for (const [file, html] of pages) {
+      assert.ok(!/<script[^>]+type="module"/.test(html), `${file} has a module script`);
+      assert.ok(!/<link rel="preload"[^>]+as="font"/.test(html), `${file} preloads a font in its markup`);
+    }
+    assert.match(pages.get('index.html') ?? '', /__ssMain\("assets\/home-[^"]+\.js"\)<\/script>/);
+    assert.match(pages.get('index.html') ?? '', /document\.write\('<link rel="stylesheet" href="assets\/fonts-file\.css">'\)/);
+    const fonts = await readFile(new URL('assets/fonts-file.css', dist), 'utf8');
+    const css = await readFile(new URL('src/styles/site.css', site), 'utf8');
+    const faces = (css.match(/@font-face/g) ?? []).length;
+    assert.ok(faces >= 3, 'site.css has its faces');
+    assert.equal((fonts.match(/url\(data:font\/woff2;base64,/g) ?? []).length, faces, 'every face inlined');
+    // The chunks are AMD for the loader, and name no global `require`.
+    for (const a of await listFiles(new URL('assets/', dist))) {
+      if (!a.endsWith('.js') || /worker/.test(a)) continue;
+      const js = await readFile(new URL(`assets/${a}`, dist), 'utf8');
+      assert.ok(js.startsWith('__ssDefine('), `${a} is a chunk for the loader`);
+      assert.ok(!js.includes('require.toUrl('), `${a} asks a global require for a URL`);
+    }
   });
 });

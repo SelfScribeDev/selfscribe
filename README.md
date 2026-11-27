@@ -53,9 +53,9 @@ not in this repository.
 
 ## Start writing
 
-- [Start here](docs/guide/getting-started.md): five minutes from a blank page to a rule of your own.
-- [How to…](docs/guide/how-to.md): short answers to what people want to do.
-- [Reference](docs/guide/reference.md): every word of the rules block on one page.
+- [Start here](docs/guide/getting-started.self): five minutes from a blank page to a rule of your own.
+- [Writing](docs/guide/writing.self) and [Rules](docs/guide/rules.self): Markdown, marks of your own, colours and looks.
+- [Reference](docs/guide/reference.self): every word of the rules block on one page.
 
 ## Build it
 

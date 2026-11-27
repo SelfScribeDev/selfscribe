@@ -9,9 +9,12 @@
 
 pub mod calc;
 pub mod chart;
+pub mod chartdraw;
 pub mod dates;
+pub mod figures;
 pub mod filter;
 pub mod json;
+pub mod looks;
 pub mod render;
 pub mod schedule;
 pub mod sign;
@@ -1467,6 +1470,7 @@ impl Plugin for Data {
             form_peeks(ctx, &mut t);
             t
         });
+        let page = figures::PageLook::from_settings(&ctx.settings.values);
         PluginOutput::Raw(render::render(
             peeked.as_ref().unwrap_or(&loaded.table),
             &spec,
@@ -1475,6 +1479,7 @@ impl Plugin for Data {
             &wrap,
             today,
             &off,
+            &page,
         ))
     }
 }
@@ -1661,6 +1666,7 @@ impl Plugin for View {
             form_peeks(ctx, &mut t);
             t
         });
+        let page = figures::PageLook::from_settings(&ctx.settings.values);
         PluginOutput::Raw(render::render(
             peeked.as_ref().unwrap_or(&loaded.table),
             &spec,
@@ -1669,6 +1675,7 @@ impl Plugin for View {
             &wrap,
             today,
             &off,
+            &page,
         ))
     }
 }

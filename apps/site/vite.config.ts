@@ -1,8 +1,27 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+/**
+ * Vite writes a bundled file's address in an AMD chunk as `require.toUrl(...)`, which needs a
+ * global `require`. The loader (src/client/load.ts) gives `__ssUrl` instead, so no library inside
+ * a chunk sees a global `require` it might mistake for Node's. Every chunk sits in assets/, so
+ * one base serves them all.
+ */
+function classicUrls(): Plugin {
+  return {
+    name: 'site:classic-urls',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      for (const file of Object.values(bundle)) {
+        if (file.type === 'chunk' && file.code.includes('require.toUrl(')) file.code = file.code.replace(/\brequire\.toUrl\(/g, '__ssUrl(');
+      }
+    },
+  };
+}
 
 // Bundles only the client scripts; the HTML pages come from scripts/build.ts. `base: './'`
-// keeps every URL relative (workers and the .wasm are found through import.meta.url), so
-// dist/ works from any static host or subpath.
+// keeps every URL relative, so dist/ works from any static host or subpath. The chunks are AMD
+// for the loader in src/client/load.ts: classic scripts, so the site also runs opened from disk,
+// where a browser refuses module scripts. Workers stay ES modules; they need a web server anyway.
 export default defineConfig({
   root: '.',
   base: './',
@@ -10,6 +29,7 @@ export default defineConfig({
   logLevel: 'info',
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['selfscribe'] },
+  plugins: [classicUrls()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,
@@ -27,6 +47,8 @@ export default defineConfig({
         reader: 'src/client/reader.ts',
       },
       output: {
+        format: 'amd',
+        amd: { define: '__ssDefine', forceJsExtensionForImports: true },
         entryFileNames: 'assets/[name]-[hash].js',
         chunkFileNames: 'assets/[name]-[hash].js',
         assetFileNames: 'assets/[name]-[hash][extname]',

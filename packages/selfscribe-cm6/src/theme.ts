@@ -361,7 +361,9 @@ const spec: Spec = {
     transition: `opacity ${DUR} ${EASE}`,
   },
   '&.self-focus-mode .cm-line.self-focus-active': { opacity: '1' },
-  '&.self-typewriter .cm-content': { paddingTop: '42vh', paddingBottom: '50vh' },
+  // The text starts at the top like any page; the room below lets the caret line stay in the
+  // middle once the writing reaches it.
+  '&.self-typewriter .cm-content': { paddingBottom: '50vh' },
 
   // ---- floating UI shared by the toolbar, menus and cards
   '.cm-tooltip.self-float, .cm-tooltip.cm-tooltip-hover, .cm-tooltip.self-complete, .cm-tooltip.cm-completionInfo': {

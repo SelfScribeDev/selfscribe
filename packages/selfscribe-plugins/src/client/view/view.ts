@@ -87,7 +87,7 @@ import { areaColumn } from "./model.js";
 const PACKS_CHANGED = "selfscribe:packs-changed";
 import { canChart, chartColumns, chartOf, measures, type ChartNumbers, type ChartType } from "./chart.js";
 import { chartSpec, drawChart } from "../chart.js";
-import { currencyOf, moneyColumns, numberLook, readCurrency, sayCount, sayNumber, type NumberLook } from "./numbers.js";
+import { currencyOf, heading, moneyColumns, numberLook, readCurrency, sayCount, sayNumber, totalHeading, type NumberLook } from "./numbers.js";
 import { rangeEnd, sayDay } from "./glance.js";
 import { readDates, sayDate, styleFor, type DateLook, type DateStyle } from "./dateshow.js";
 import { ensureStyles } from "../styles.js";
@@ -1929,7 +1929,8 @@ class View implements LinkedView {
     if (withTotals) {
       for (const [agg, c] of this.p.view.totals) {
         const v = total(rows, this.table, agg, c);
-        if (v !== null) parts.push(c === null ? v : `${agg} ${this.totalName(c)} ${this.sayTotal(agg, c, v)}`);
+        // Each by its column, as a heading writes it (`Amount £1,009.55`), as the engine's page does.
+        if (v !== null) parts.push(c === null ? v : `${totalHeading(agg, this.totalName(c))} ${this.sayTotal(agg, c, v)}`);
       }
     }
     if (!pager && parts.length === 0) return;
@@ -3085,7 +3086,7 @@ class View implements LinkedView {
           .filter(([agg, c]) => c !== null && agg !== "count")
           .map(([agg, c]) => {
             const v = total(g.rows, this.table, agg, c);
-            return v === null ? "" : `${agg} ${this.totalName(c)} ${this.sayTotal(agg, c, v)}`;
+            return v === null ? "" : `${totalHeading(agg, this.totalName(c))} ${this.sayTotal(agg, c, v)}`;
           })
           .filter(Boolean);
         const th = h(d, "th", { colspan: cols }, h(d, "span", { class: "v-group-name" }, g.value ? this.cellText(group, g.value) : "(none)"), h(d, "span", { class: "v-group-meta" }, [String(g.rows.length), ...sums].join(" · ")));
@@ -3621,12 +3622,13 @@ class View implements LinkedView {
     const prefix = /^[A-Z]{3}$/.test(sign) ? `${sign} ` : sign;
     const cat = this.p.columns[by];
     if (type === "pie" || type === "donut" || cat?.type !== "number") return { prefix };
-    // One column measured (or records counted): its name, without its currency.
-    const names = new Set(ms.map(([, c]) => (c === null ? "records" : this.totalName(c))));
+    // One column measured (or records counted): its name, without its currency, as a heading.
+    const names = new Set(ms.map(([, c]) => heading(c === null ? "records" : this.totalName(c))));
     const measured = names.size === 1 ? [...names][0] : undefined;
+    const across = heading(cat.name);
     // Across, the values run along the bottom and the categories name their own bars.
     if (type === "hbar") return measured === undefined ? { prefix } : { xLabel: measured, prefix };
-    return measured === undefined ? { xLabel: cat.name, prefix } : { xLabel: cat.name, yLabel: measured, prefix };
+    return measured === undefined ? { xLabel: across, prefix } : { xLabel: across, yLabel: measured, prefix };
   }
 
   /** The chart plugin's figure for `nums`; every mark takes the focus and shows its value. */

@@ -4,7 +4,6 @@
 import { XREF, xrefHref } from '../shared/links.ts';
 import { setupMenu, setupThemeToggle } from './theme.ts';
 import { setupDownloads } from './downloads.ts';
-import { setupThanks } from './thanks.ts';
 
 type LiveModule = typeof import('./live-block.ts');
 let liveModule: Promise<LiveModule> | null = null;
@@ -108,6 +107,5 @@ function linkify(): void {
 setupThemeToggle();
 setupMenu();
 void setupDownloads();
-void setupThanks();
 setupCodeBlocks();
 linkify();

@@ -26,7 +26,8 @@ describe('the reader page', () => {
     assert.match(read, /<textarea id="rd-paste"/);
     assert.match(read, /Nothing leaves your browser\./);
     for (const id of ['rd-go', 'rd-pick', 'rd-file', 'rd-text', 'rd-edit', 'rd-app', 'rd-print', 'rd-reset', 'rd-page', 'rd-source']) assert.match(read, new RegExp(`id="${id}"`), id);
-    const script = /<script type="module" src="(assets\/reader-[\w-]+\.js)"><\/script>/.exec(read)?.[1];
+    // Loaded by the page's loader (src/client/load.ts), a classic script that also runs from disk.
+    const script = /__ssMain\("(assets\/reader-[\w-]+\.js)"\)<\/script>/.exec(read)?.[1];
     assert.ok(script, 'the reader script');
     assert.ok((await stat(new URL(script, dist))).isFile());
     assert.match(read, /<link rel="stylesheet" href="assets\/reader\.css">/);
@@ -38,9 +39,10 @@ describe('the reader page', () => {
   });
 
   test('loads the engine and the plugins without the editor', async () => {
-    const script = /src="assets\/(reader-[\w-]+\.js)"/.exec(read)?.[1] ?? '';
+    const script = /__ssMain\("assets\/(reader-[\w-]+\.js)"\)/.exec(read)?.[1] ?? '';
     const js = await readFile(new URL(`assets/${script}`, dist), 'utf8');
-    const imports = [...js.matchAll(/(?:from|import\()\s*"\.\/([\w-]+)\.js"/g)].map((m) => m[1] ?? '');
+    // AMD chunks: what it needs at once in its define list, what it loads later in require([...]).
+    const imports = [...js.matchAll(/"\.\/([\w-]+)\.js"/g)].map((m) => m[1] ?? '');
     assert.ok(imports.some((i) => i.startsWith('engine-')), 'the worker client');
     assert.ok(imports.some((i) => i.startsWith('plugins-')), 'the plugins, loaded when needed');
     assert.ok(!imports.some((i) => i.startsWith('editor-')), 'no CodeMirror');

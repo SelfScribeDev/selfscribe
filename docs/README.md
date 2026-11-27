@@ -2,18 +2,20 @@
 
 **For people using Selfscribe**
 
-- [guide/getting-started.md](guide/getting-started.md): the first five minutes
-- [guide/styling.md](guide/styling.md): page look and text look
-- [guide/rules.md](guide/rules.md): inventing a syntax, step by step
-- [guide/data.md](guide/data.md): tables you can sort, filter, edit and show as boards, calendars or charts
-- [guide/pages-and-export.md](guide/pages-and-export.md): pages, slides, paper, printing and export
-- [guide/command-line.md](guide/command-line.md): web pages and PDFs from the command line, plugins drawn
-- [guide/folders.md](guide/folders.md): folders of documents, Obsidian vaults, the graph and workbooks
-- [guide/plugins.md](guide/plugins.md): charts, diagrams, maths and plugins you install
-- [guide/unsaved-work.md](guide/unsaved-work.md): drafts, Put back, earlier versions, word goals
-- [guide/cookbook.md](guide/cookbook.md): recipes, each with an example to open
-- [guide/faq.md](guide/faq.md): common questions
-- [guide/glossary.md](guide/glossary.md): the words Selfscribe uses
+The guide is written in Selfscribe: each page starts with `use ./guide.self`, the guide's
+rulebook ([guide/guide.self](guide/guide.self)), and the site draws it with the engine.
+
+- [guide/getting-started.self](guide/getting-started.self): the first five minutes
+- [guide/writing.self](guide/writing.self): Markdown, links, pictures, tables and the keys that save time
+- [guide/rules.self](guide/rules.self): marks of your own, colours and the look of the page
+- [guide/data.self](guide/data.self): tables you can sort, filter, edit and show as boards, calendars or charts
+- [guide/plugins.self](guide/plugins.self): charts, diagrams, maths and plugins you install
+- [guide/pages-and-export.self](guide/pages-and-export.self): pages, slides, paper, printing, export and mail merge
+- [guide/folders.self](guide/folders.self): folders, links, workbooks, sync and writing together
+- [guide/automations.self](guide/automations.self): connectors, actions, automations and a folder as an app
+- [guide/command-line.self](guide/command-line.self): web pages and PDFs from the command line
+- [guide/faq.self](guide/faq.self): common questions
+- [guide/reference.self](guide/reference.self): every word of the rules block, and the words the app uses
 
 **For developers**
 

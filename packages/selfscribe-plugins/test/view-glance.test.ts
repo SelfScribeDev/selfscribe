@@ -156,10 +156,11 @@ describe("tiles", () => {
     expect(figures(el)).toEqual(["4.5 avg joints", "2.5 avg sleep", "2 records", "75 minutes"]);
   });
 
-  it("a static page prints the records as a table", () => {
+  it("a static page draws the same tiles, the records in the payload", () => {
     const { html } = render(doses(2, [], "as stats columns taken"));
-    expect(html).toContain('<table class="self-table">');
-    expect(html).toContain("Fish oil");
+    expect(html).toContain('<div class="self-stats">');
+    expect(html).toContain('<strong class="self-stat-figure">100%</strong><span class="self-stat-caption">taken: 4 of 4</span>');
+    expect(html).toContain('"Fish oil"');
   });
 });
 

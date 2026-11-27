@@ -3,30 +3,14 @@
 // into it. Loaded on the first click, or when the page is idle and a tour starts by itself.
 
 import type { EditorView } from '@codemirror/view';
-import { hydrate, registerPlugin } from 'selfscribe/client';
-import { catalog, readPlugin } from 'selfscribe-plugins';
+import { hydrate } from 'selfscribe/client';
 import { toggleTask } from 'selfscribe/tutorials';
 import { createEditor } from './editor.ts';
 import { parseExample } from './engine.ts';
+import { HERO_PLUGINS, registerHeroPlugins } from './hero-draw.ts';
 import { ShadowPreview } from './preview.ts';
 
-/** The client plugins the hero's tours use. */
-export const HERO_PLUGINS = ['view', 'chart', 'flow', 'poll', 'until', 'progress'] as const;
-
-let registered = false;
-function registerHeroPlugins(): void {
-  if (registered) return;
-  registered = true;
-  for (const info of catalog) {
-    if (!(HERO_PLUGINS as readonly string[]).includes(info.name)) continue;
-    const { settings } = readPlugin(info, () => null);
-    try {
-      registerPlugin(info.create({ settings, host: {} }));
-    } catch (error) {
-      console.warn(`selfscribe: plugin '${info.name}' failed to start`, error);
-    }
-  }
-}
+export { HERO_PLUGINS };
 
 const views = new Map<HTMLElement, EditorView>();
 /** Panels whose page waits for a tour to finish a line (see `holdPage`). */

@@ -55,7 +55,9 @@ describe('examples page', () => {
       assert.match(s, /href="playground\.html#s=/, `${e.id} opens in the playground`);
       assert.match(s, /<div class="ex-source" id="source">/, `${e.id} shows its file`);
     }
-    assert.match(html, /<script type="module" src="assets\/examples-[^"]+\.js"><\/script>/, 'the examples entry hydrates the page');
+    // A classic script that loads the AMD chunks (src/client/load.ts), so it also runs from disk.
+    assert.match(html, /__ssMain\("assets\/examples-[^"]+\.js"\)<\/script>/, 'the examples entry hydrates the page');
+    assert.ok(!html.includes('type="module"'), 'no module scripts');
   });
 
   test('a document style (set style, D79) wraps its preview in the styled page, with the shared stylesheet', async () => {
@@ -127,25 +129,43 @@ describe('examples page', () => {
     };
     const budget = card('budget');
     assert.match(budget, /^<article class="ex-card" data-category="money" data-kind="interactive" data-level="simple" data-words="totals\|chart\|table\|home">/);
-    assert.match(budget, /<span class="ex-kind" data-kind="interactive"><svg class="ex-icon"[^>]*>[\s\S]*?<\/svg>Interactive<\/span><span class="ex-level">Simple<\/span>/);
-    assert.deepEqual([...budget.matchAll(/<li class="ex-chip" data-use="([a-z ]+)">([^<]+)<\/li>/g)].map((m) => m[2]), ['Totals', 'Chart', 'Table']);
-    // No plugin chips on a card; a rulebook card shows the line that uses it, and no tags.
-    assert.ok(!budget.includes('data-plugin='), 'no plugin chips');
+    // One quiet line of what it is and uses: no pills, no icons.
+    assert.match(budget, /<p class="ex-card-about">Interactive · Totals, chart, table<\/p>/);
+    const words = budget.slice(budget.indexOf('class="ex-card-title"'));
+    assert.ok(!/ex-chip|<svg/.test(words), 'no chips or icons');
+    // A rulebook card shows the line that uses it, and no tags.
     assert.match(html, /<article class="ex-card" data-category="rulebook">/);
+    assert.match(html, /<p class="ex-card-about"><code>use screenplay<\/code><\/p>/);
   });
 
-  test('the second row of filters: each kind and level with a count, the Uses menu in two groups, and Clear', () => {
-    const row = html.slice(html.indexOf('<div class="ex-tags"'), html.indexOf('<div class="ex-shelf">'));
-    const toggles = [...row.matchAll(/data-tag="(kind|level)" data-value="([a-z ]+)" aria-pressed="false"[^>]*>[\s\S]*?<span class="ex-count">(\d+)<\/span>/g)].map((m) => [m[1], m[2], Number(m[3])]);
-    assert.deepEqual(
-      toggles.map((t) => t[1]),
-      [...KINDS.filter((k) => examples.some((e) => e.kind === k)), ...LEVELS],
-    );
-    for (const [tag, value, n] of toggles) assert.equal(n, examples.filter((e) => (tag === 'kind' ? e.kind : e.level) === value).length, `${value}`);
-    assert.match(row, /<select data-uses aria-label="What it uses, or who it is for"><option value="">Uses: any<\/option><optgroup label="Uses">[\s\S]*<\/optgroup><optgroup label="For">[\s\S]*<\/optgroup><\/select>/);
+  test('one row of filters: the categories, and one menu of kinds, levels, uses and who it is for', () => {
+    const row = html.slice(html.indexOf('<div class="ex-bar">'), html.indexOf('<div class="ex-shelf">'));
+    const tabs = [...row.matchAll(/class="ex-filter" data-filter="([a-z]+)" aria-pressed="(true|false)">([^<]+)<\/button>/g)].map((m) => m[1]);
+    assert.deepEqual(tabs, ['all', ...CATEGORIES.map((c) => c.id).filter((id) => examples.some((e) => e.category === id)), 'rulebook']);
+    assert.ok(!row.includes('ex-count'), 'no counts on the tabs');
+    const groups = [...row.matchAll(/<optgroup label="([A-Za-z]+)">/g)].map((m) => m[1]);
+    assert.deepEqual(groups, ['Kind', 'Level', 'Uses', 'For']);
+    for (const k of KINDS.filter((x) => examples.some((e) => e.kind === x))) {
+      assert.ok(row.includes(`<option value="kind:${k}" data-label="${k.charAt(0).toUpperCase()}${k.slice(1)}">`), `kind ${k}`);
+    }
+    for (const l of LEVELS) assert.ok(row.includes(`value="level:${l}"`), `level ${l}`);
     const chart = examples.filter((e) => e.uses.includes('chart')).length;
-    assert.ok(row.includes(`<option value="chart" data-label="Chart">Chart (${chart})</option>`), 'Chart with its count');
-    assert.match(row, /<button type="button" class="ex-clear" data-clear[^>]*hidden>/);
+    assert.ok(row.includes(`<option value="word:chart" data-label="Chart">Chart (${chart})</option>`), 'Chart with its count');
     assert.match(html, /<p class="ex-none" data-none hidden>/);
+  });
+
+  test('an example\'s page says what it teaches, from the lesson lines at the top of its rules', () => {
+    const budget = examples.find((e) => e.id === 'budget');
+    assert.ok(budget?.lesson.startsWith('Total a household budget'), 'the lesson line');
+    assert.ok((budget?.tryThis.length ?? 0) >= 2, 'its Try this lines');
+    const s = section('budget');
+    const lesson = s.slice(s.indexOf('<section class="ex-lesson"'), s.indexOf('</section>', s.indexOf('<section class="ex-lesson"')));
+    assert.match(lesson, /<h2>What it shows<\/h2><p>Total a household budget with a data block\.<\/p>/);
+    assert.match(lesson, /<h2>What you learn<\/h2><p>Typed columns, /);
+    assert.equal([...lesson.matchAll(/<li>/g)].length, budget?.tryThis.length);
+    // Backticks in a lesson line are code.
+    assert.match(lesson, /<code>Window cleaner, Home, 18\.00, 2026-09-20, no<\/code>/);
+    // The file beside the page has its lines numbered.
+    assert.match(s, /<div class="ex-source" id="source"><figure class="codeblock">[\s\S]*?<pre class="selfhl-pre selfhl-numbered">/);
   });
 });

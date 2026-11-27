@@ -180,7 +180,7 @@ describe("figures in views", () => {
     const el = await mount(text);
     const cells = Array.from(el.querySelectorAll('tbody td[data-col="2"]')).map((td) => td.textContent);
     expect(cells).toEqual(["£1,095.00", "£41.20", "£2,058.00"]);
-    expect(Array.from(el.querySelectorAll(".v-group-meta")).map((m) => m.textContent)).toEqual(["2 · sum amount £1,136.20", "1 · sum amount £2,058.00"]);
+    expect(Array.from(el.querySelectorAll(".v-group-meta")).map((m) => m.textContent)).toEqual(["2 · Amount £1,136.20", "1 · Amount £2,058.00"]);
     expect(el.querySelector("tfoot")?.textContent).toContain("sum £3,194.20");
   });
 
@@ -201,16 +201,16 @@ describe("a chart view", () => {
     const plain = await mount(trials, 0);
     expect(plain.querySelector("[data-testid=view-chart]")).not.toBeNull();
     expect(plain.querySelector(".v-foot")).toBeNull();
-    expect(plain.textContent).not.toContain("max rate 37");
+    expect(plain.textContent).not.toContain("Highest rate 37");
     const barred = await mount(trials, 1);
-    expect(barred.querySelector(".v-foot")?.textContent).toContain("max rate 37");
+    expect(barred.querySelector(".v-foot")?.textContent).toContain("Highest rate 37");
   });
 
-  it("names both axes when the categories are numbers, and only the bottom one for several series", async () => {
+  it("names both axes as headings when the categories are numbers, and only the bottom one for several series", async () => {
     const one = await mount(trials, 0);
-    expect(Array.from(one.querySelectorAll(".selfp-axis-title")).map((t) => t.textContent)).toEqual(["temperature", "rate"]);
+    expect(Array.from(one.querySelectorAll(".selfp-axis-title")).map((t) => t.textContent)).toEqual(["Temperature", "Rate"]);
     const two = await mount(trials, 2);
-    expect(Array.from(two.querySelectorAll(".selfp-axis-title")).map((t) => t.textContent)).toEqual(["temperature"]);
+    expect(Array.from(two.querySelectorAll(".selfp-axis-title")).map((t) => t.textContent)).toEqual(["Temperature"]);
     // Categories that are words name themselves: no axis titles.
     const words = await mount(`${head}\`\`\`data t as chart by kind sum n plain\nkind, n:number\na, 2\nb, 5\n\`\`\`\n`);
     expect(words.querySelectorAll(".selfp-axis-title")).toHaveLength(0);

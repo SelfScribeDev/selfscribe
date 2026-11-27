@@ -209,7 +209,7 @@ a time, a task box, or a word of a set (`Mon`, `true`, `todo`); Shift makes the 
 Selecting numbers shows their sum in the status bar. Alt+A grows the selection by the
 document's structure (word, rule, sentence, line, block, section) and Alt+Shift+A shrinks it.
 Fold to level 1, 2 or 3 shows a long document as its headings. Read aloud (Alt+R) speaks the
-document from the caret with the computer's own voice, tinting the part it reads. With Pro, a
+document from the caret with the computer's own voice, tinting the part it reads. A
 web page can be exported locked with a passphrase (AES-256-GCM): it opens in any browser with
 no server.
 The Outline shows how many task boxes of each section are ticked (`2/5`). A document opens with

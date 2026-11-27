@@ -8,15 +8,15 @@ import { appendFile, copyFile, mkdir, readdir, readFile, rm, stat, writeFile } f
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { HIGHLIGHT_CSS } from 'selfscribe-plugins';
-import { build as viteBuild } from 'vite';
+import { transformWithEsbuild, build as viteBuild } from 'vite';
 import { playgroundBody, playgroundTemplates, templatesPage, type TemplateSource } from '../src/build/bodies.ts';
-import { APP_URL, appPage, type Assets, docPage, homePage, readerPage, RELEASES_REPO, SOURCE_URL } from '../src/build/layout.ts';
+import { APP_URL, appPage, type Assets, docPage, homePage, readerPage, RELEASES_REPO, SOURCE_URL, widePage } from '../src/build/layout.ts';
 import { readerBody } from '../src/build/reader.ts';
 import { redirects } from '../src/build/release.ts';
-import { downloadsBox, homeBody, pricingBox, thanksBox } from '../src/build/front.ts';
-import { CHECKOUT_URL, KEYS_URL } from '../src/build/store.ts';
+import { downloadsBox, homeBody } from '../src/build/front.ts';
+import { DONATE_URL, donateBox, donateRedirects } from '../src/build/donate.ts';
 import { slugify } from '../src/build/html.ts';
-import { PAGE_OF_SOURCE, PAGES } from '../src/build/pages.ts';
+import { guideRedirects, PAGE_OF_SOURCE, PAGES } from '../src/build/pages.ts';
 import { dictionaryPage } from '../src/build/dictionary.ts';
 import { examplesPage } from '../src/build/examples-page.ts';
 import { readExamples, readRulebooks } from '../src/build/examples.ts';
@@ -51,12 +51,14 @@ async function bundleClient(): Promise<Assets> {
     for (const c of entry.css ?? []) css.add(c);
   }
   if (!scripts['docs'] || !scripts['playground']) throw new Error('vite manifest: missing docs or playground entry');
-  return { scripts, css: [...css] };
+  // The loader of the AMD chunks (src/client/load.ts), inlined into every page's head.
+  const load = await transformWithEsbuild(await readFile(new URL('src/client/load.ts', site), 'utf8'), 'load.ts', { minify: true, target: 'es2020' });
+  return { scripts, css: [...css], loader: load.code.trim() };
 }
 
 async function copyStyles(): Promise<void> {
   await mkdir(new URL('assets/', dist), { recursive: true });
-  for (const f of ['site.css', 'doc.css', 'reader.css']) await copyFile(new URL(`src/styles/${f}`, site), new URL(`assets/${f}`, dist));
+  for (const f of ['site.css', 'doc.css', 'reader.css', 'showcase.css']) await copyFile(new URL(`src/styles/${f}`, site), new URL(`assets/${f}`, dist));
   // Code highlighting (D84): the token colours, for the pages coloured at build time and the
   // examples the client plugin colours in their shadow roots.
   await appendFile(new URL('assets/doc.css', dist), `
@@ -72,6 +74,18 @@ ${HIGHLIGHT_CSS}`);
     ['@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2', 'instrument-sans.woff2'],
   ];
   for (const [from, to] of faces) await copyFile(new URL(`node_modules/${from}`, site), new URL(`assets/fonts/${to}`, dist));
+  // The same faces as data: URLs, for a page opened from disk, where a browser fetches no font
+  // file (layout.ts links this stylesheet only there): site.css's @font-face rules, inlined.
+  const siteCss = await readFile(new URL('src/styles/site.css', site), 'utf8');
+  let inline = '/* The site\'s faces inlined, for pages opened from disk (layout.ts). Generated from site.css. */\n';
+  for (const rule of siteCss.match(/@font-face\s*\{[^}]*\}/g) ?? []) {
+    const file = /url\('fonts\/([\w.-]+)'\)/.exec(rule)?.[1];
+    if (!file) continue;
+    // readFile gives a Buffer (typed as its Uint8Array in src/node-shim.d.ts).
+    const data = ((await readFile(new URL(`assets/fonts/${file}`, dist))) as unknown as { toString(encoding: 'base64'): string }).toString('base64');
+    inline += `${rule.replace(/url\('fonts\/[\w.-]+'\)/, `url(data:font/woff2;base64,${data})`)}\n`;
+  }
+  await writeFile(new URL('assets/fonts-file.css', dist), inline);
   // The guide's pictures (docs/images/), which its pages show from assets/images/.
   await mkdir(new URL('assets/images/', dist), { recursive: true });
   for (const n of await readdir(new URL('docs/images/', repo))) await copyFile(new URL(`docs/images/${n}`, repo), new URL(`assets/images/${n}`, dist));
@@ -132,7 +146,7 @@ async function main(): Promise<void> {
       // The front page is built from its own sections, every document on it rendered here.
       html = homePage(page, homeBody(APP_URL, await readExamples(repo)), assets);
       log(`${page.file.padEnd(26)} front page`);
-    } else if (page.kind === 'markdown' || page.kind === 'download' || page.kind === 'pricing' || page.kind === 'thanks') {
+    } else if (page.kind === 'markdown' || page.kind === 'download' || page.kind === 'donate') {
       const texts = await Promise.all(page.sources.map(async (s) => linkPages(await readFile(new URL(s, repo), 'utf8'), s, PAGE_OF_SOURCE, SOURCE_URL)));
       // Several sources (conformance README + INDEX) make one page; the first h1 is the title.
       const bodies = texts.map((t, i) => renderMarkdownPage(t, page.sources[i] ?? page.id, `${page.id}${i === 0 ? '' : `-${i + 1}`}`));
@@ -159,14 +173,10 @@ async function main(): Promise<void> {
       });
       if (page.kind === 'download') {
         html = docPage(page, first.title, body.replace(/(<h1>[\s\S]*?<\/h1>)/, `$1\n${downloadsBox(RELEASES_REPO, APP_URL)}`), toc, assets, maxD);
-      } else if (page.kind === 'pricing') {
-        // The cards go after the first paragraph, so the page says the app is free before the price.
-        if (!CHECKOUT_URL) log('  warning CHECKOUT_URL is not set (src/build/store.ts): Donate links to the download page');
-        const checkout = CHECKOUT_URL || 'download.html';
-        html = docPage(page, first.title, body.replace(/(<h1>[\s\S]*?<\/h1>\s*<p>[\s\S]*?<\/p>)/, `$1\n${pricingBox(checkout, APP_URL)}`), toc, assets, maxD);
-      } else if (page.kind === 'thanks') {
-        // The key goes after the first paragraph, where a donor looks first (D266).
-        html = docPage(page, first.title, body.replace(/(<h1>[\s\S]*?<\/h1>\s*<p>[\s\S]*?<\/p>)/, `$1\n${thanksBox(KEYS_URL)}`), toc, assets, maxD);
+      } else if (page.kind === 'donate') {
+        // The button goes after the first paragraph, which says the app is free.
+        if (!DONATE_URL) log('  note DONATE_URL is not set (src/build/donate.ts): the page says donations open soon');
+        html = docPage(page, first.title, body.replace(/(<h1>[\s\S]*?<\/h1>\s*<p>[\s\S]*?<\/p>)/, `$1\n${donateBox(DONATE_URL)}`), toc, assets, maxD);
       } else {
         html = docPage(page, first.title, body, toc, assets, maxD);
       }
@@ -190,11 +200,11 @@ async function main(): Promise<void> {
           log(`  ${d.severity} examples/${id}:${d.line}:${d.col} ${d.message}`);
         }
       }
-      html = docPage(page, 'Examples', ex.body, ex.toc, assets, maxD, 'examples');
+      html = widePage(page, 'Examples', ex.body, assets, 'gallery');
       // A page per example: the document drawn full size beside its file.
       for (const p of ex.pages) {
         const def = { ...page, file: p.file, sources: [], description: `${p.title}: a Selfscribe document beside its source.` };
-        await writeFile(new URL(p.file, dist), docPage(def, p.title, p.body, [], assets, maxD, 'examples'));
+        await writeFile(new URL(p.file, dist), widePage(def, p.title, p.body, assets, 'example'));
       }
       log(`${page.file.padEnd(26)} ${ex.diagnostics.length} documents and rulebooks, rendered with plugins`);
     } else if (page.kind === 'reader') {
@@ -207,9 +217,9 @@ async function main(): Promise<void> {
     await writeFile(new URL(page.file, dist), html);
   }
 
-  // The desktop apps' update address on this site leads to the latest release (release.ts).
-  const sends = redirects();
-  if (sends) await writeFile(new URL('_redirects', dist), sends);
+  // The desktop apps' update address on this site leads to the latest release (release.ts), and
+  // the pages the donate page took the place of lead to it (donate.ts).
+  await writeFile(new URL('_redirects', dist), redirects() + donateRedirects() + guideRedirects());
 
   // Live examples must parse cleanly unless they illustrate an error (the smoke test checks
   // the built pages the same way; this is the early warning).

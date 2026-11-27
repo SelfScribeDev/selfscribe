@@ -21,6 +21,10 @@ export interface ExampleSource {
   /** What it uses (USES), the most notable first. */
   uses: string[];
   plugins: string[];
+  /** The lesson at the top of its rules block (docs/internal/EXAMPLES.md): `# Lesson:`, `# You learn:` and each `# Try this:`. */
+  lesson: string;
+  learn: string;
+  tryThis: string[];
   text: string;
 }
 
@@ -141,7 +145,10 @@ export function describeSource(id: string, text: string): ExampleSource {
   const fenced = [...body.matchAll(/^[ \t]*(?:`{3,}|~{3,})[ \t]*([A-Za-z][\w+#-]*)/gm)].some((m) => canHighlight(m[1] ?? ''));
   if (markdownish && fenced && PLUGIN_NAMES.includes('highlight') && !plugins.includes('highlight')) plugins.push('highlight');
   if (markdownish && /^\[\^[^\]\s]+\]:/m.test(body) && PLUGIN_NAMES.includes('footnote') && !plugins.includes('footnote')) plugins.push('footnote');
-  return { id, title, summary, category, kind, level, for: who, uses, plugins, text };
+  const comment = (key: string): string[] => [...rules.matchAll(new RegExp(`^[ \\t]*#[ \\t]*${key}:[ \\t]*(.+?)[ \\t]*$`, 'gim'))].map((m) => m[1] ?? '');
+  const lesson = comment('lesson')[0] ?? '';
+  const learn = comment('you learn')[0] ?? '';
+  return { id, title, summary, category, kind, level, for: who, uses, plugins, lesson, learn, tryThis: comment('try this'), text };
 }
 
 /** Same order as the editor's gallery: the tour first, then category by category. */

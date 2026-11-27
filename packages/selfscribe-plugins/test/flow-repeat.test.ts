@@ -225,7 +225,7 @@ describe("keep rules, written either way round (D256)", () => {
   });
 });
 
-describe("the guide's examples (docs/guide/plugins.md)", () => {
+describe("the flow examples (once in the guide's plugins page)", () => {
   it("Draw one, place many: reads, makes twelve, joins each row", () => {
     const { diagram: d, errors } = parseFlow('block bay "Bay {i}" {\n  node light "Light {row}-{col}"\n}\nnode power "Power" :battery\nrepeat bay as b 4x3 at 0,0 gap 40 joined\npower -> b1.light');
     expect(errors).toEqual([]);

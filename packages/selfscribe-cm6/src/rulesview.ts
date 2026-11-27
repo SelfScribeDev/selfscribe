@@ -188,34 +188,33 @@ const collapser = ViewPlugin.define((view) => {
 
 const chipTheme = EditorView.baseTheme({
   '.self-rules-chip-row': { padding: '4px 0 8px' },
+  // A quiet bar, not a badge: the word "Rules" in the ink, the block's text, how long it is.
   '.self-rules-chip': {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
     width: 'fit-content',
     maxWidth: '100%',
-    padding: '3px 10px 3px 4px',
-    borderRadius: '999px',
+    height: '24px',
+    padding: '0 10px',
+    borderRadius: '6px',
     border: '1px solid var(--ui-border, rgba(127,127,127,.3))',
-    background: 'var(--ui-bg-sunken, rgba(127,127,127,.08))',
+    background: 'transparent',
     color: 'var(--ui-fg-muted, inherit)',
     fontFamily: 'var(--font-ui, system-ui, sans-serif)',
     fontSize: '12px',
     cursor: 'pointer',
     userSelect: 'none',
   },
-  '.self-rules-chip:hover': { color: 'var(--ui-fg, inherit)', borderColor: 'var(--ui-accent, currentColor)' },
+  '.self-rules-chip:hover': { color: 'var(--ui-fg, inherit)', borderColor: 'var(--ui-border-strong, currentColor)', background: 'var(--ui-bg-hover, rgba(127,127,127,.08))' },
   '.self-rules-chip-name': {
-    padding: '1px 8px',
-    borderRadius: '999px',
-    background: 'var(--ui-accent-soft, rgba(127,127,127,.15))',
-    color: 'var(--ui-accent, inherit)',
+    color: 'var(--ui-fg, inherit)',
     fontWeight: '600',
   },
   '.self-rules-chip-label': { fontFamily: 'var(--font-mono, ui-monospace, monospace)', color: 'var(--ui-fg, inherit)' },
   '.self-rules-chip-detail': { opacity: '0.8' },
-  '.self-rules-chip-link:hover': { textDecoration: 'underline', color: 'var(--ui-accent, inherit)' },
-  '.self-rules-chip-all': { paddingLeft: '8px', borderLeft: '1px solid var(--ui-border, rgba(127,127,127,.3))', color: 'var(--ui-accent, inherit)' },
+  '.self-rules-chip-link:hover': { textDecoration: 'underline', color: 'var(--ui-fg, inherit)' },
+  '.self-rules-chip-all': { paddingLeft: '8px', borderLeft: '1px solid var(--ui-border, rgba(127,127,127,.3))', color: 'var(--ui-fg-muted, inherit)' },
 });
 
 /** The rules-block behaviour extension (put it in `rulesBehaviourCompartment` to change it later). */

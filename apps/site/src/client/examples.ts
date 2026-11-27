@@ -47,90 +47,60 @@ function hydrateWhenNear(): void {
   hosts.forEach((h) => io.observe(h));
 }
 
-/** What the gallery is narrowed to: a category (or the rulebooks), a kind, a level and a word of the Uses menu. */
+/** What the gallery is narrowed to: a category (or the rulebooks), and one choice of the menu (`kind:…`, `level:…`, `word:…`). */
 interface Filter {
   category: string;
-  kind: string | null;
-  level: string | null;
-  use: string | null;
+  narrow: string | null;
 }
 
-/** A card's tags, from its attributes (examples-page.ts `exampleCard`); a rulebook has none. */
-function tagsOf(card: HTMLElement): { category: string; kind: string | null; level: string | null; words: string[] } {
+/** Whether a card has the menu's choice (examples-page.ts `exampleCard` puts the tags on it). */
+function hasTag(card: HTMLElement, choice: string): boolean {
+  const at = choice.indexOf(':');
+  const tag = choice.slice(0, at);
+  const value = choice.slice(at + 1);
   const d = card.dataset;
-  return { category: d['category'] ?? '', kind: d['kind'] ?? null, level: d['level'] ?? null, words: d['words'] ? d['words'].split('|') : [] };
-}
-
-/** Whether a card passes the filters, all but `skip` (to count what choosing it would give). */
-function passes(card: HTMLElement, f: Filter, skip?: keyof Filter): boolean {
-  const t = tagsOf(card);
-  if (skip !== 'category' && f.category !== 'all' && t.category !== f.category) return false;
-  if (skip !== 'kind' && f.kind && t.kind !== f.kind) return false;
-  if (skip !== 'level' && f.level && t.level !== f.level) return false;
-  if (skip !== 'use' && f.use && !t.words.includes(f.use)) return false;
-  return true;
+  if (tag === 'kind') return d['kind'] === value;
+  if (tag === 'level') return d['level'] === value;
+  return (d['words'] ?? '').split('|').includes(value);
 }
 
 /**
- * The gallery's filters, together: the categories (one part, or the rulebooks, or every part),
- * then a kind, a level and the Uses menu, which narrow the cards inside the parts and leave out
- * the featured part. Every count says what choosing it would show, given the other filters.
+ * The gallery's filters: a category shows its part (or the rulebooks, or every part), and the
+ * menu narrows the cards inside the parts and leaves out the featured part. Each choice in the
+ * menu counts what it would show in the category chosen.
  */
 function setupFilters(): void {
   const categories = Array.from(document.querySelectorAll<HTMLButtonElement>('.ex-filters .ex-filter'));
-  const toggles = Array.from(document.querySelectorAll<HTMLButtonElement>('.ex-tags .ex-tag'));
-  const select = document.querySelector<HTMLSelectElement>('select[data-uses]');
-  const clear = document.querySelector<HTMLButtonElement>('[data-clear]');
+  const select = document.querySelector<HTMLSelectElement>('select[data-narrow]');
   const none = document.querySelector<HTMLElement>('[data-none]');
   const groups = Array.from(document.querySelectorAll<HTMLElement>('.ex-group[data-group]'));
-  // Each card once: the featured part repeats some, and is shown only with no kind, level or use.
+  // Each card once: the featured part repeats some.
   const cards = Array.from(document.querySelectorAll<HTMLElement>('.ex-group:not([data-group="featured"]) .ex-card'));
-  const f: Filter = { category: 'all', kind: null, level: null, use: null };
+  const f: Filter = { category: 'all', narrow: null };
+  const inCategory = (c: HTMLElement): boolean => (f.category === 'all' ? c.dataset['category'] !== 'rulebook' : c.dataset['category'] === f.category);
 
-  const setCount = (el: Element | null, n: number): void => {
-    const c = el?.querySelector('.ex-count');
-    if (c) c.textContent = String(n);
-  };
   const apply = (): void => {
-    const tags = !!(f.kind || f.level || f.use);
     for (const b of categories) b.setAttribute('aria-pressed', String((b.dataset['filter'] ?? 'all') === f.category));
-    for (const b of toggles) b.setAttribute('aria-pressed', String(f[b.dataset['tag'] as 'kind' | 'level'] === b.dataset['value']));
-    if (clear) clear.hidden = !tags;
-    // The cards, and the parts with something left in them.
     for (const g of groups) {
       const key = g.dataset['group'] ?? '';
       let shown = 0;
       for (const card of Array.from(g.querySelectorAll<HTMLElement>('.ex-card'))) {
-        const ok = key === 'featured' ? !tags : passes(card, f);
+        const ok = key === 'featured' || !f.narrow || hasTag(card, f.narrow);
         card.hidden = !ok;
         if (ok) shown++;
       }
-      g.hidden = shown === 0 || (f.category !== 'all' && key !== f.category) || (key === 'featured' && (tags || f.category !== 'all'));
-      if (key !== 'featured') setCount(g.querySelector('.ex-group-title'), shown);
+      g.hidden = shown === 0 || (f.category !== 'all' && key !== f.category) || (key === 'featured' && (!!f.narrow || f.category !== 'all'));
     }
     if (none) none.hidden = groups.some((g) => !g.hidden);
-    // What each choice would show.
-    const all = cards.filter((c) => passes(c, f, 'category'));
-    for (const b of categories) {
-      const id = b.dataset['filter'] ?? 'all';
-      setCount(b, id === 'all' ? all.filter((c) => c.dataset['category'] !== 'rulebook').length : all.filter((c) => c.dataset['category'] === id).length);
-    }
-    for (const b of toggles) {
-      const tag = b.dataset['tag'] as 'kind' | 'level';
-      const n = cards.filter((c) => passes(c, f, tag) && tagsOf(c)[tag] === b.dataset['value']).length;
-      setCount(b, n);
-      b.dataset['n'] = String(n);
-    }
     if (select) {
-      select.value = f.use ?? '';
-      select.classList.toggle('ex-uses-on', !!f.use);
+      select.value = f.narrow ?? '';
+      select.classList.toggle('ex-narrow-on', !!f.narrow);
       for (const o of Array.from(select.options)) {
         if (!o.value) continue;
-        const n = cards.filter((c) => passes(c, f, 'use') && tagsOf(c).words.includes(o.value)).length;
+        const n = cards.filter((c) => inCategory(c) && hasTag(c, o.value)).length;
         const label = o.dataset['label'] ?? o.value;
-        // The chosen one says its group, as the closed menu shows it ("Uses: Board", "For: Work").
-        o.textContent = o.value === f.use ? `${(o.parentElement as HTMLOptGroupElement | null)?.label ?? 'Uses'}: ${label}` : `${label} (${n})`;
-        o.disabled = n === 0 && o.value !== f.use;
+        o.textContent = o.value === f.narrow ? label : `${label} (${n})`;
+        o.disabled = n === 0 && o.value !== f.narrow;
       }
     }
   };
@@ -141,27 +111,13 @@ function setupFilters(): void {
       apply();
     });
   }
-  for (const b of toggles) {
-    b.addEventListener('click', () => {
-      const tag = b.dataset['tag'] as 'kind' | 'level';
-      const v = b.dataset['value'] ?? null;
-      f[tag] = f[tag] === v ? null : v;
-      apply();
-    });
-  }
   select?.addEventListener('change', () => {
-    f.use = select.value || null;
+    f.narrow = select.value || null;
     apply();
-  });
-  clear?.addEventListener('click', () => {
-    f.kind = f.level = f.use = null;
-    apply();
-    // Clear goes away with the filters: the keyboard's place moves to the first toggle.
-    toggles[0]?.focus();
   });
   document.querySelector('[data-reset]')?.addEventListener('click', () => {
     f.category = 'all';
-    f.kind = f.level = f.use = null;
+    f.narrow = null;
     apply();
   });
   apply();

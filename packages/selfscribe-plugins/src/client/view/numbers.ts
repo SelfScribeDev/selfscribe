@@ -238,3 +238,26 @@ export function sayNumber(text: string, look: NumberLook, total: "sum" | "avg" |
 export function sayCount(n: number): string {
   return grouped(String(n));
 }
+
+/** Text as a heading starts: its first letter a capital (`still to pay` is `Still to pay`). */
+export function heading(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * A total's name as a chart's legend, an axis and a totals line write it: a sum by its column
+ * (`Planned`), the others with what they are (`Average joints`, `Lowest price`, `Highest
+ * score`), a count as `Records`. `words` is the column's name without its currency
+ * (`currencyOf`). The engine's static output names them the same way (data/figures.rs).
+ */
+export function totalHeading(agg: "count" | "sum" | "avg" | "min" | "max", words: string | null): string {
+  const w = words ?? "";
+  if (agg === "count") return "Records";
+  if (agg === "sum") return heading(w);
+  return heading(`${agg === "avg" ? "average" : agg === "min" ? "lowest" : "highest"} ${w}`);
+}
+
+/** A column's name in a total's words: without the currency a number column's name carries. */
+export function totalWords(col: Pick<Column, "name" | "type"> | undefined, name: string): string {
+  return (col?.type === "number" ? currencyOf(name)?.words : undefined) ?? name;
+}

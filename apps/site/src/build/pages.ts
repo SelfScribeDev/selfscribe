@@ -1,7 +1,7 @@
 // The site's pages. Every URL is relative and every page sits at the root of dist/, so the
 // site works from any static host or subpath.
 
-export type PageKind = 'home' | 'download' | 'pricing' | 'thanks' | 'markdown' | 'templates' | 'dictionary' | 'examples' | 'playground' | 'reader';
+export type PageKind = 'home' | 'download' | 'donate' | 'markdown' | 'templates' | 'dictionary' | 'examples' | 'playground' | 'reader';
 
 export interface PageDef {
   id: string;
@@ -10,7 +10,7 @@ export interface PageDef {
   /** Short name for the navigation. */
   nav: string;
   kind: PageKind;
-  /** Source files, relative to the repository root (Markdown pages). */
+  /** Source files, relative to the repository root (Markdown pages, and the guide's `.self` pages). */
   sources: string[];
   group: 'Start' | 'Guide' | 'Build' | 'Specification' | 'Reference' | 'Try' | 'Legal';
   description: string;
@@ -36,155 +36,103 @@ export const PAGES: readonly PageDef[] = [
     description: 'Selfscribe for Windows, macOS, Linux and Android, the web app, and the engine on its own.',
   },
   {
-    id: 'pricing',
-    file: 'pricing.html',
-    nav: 'Pricing',
-    kind: 'pricing',
-    sources: ['apps/site/content/pricing.md'],
+    id: 'donate',
+    file: 'donate.html',
+    nav: 'Donate',
+    kind: 'donate',
+    sources: ['apps/site/content/donate.md'],
     group: 'Start',
-    description: 'Selfscribe is free, every feature of it. A donation, $29 suggested, keeps it going and comes with a supporter key.',
+    description: 'Selfscribe is free, with every feature in it. A donation helps pay for code signing and the domain.',
   },
+  // The guide: Selfscribe documents (docs/guide/*.self), each using the guide's rulebook
+  // (docs/guide/guide.self). They are rendered like the Markdown pages, with their rules.
   {
     id: 'guide-getting-started',
     file: 'guide-getting-started.html',
     nav: 'Start here',
     kind: 'markdown',
-    sources: ['docs/guide/getting-started.md'],
+    sources: ['docs/guide/getting-started.self'],
     group: 'Guide',
     description: 'Five minutes from a blank page to a rule of your own.',
   },
   {
-    id: 'guide-how-to',
-    file: 'guide-how-to.html',
-    nav: 'How to…',
+    id: 'guide-writing',
+    file: 'guide-writing.html',
+    nav: 'Writing',
     kind: 'markdown',
-    sources: ['docs/guide/how-to.md'],
+    sources: ['docs/guide/writing.self'],
     group: 'Guide',
-    description: 'Short answers to what people want to do, from a checklist to slides to a folder of documents.',
-  },
-  {
-    id: 'guide-cookbook',
-    file: 'guide-cookbook.html',
-    nav: 'Recipes',
-    kind: 'markdown',
-    sources: ['docs/guide/cookbook.md'],
-    group: 'Guide',
-    description: 'Rules to copy, for chats, checklists, clauses, callouts and more.',
+    description: 'Markdown, links, pictures, tables, daily notes and the keys that save time.',
   },
   {
     id: 'guide-rules',
     file: 'guide-rules.html',
-    nav: 'Invent a syntax',
+    nav: 'Rules',
     kind: 'markdown',
-    sources: ['docs/guide/rules.md'],
+    sources: ['docs/guide/rules.self'],
     group: 'Guide',
-    description: 'Rules of your own: a pattern, an arrow, and what it becomes.',
-  },
-  {
-    id: 'guide-styling',
-    file: 'guide-styling.html',
-    nav: 'Looks and colours',
-    kind: 'markdown',
-    sources: ['docs/guide/styling.md'],
-    group: 'Guide',
-    description: 'Looks for the page, palettes of colours with dark shades, classes, fonts and widths.',
+    description: 'Marks of your own, colours, shared looks and the look of the page.',
   },
   {
     id: 'guide-data',
     file: 'guide-data.html',
-    nav: 'Data and views',
+    nav: 'Data',
     kind: 'markdown',
-    sources: ['docs/guide/data.md'],
+    sources: ['docs/guide/data.self'],
     group: 'Guide',
-    description: 'Records in plain text as tables, cards, boards, calendars and forms.',
+    description: 'Records in plain text as tables, boards, calendars, charts and forms.',
   },
   {
     id: 'guide-plugins',
     file: 'guide-plugins.html',
-    nav: 'Charts, diagrams, maths',
+    nav: 'Charts and diagrams',
     kind: 'markdown',
-    sources: ['docs/guide/plugins.md'],
+    sources: ['docs/guide/plugins.self'],
     group: 'Guide',
-    description: 'The built-in plugins: what they draw and how to ask for them.',
+    description: 'Charts, diagrams, maths and more, drawn from a few plain lines.',
   },
   {
     id: 'guide-pages-and-export',
     file: 'guide-pages-and-export.html',
     nav: 'Pages and export',
     kind: 'markdown',
-    sources: ['docs/guide/pages-and-export.md'],
+    sources: ['docs/guide/pages-and-export.self'],
     group: 'Guide',
-    description: 'Pages, slides, printing, PDF, Word, EPUB and web pages.',
+    description: 'Pages, slides, paper, PDF, Word, EPUB, websites and a copy for every row.',
+  },
+  {
+    id: 'guide-folders',
+    file: 'guide-folders.html',
+    nav: 'Folders and sync',
+    kind: 'markdown',
+    sources: ['docs/guide/folders.self'],
+    group: 'Guide',
+    description: 'Folders, links and workbooks, your documents on every device, and writing together.',
+  },
+  {
+    id: 'guide-automations',
+    file: 'guide-automations.html',
+    nav: 'Automations and apps',
+    kind: 'markdown',
+    sources: ['docs/guide/automations.self'],
+    group: 'Guide',
+    description: 'Fetch and send records, run steps when something happens, and show a folder as an app.',
   },
   {
     id: 'guide-command-line',
     file: 'guide-command-line.html',
     nav: 'Command line',
     kind: 'markdown',
-    sources: ['docs/guide/command-line.md'],
+    sources: ['docs/guide/command-line.self'],
     group: 'Guide',
-    description: 'Web pages and PDFs from documents, without the app: self render and self pdf, with every plugin drawn.',
-  },
-  {
-    id: 'guide-folders',
-    file: 'guide-folders.html',
-    nav: 'Folders and workbooks',
-    kind: 'markdown',
-    sources: ['docs/guide/folders.md'],
-    group: 'Guide',
-    description: 'Many documents together: folders, workbooks, shared rules.',
-  },
-  {
-    id: 'guide-sync',
-    file: 'guide-sync.html',
-    nav: 'Several computers',
-    kind: 'markdown',
-    sources: ['docs/guide/sync.md'],
-    group: 'Guide',
-    description: 'Keep a folder in Dropbox, iCloud, OneDrive, Syncthing or git, and what happens when two computers change a document.',
-  },
-  {
-    id: 'guide-together',
-    file: 'guide-together.html',
-    nav: 'Write together',
-    kind: 'markdown',
-    sources: ['docs/guide/together.md'],
-    group: 'Guide',
-    description: 'Two or more people in one document at the same time: share it, join by a code, see each other type.',
-  },
-  {
-    id: 'guide-automations',
-    file: 'guide-automations.html',
-    nav: 'Automations',
-    kind: 'markdown',
-    sources: ['docs/guide/automations.md'],
-    group: 'Guide',
-    description: 'Fetch records from another system, send records to it and keep the id it answers, and run steps when a record changes or a time comes.',
-  },
-  {
-    id: 'guide-apps',
-    file: 'guide-apps.html',
-    nav: 'A folder as an app',
-    kind: 'markdown',
-    sources: ['docs/guide/apps.md'],
-    group: 'Guide',
-    description: 'Show a folder as an app: a few screens that are ordinary documents, a bar at the bottom, and nothing of the editor around them.',
-  },
-  {
-    id: 'guide-unsaved-work',
-    file: 'guide-unsaved-work.html',
-    nav: 'Unsaved work and versions',
-    kind: 'markdown',
-    sources: ['docs/guide/unsaved-work.md'],
-    group: 'Guide',
-    description: 'Unsaved work, earlier versions and word goals.',
+    description: 'Web pages and PDFs from documents, without the app.',
   },
   {
     id: 'guide-faq',
     file: 'guide-faq.html',
     nav: 'Questions',
     kind: 'markdown',
-    sources: ['docs/guide/faq.md'],
+    sources: ['docs/guide/faq.self'],
     group: 'Guide',
     description: 'Answers to the questions people ask first.',
   },
@@ -193,18 +141,9 @@ export const PAGES: readonly PageDef[] = [
     file: 'guide-reference.html',
     nav: 'Reference',
     kind: 'markdown',
-    sources: ['docs/guide/reference.md'],
+    sources: ['docs/guide/reference.self'],
     group: 'Guide',
-    description: 'Every word of the rules block on one page.',
-  },
-  {
-    id: 'guide-glossary',
-    file: 'guide-glossary.html',
-    nav: 'Words',
-    kind: 'markdown',
-    sources: ['docs/guide/glossary.md'],
-    group: 'Guide',
-    description: 'The words Selfscribe and the app use, and what they mean.',
+    description: 'Every word of the rules block, and the words the app uses, on one page.',
   },
   {
     id: 'integrate',
@@ -351,31 +290,13 @@ export const PAGES: readonly PageDef[] = [
     description: 'Paste or drop a Selfscribe or Markdown document and read it as its page. Nothing is uploaded.',
   },
   {
-    id: 'costs',
-    file: 'costs.html',
-    nav: 'Costs',
-    kind: 'markdown',
-    sources: ['apps/site/content/costs.md'],
-    group: 'Start',
-    description: 'What it costs each year to keep Selfscribe free: signing, domains and hosting.',
-  },
-  {
-    id: 'thanks',
-    file: 'thanks.html',
-    nav: 'Supporter key',
-    kind: 'thanks',
-    sources: ['apps/site/content/thanks.md'],
-    group: 'Legal',
-    description: 'After a donation: your supporter key, and how to add it to the app.',
-  },
-  {
     id: 'terms',
     file: 'terms.html',
     nav: 'Terms',
     kind: 'markdown',
     sources: ['apps/site/content/terms.md'],
     group: 'Legal',
-    description: 'The terms of a donation and a supporter key.',
+    description: 'The terms of using Selfscribe and of a donation.',
   },
   {
     id: 'privacy',
@@ -385,15 +306,6 @@ export const PAGES: readonly PageDef[] = [
     sources: ['apps/site/content/privacy.md'],
     group: 'Legal',
     description: 'What the app and this site send, and what they keep. No accounts, no analytics.',
-  },
-  {
-    id: 'refunds',
-    file: 'refunds.html',
-    nav: 'Refunds',
-    kind: 'markdown',
-    sources: ['apps/site/content/refunds.md'],
-    group: 'Legal',
-    description: 'Your donation back within 30 days.',
   },
   {
     id: 'licensing',
@@ -407,5 +319,28 @@ export const PAGES: readonly PageDef[] = [
 ];
 
 
+/**
+ * Guide pages that were folded into others, and the page that holds their content now. Their
+ * old addresses lead there (`_redirects`), so links from elsewhere keep working.
+ */
+export const GUIDE_REPLACES: Readonly<Record<string, string>> = {
+  'guide-how-to': 'guide-writing',
+  'guide-unsaved-work': 'guide-writing',
+  'guide-cookbook': 'guide-rules',
+  'guide-styling': 'guide-rules',
+  'guide-sync': 'guide-folders',
+  'guide-together': 'guide-folders',
+  'guide-apps': 'guide-automations',
+  'guide-glossary': 'guide-reference',
+};
+
+/** The `_redirects` lines (Cloudflare Pages, Netlify) that send those addresses to their pages. */
+export function guideRedirects(): string {
+  return Object.entries(GUIDE_REPLACES)
+    .flatMap(([old, now]) => [`/${old}.html /${now}.html 301`, `/${old} /${now}.html 301`])
+    .map((line) => `${line}\n`)
+    .join('');
+}
+
 /** The page a repository Markdown file became (its first source), for links between pages. */
-export const PAGE_OF_SOURCE: ReadonlyMap<string, string> = new Map(PAGES.flatMap((p) => (p.kind === 'markdown' || p.kind === 'home' || p.kind === 'download' || p.kind === 'pricing' || p.kind === 'thanks' ?p.sources.slice(0, 1).map((s) => [s, p.file] as [string, string]) : [])));
+export const PAGE_OF_SOURCE: ReadonlyMap<string, string> = new Map(PAGES.flatMap((p) => (p.kind === 'markdown' || p.kind === 'home' || p.kind === 'download' || p.kind === 'donate' ?p.sources.slice(0, 1).map((s) => [s, p.file] as [string, string]) : [])));

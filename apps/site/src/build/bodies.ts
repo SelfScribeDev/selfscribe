@@ -161,6 +161,7 @@ export function playgroundBody(templates: PlaygroundTemplate[]): string {
     '<button type="button" role="tab" data-tab="preview" aria-selected="true" aria-controls="pg-preview">Preview</button>',
     '<button type="button" role="tab" data-tab="ast" aria-selected="false" aria-controls="pg-ast">AST JSON</button>',
     '</div>',
+    '<p class="pg-file-note">The playground draws your text with the engine, which your browser runs only for a page from a web server, not one opened from disk. The examples and the guide read fine from disk.</p>',
     '<div id="pg-preview" class="pg-pane pg-preview" role="tabpanel"></div>',
     '<div id="pg-ast" class="pg-pane pg-ast" role="tabpanel" hidden><p class="pg-ast-note">The document as <code>render_ast</code> returns it (D52). Spans are UTF-8 byte offsets into the source (D53).</p><pre><code></code></pre></div>',
     '</section>',

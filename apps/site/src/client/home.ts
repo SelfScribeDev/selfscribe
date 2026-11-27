@@ -18,9 +18,20 @@ const timing = document.querySelector<HTMLElement>('[data-demo-timing]');
 const label = document.querySelector<HTMLElement>('[data-tour-label]');
 const play = document.querySelector<HTMLButtonElement>('[data-tour-play]');
 let touched = false;
+/**
+ * Opened from disk, the engine cannot start (engine.ts): the pages stay as they were drawn, and
+ * the cards only switch between them. The tours and the editing need the site from a web server.
+ */
+const fromDisk = location.protocol === 'file:';
 
 function current(): HTMLElement | undefined {
   return panels.find((p) => !p.hidden);
+}
+
+/** Draws the plugins of a panel's page (a table, a chart), if it has any. */
+function draw(panel: HTMLElement | undefined): void {
+  if (!panel?.querySelector('.demo-out .preview-host')?.shadowRoot?.querySelector('[data-self-plugin]')) return;
+  void import('./hero-draw.ts').then((m) => m.drawPanel(panel));
 }
 
 function select(id: string, focus = false): void {
@@ -36,6 +47,7 @@ function select(id: string, focus = false): void {
   const promise = document.querySelector<HTMLElement>('[data-tour-promise]');
   if (title && panel?.dataset['title']) title.textContent = panel.dataset['title'];
   if (promise && panel?.dataset['promise']) promise.textContent = panel.dataset['promise'];
+  draw(panel);
 }
 
 function loadTours(): Promise<import('./hero-tour.ts').Tours | null> {
@@ -49,13 +61,15 @@ function loadTours(): Promise<import('./hero-tour.ts').Tours | null> {
   return tours;
 }
 
-// A card plays its tour; the arrow keys move between cards.
+draw(current());
+
+// A card plays its tour (from disk, shows its page); the arrow keys move between cards.
 for (const t of cards) {
   t.addEventListener('click', () => {
     touched = true;
     const id = t.dataset['demo'] ?? '';
     select(id);
-    void loadTours().then((x) => x?.play(id));
+    if (!fromDisk) void loadTours().then((x) => x?.play(id));
   });
   t.addEventListener('keydown', (e) => {
     const i = cards.indexOf(t);
@@ -67,7 +81,7 @@ for (const t of cards) {
   });
 }
 
-if (play) {
+if (play && !fromDisk) {
   // With scripts, the tour can be started by hand from the start.
   play.hidden = false;
   if (label) label.textContent = 'Watch the tour';
@@ -95,7 +109,7 @@ async function edit(panel: HTMLElement, focus: boolean): Promise<void> {
 // A click (or Enter) on the text makes it editable where it was clicked.
 for (const p of panels) {
   const src = p.querySelector<HTMLElement>('.demo-src');
-  if (!src) continue;
+  if (!src || fromDisk) continue;
   src.tabIndex = 0;
   src.setAttribute('role', 'button');
   src.setAttribute('aria-label', 'Edit this text');
@@ -132,17 +146,16 @@ for (const p of panels) {
 // When the page has been left alone a moment: the engine's speed, shown under the demo.
 type Idle = (cb: () => void, o?: { timeout: number }) => number;
 const idle: Idle = (globalThis as { requestIdleCallback?: Idle }).requestIdleCallback ?? ((cb) => setTimeout(cb, 200) as unknown as number);
-setTimeout(
-  () =>
-    idle(async () => {
-      const m = await loadLive();
-      const panel = current();
-      const source = panel?.querySelector<HTMLElement>('.demo-src')?.dataset['source'];
-      if (source && timing) {
-        const ms = await m.timeEngine(source);
-        timing.textContent = `Drawn in ${ms < 10 ? ms.toFixed(1) : Math.round(ms)} ms, in your browser`;
-      }
-      // A tour plays only when asked (a card or its play button): nothing starts by itself.
-    }),
-  2200,
-);
+function showTiming(): void {
+  idle(async () => {
+    const m = await loadLive();
+    const panel = current();
+    const source = panel?.querySelector<HTMLElement>('.demo-src')?.dataset['source'];
+    if (source && timing) {
+      const ms = await m.timeEngine(source);
+      timing.textContent = `Drawn in ${ms < 10 ? ms.toFixed(1) : Math.round(ms)} ms, in your browser`;
+    }
+    // A tour plays only when asked (a card or its play button): nothing starts by itself.
+  });
+}
+if (!fromDisk) setTimeout(showTiming, 2200);

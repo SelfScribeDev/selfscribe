@@ -69,6 +69,108 @@ fn numbers() {
     }
 }
 
+fn opt(n: &JNode) -> Option<String> {
+    match &n.v {
+        JVal::Null => None,
+        _ => Some(s(n)),
+    }
+}
+
+fn strings(n: &JNode) -> Vec<String> {
+    arr(n).iter().map(s).collect()
+}
+
+#[test]
+fn figures() {
+    use super::figures::{
+        currency_of, money_columns, number_look, parse_currency, parse_dates, say_date, say_number,
+        total_heading, DateStyle, MoneyCol,
+    };
+    use super::spec::Agg;
+    let r = root();
+    let f = get(&r, "figures");
+    for case in arr(get(f, "currencyNames")) {
+        let c = arr(case);
+        let got = currency_of(&s(&c[0]));
+        assert_eq!(got.clone().map(|x| x.sign), opt(&c[1]), "{}", s(&c[0]));
+        assert_eq!(got.map(|x| x.words), opt(&c[2]), "{}", s(&c[0]));
+    }
+    for case in arr(get(f, "docCurrency")) {
+        let c = arr(case);
+        let got = parse_currency(&s(&c[0]));
+        assert_eq!(got.as_ref().map(|x| x.sign.clone()), opt(&c[1]), "{}", s(&c[0]));
+        if let Some(cur) = got {
+            assert_eq!(cur.with, strings(&c[2]), "{}", s(&c[0]));
+            assert_eq!(cur.without, strings(&c[3]), "{}", s(&c[0]));
+        }
+    }
+    for case in arr(get(f, "money")) {
+        let c = arr(case);
+        let header = s(&c[1]);
+        let cols: Vec<(String, Option<String>)> = header
+            .split(", ")
+            .map(|h| match h.split_once(" = ") {
+                Some((n, calc)) => (n.to_string(), Some(calc.to_string())),
+                None => (h.to_string(), None),
+            })
+            .collect();
+        let mc: Vec<MoneyCol<'_>> =
+            cols.iter().map(|(n, calc)| MoneyCol { name: n, number: true, calc: calc.as_deref() }).collect();
+        let money = money_columns(&mc, &parse_currency(&s(&c[0])).unwrap());
+        let names: Vec<String> =
+            cols.iter().zip(money).filter(|(_, m)| *m).map(|((n, _), _)| n.clone()).collect();
+        assert_eq!(names, strings(&c[2]), "{header}");
+    }
+    for case in arr(get(f, "says")) {
+        let c = arr(case);
+        let values = strings(&c[1]);
+        let look = number_look(&s(&c[0]), values.iter().map(String::as_str), &s(&c[2]));
+        let total = opt(&c[4]).map(|t| match t.as_str() {
+            "sum" => Agg::Sum,
+            "avg" => Agg::Avg,
+            "min" => Agg::Min,
+            _ => Agg::Max,
+        });
+        assert_eq!(say_number(&s(&c[3]), &look, total), s(&c[5]), "{case:?}");
+    }
+    for case in arr(get(f, "headings")) {
+        let c = arr(case);
+        let agg = match s(&c[0]).as_str() {
+            "sum" => Agg::Sum,
+            "avg" => Agg::Avg,
+            "min" => Agg::Min,
+            "max" => Agg::Max,
+            _ => Agg::Count,
+        };
+        assert_eq!(total_heading(agg, &opt(&c[1]).unwrap_or_default()), s(&c[2]), "{case:?}");
+    }
+    for case in arr(get(f, "dates")) {
+        let c = arr(case);
+        let style = match s(&c[1]).as_str() {
+            "weekday" => DateStyle::Weekday,
+            "iso" => DateStyle::Iso,
+            _ => DateStyle::Short,
+        };
+        assert_eq!(say_date(&s(&c[0]), style, false), s(&c[2]), "{}", s(&c[0]));
+    }
+    for case in arr(get(f, "dateSettings")) {
+        let c = arr(case);
+        let got = parse_dates(&s(&c[0]));
+        let style = got.as_ref().map(|d| {
+            match d.style {
+                DateStyle::Short => "short",
+                DateStyle::Weekday => "weekday",
+                DateStyle::Iso => "iso",
+            }
+            .to_string()
+        });
+        assert_eq!(style, opt(&c[1]), "{}", s(&c[0]));
+        if let Some(d) = got {
+            assert_eq!(d.only, strings(&c[2]), "{}", s(&c[0]));
+        }
+    }
+}
+
 #[test]
 fn calculated_columns() {
     let r = root();
@@ -678,9 +780,56 @@ fn large_sources_are_capped_statically() {
     let (html, diags) = parse(&src, &[]);
     assert_eq!(diags, [] as [std::string::String; 0]);
     assert_eq!(html.matches("<p class=\"self-view-note\">Showing 1000 of 5000 records</p>").count(), 2);
-    assert!(html.contains("<td class=\"self-num\">sum 12497500</td>"));
+    // A sum is a bare figure under its column, grouped in thousands.
+    assert!(
+        html.contains("<tfoot><tr><td class=\"self-num\">12,497,500</td><td></td></tr></tfoot>"),
+        "{html}"
+    );
     // Every record is in the payload.
     assert!(html.contains("\"row 4999\"") && html.contains("\"row 0\""));
+}
+
+/// A budget as `examples/budget.self` keeps it: `set currency £`, money columns worked out
+/// from another table's, tiles, a plain table with a highlight and a list.
+const BUDGET: &str = "~~~ selfscribe\nuse data\nset currency £\nset dates weekday for due\n~~~\n\
+view: plan as stats sum spent, left plain\n\n\
+```data bills as table columns item, amount, due, paid group category sum amount\n\
+item, category:choice(from plan.category), amount:number, due:date, paid:bool, cleared = if(paid; amount; 0.00)\n\
+Rent, Home, 1095.00, 2026-09-01, yes\nEnergy, Home, 96.40, 2026-09-12, no\nConcert, Fun, 2058.50, 2026-09-27, no\n```\n\n\
+view: bills as list columns item, amount, due filter not paid sum amount plain\n\n\
+```data plan as table plain sum planned, left when left < 0 -> red\n\
+category, planned:number, spent = sum(bills.cleared), left = planned - sum(bills.amount)\nHome, 1480.00\nFun, 150.00\n```\n";
+
+#[test]
+fn figures_read_as_the_client_writes_them() {
+    let (html, diags) = parse(BUDGET, &[]);
+    assert_eq!(diags, [] as [std::string::String; 0]);
+    // Tiles: each total a large figure, with the document's currency (whole pounds where every
+    // value is whole), its words without it.
+    assert!(
+        html.contains("<div class=\"self-stats\"><div class=\"self-stat\"><strong class=\"self-stat-figure\">£1,095</strong><span class=\"self-stat-caption\">spent</span></div>"),
+        "{html}"
+    );
+    assert!(html.contains("<strong class=\"self-stat-figure\">-£1,619.90</strong><span class=\"self-stat-caption\">left</span>"), "{html}");
+    // Cells grouped, with the sign; dates in the reader's short form, with the weekday for `due`.
+    assert!(html.contains("<td class=\"self-num\">£1,095.00</td>"), "{html}");
+    assert!(html.contains("<time datetime=\"2026-09-01\">Tue, 1 Sept 2026</time>"), "{html}");
+    // A group's line says how many and its sum; the totals row says Total.
+    assert!(html.contains("Home <span class=\"self-count\">2 · Amount £1,191.40</span>"), "{html}");
+    assert!(
+        html.contains("<tfoot><tr><td class=\"self-total-label\">Total</td><td class=\"self-num\">£3,249.90</td><td></td><td></td></tr></tfoot>"),
+        "{html}"
+    );
+    // A list's totals as words under it, tidy.
+    assert!(html.contains("<p class=\"self-view-totals\">Amount £2,154.90</p>"), "{html}");
+    // The plain plan: worked-out money in quiet cells, the row over budget in red.
+    assert!(html.contains("<tr class=\"self-look\" style=\"--self-look:#e5484d\"><td>Fun</td>"), "{html}");
+    assert!(html.contains("<td class=\"self-num self-calc\">-£1,908.50</td>"), "{html}");
+    assert!(
+        html.contains("<td class=\"self-total-label\">Total</td><td class=\"self-num\">£1,630</td>"),
+        "{html}"
+    );
+    assert!(!html.contains("sum spent"), "{html}");
 }
 
 #[test]

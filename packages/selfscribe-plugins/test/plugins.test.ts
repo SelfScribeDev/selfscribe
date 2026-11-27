@@ -2,7 +2,7 @@
 // @vitest-environment-options {"settings":{"disableJavaScriptEvaluation":true,"disableIframePageLoading":true}}
 // Client halves: output shape, sanitising, and the D74 policies (embed, html, latex).
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HydrateContext } from "selfscribe/client";
@@ -372,8 +372,10 @@ describe("html (D74)", () => {
     expect(srcdoc(out, { nonce: "n", scripts: false, color: "#000", font: "serif", dark: false })).toContain("<body><p>ok</p></body>");
   });
 
-  it("the desktop CSP allows the measuring script by hash", () => {
-    const conf = JSON.parse(readFileSync("../../apps/desktop/src-tauri/tauri.conf.json", "utf8"));
+  // The desktop app is not in the public repository: there this has nothing to check.
+  const DESKTOP_CONF = "../../apps/desktop/src-tauri/tauri.conf.json";
+  it.skipIf(!existsSync(DESKTOP_CONF))("the desktop CSP allows the measuring script by hash", () => {
+    const conf = JSON.parse(readFileSync(DESKTOP_CONF, "utf8"));
     const hash = `'sha256-${createHash("sha256").update(MEASURE_SCRIPT, "utf8").digest("base64")}'`;
     expect(conf.app.security.csp["script-src"]).toContain(hash);
     expect(conf.app.security.csp["frame-src"]).toBe("https:");

@@ -2,17 +2,19 @@
 // update addresses, the site's redirect and the links to source files all agree with it.
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import { LATEST_JSON, redirects, RELEASES_REPO, SOURCE_URL, UPDATES_URL } from '../src/build/release.ts';
 import { linkPages } from '../src/build/render.ts';
 
 const repo = new URL('../../../', import.meta.url);
-const tauri = JSON.parse(readFileSync(new URL('apps/desktop/src-tauri/tauri.conf.json', repo), 'utf8')) as { plugins: { updater: { endpoints: string[] } } };
+// The desktop app is not in the public repository: there the first test has nothing to check.
+const tauriFile = new URL('apps/desktop/src-tauri/tauri.conf.json', repo);
+const tauri = existsSync(tauriFile) ? (JSON.parse(readFileSync(tauriFile, 'utf8')) as { plugins: { updater: { endpoints: string[] } } }) : null;
 
 describe('releases and updates', () => {
-  test('the desktop app asks the site first, then the latest release on GitHub', () => {
-    assert.deepEqual(tauri.plugins.updater.endpoints, [UPDATES_URL, LATEST_JSON]);
+  test('the desktop app asks the site first, then the latest release on GitHub', { skip: !tauri }, () => {
+    assert.deepEqual(tauri?.plugins.updater.endpoints, [UPDATES_URL, LATEST_JSON]);
     assert.equal(LATEST_JSON, `https://github.com/${RELEASES_REPO}/releases/latest/download/latest.json`);
   });
 

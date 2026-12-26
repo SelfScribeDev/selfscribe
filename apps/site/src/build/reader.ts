@@ -71,6 +71,7 @@ export function readerBody(appUrl: string, examples: readonly ExampleSource[]): 
     '<section class="rd-more" aria-label="More ways to open a document">',
     '<div class="rd-tile"><h2>Open a folder</h2><p>Drop the document together with its pictures and data files, or drop the whole folder. Pictures and <code>.csv</code> tables beside the document show in it.</p></div>',
     '<div class="rd-tile"><h2>Open a link</h2><p>A playground link opens here as a page: put <code>read.html</code> in place of <code>playground.html</code>. In the playground, <strong>Copy reader link</strong> makes one.</p></div>',
+    '<div class="rd-tile"><h2>Open a screenshot</h2><p>A screenshot taken in the app with <strong>Screenshots carry this document</strong> on holds its document. Paste or drop the picture here.</p></div>',
     samples(examples),
     '</section>',
     embedSection(),
@@ -83,12 +84,14 @@ export function readerBody(appUrl: string, examples: readonly ExampleSource[]): 
     '<div class="rd-actions" role="toolbar" aria-label="Document">',
     button('rd-text', 'See its text', 'Show the text the page is drawn from', ' aria-pressed="false"'),
     '<a class="rd-btn" id="rd-edit" href="playground.html" title="Change it in the playground">Edit in the playground</a>',
-    `<a class="rd-btn" id="rd-app" href="${escapeAttr(appUrl)}" title="Open the app, then open the saved file there">Open in the app</a>`,
+    `<a class="rd-btn" id="rd-app" href="${escapeAttr(appUrl)}" title="Open this document in the app" target="_blank" rel="noopener">Open in the app</a>`,
     button('rd-save', 'Save the file', 'Save the text as a file'),
     button('rd-print', 'Print', 'Print the document or save it as a PDF'),
     button('rd-reset', 'Start over', 'Close it and open another'),
     '</div>',
     '</div>',
+    // Messages while a document is open (the start page's line is hidden then).
+    '<p class="rd-status rd-view-status" id="rd-view-status" role="status" aria-live="polite"></p>',
     '</div>',
     // What the page holds back: pictures from the web (until asked), and pictures not dropped.
     '<div class="rd-notes" id="rd-notes" hidden>',

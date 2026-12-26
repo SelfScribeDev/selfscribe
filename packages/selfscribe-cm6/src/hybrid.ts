@@ -242,6 +242,8 @@ export class BlockWidget extends WidgetType {
       if (e.button !== 0) return;
       if (interactive(e.target)) return;
       e.preventDefault();
+      // Ctrl/Cmd on a link follows it: showing the source here would take the link away first.
+      if ((e.ctrlKey || e.metaKey) && (e.target as Element | null)?.closest?.('a[href]')) return;
       const pos = view.posAtDOM(dom);
       view.dispatch({ selection: { anchor: pos } });
       view.focus();

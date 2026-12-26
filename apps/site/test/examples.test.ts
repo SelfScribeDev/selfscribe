@@ -165,7 +165,11 @@ describe('examples page', () => {
     assert.equal([...lesson.matchAll(/<li>/g)].length, budget?.tryThis.length);
     // Backticks in a lesson line are code.
     assert.match(lesson, /<code>Window cleaner, Home, 18\.00, 2026-09-20, no<\/code>/);
-    // The file beside the page has its lines numbered.
-    assert.match(s, /<div class="ex-source" id="source"><figure class="codeblock">[\s\S]*?<pre class="selfhl-pre selfhl-numbered">/);
+    // The file beside the page is in its two parts, the rules and the text, with its lines
+    // numbered on from one part into the next.
+    assert.match(s, /<div class="ex-source" id="source"><figure class="codeblock ex-file">/);
+    assert.match(s, /<section class="ex-part ex-part-rules" id="ex-rules"[^>]*><h2 class="ex-part-head"><span class="ex-part-name" id="ex-rules-name">The rules<\/span><span class="ex-part-what">how every mark looks&nbsp; · &nbsp;lines 1–\d+<\/span><\/h2><pre style="--from: 0" class="selfhl-pre selfhl-numbered">/);
+    const rulesEnd = Number(/how every mark looks&nbsp; · &nbsp;lines 1–(\d+)/.exec(s)?.[1]);
+    assert.match(s, new RegExp(`what you write&nbsp; · &nbsp;lines ${rulesEnd + 1}–\\d+</span></h2><pre style="--from: ${rulesEnd}" class="selfhl-pre selfhl-numbered">`));
   });
 });

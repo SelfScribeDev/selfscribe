@@ -28,8 +28,8 @@ palette
 
 # ---- "\title{…}", "\section{…}", "\emph{…}": LaTeX's commands, defined as ordinary rules ----
 # A backslash in a pattern is written twice.
-line   \\title{_}           -> header.title      { font-family: var(--doc-font-heading); font-size: 2.3em; font-weight: 600; line-height: 1.1; text-align: center; letter-spacing: -0.01em; margin: 0.2em 0 0.25em }  as ms-title
-line   \\author{_}          -> div.author        { text-align: center; font-variant: small-caps; letter-spacing: 0.08em; opacity: 0.7; margin-bottom: 2.2em }  as ms-author
+line   \\title{_}           -> header.title      { font heading  size 2.3em  semibold  line-height 1.1  spaced -0.01em  centre  margin 0.2em 0 0.25em }  as ms-title
+line   \\author{_}          -> div.author        { small-caps  spaced  muted  centre  below 2.2em }  as ms-author
 line   \\section{_}         -> h2                fold 2
 line   \\subsection{_}      -> h3                fold 3
 inline \\emph{_}            -> em
@@ -44,19 +44,20 @@ block  ```data\ _ ... ```   -> data  info=_1  verbatim
 # ---- "\begin{theorem}[name]" ... "\end{theorem}": environments as block rules ----------------
 # Every box shares the class `box`. Each rule sets its colour (--tone) and its word (data-kind);
 # the words in square brackets, when there are some, become data-name and join the label.
-class box          { margin: 1.5em 0; padding: 0.9em 1.3em 0.2em; border-radius: 6px; border-left: 3px solid var(--tone); background: color-mix(in srgb, var(--tone) 8%, transparent) }
-class box::before  { content: attr(data-kind); display: block; margin-bottom: 0.35em; font: 700 0.72em/1.3 var(--doc-font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--tone) }
-class named::before { content: attr(data-kind) "  ·  " attr(data-name) }
+# `text attr(data-kind)` shows the word as the label, and a named box adds its name.
+class box          { callout var(--tone)  round 6px  pad 0.9em 1.3em 0.2em  margin 1.5em 0 }
+class box::before  { block  label var(--tone)  below 0.35em  text attr(data-kind) }
+class named::before { text attr(data-kind) "  ·  " attr(data-name) }
 block  \\begin{theorem}[_] ... \\end{theorem}          -> div.box.named  data-kind=Theorem data-name=_1     { --tone: var(--theorem) }  as ms-theorem-named
 block  \\begin{theorem} ... \\end{theorem}             -> div.box        data-kind=Theorem                  { --tone: var(--theorem) }  as ms-theorem
 block  \\begin{definition}[_] ... \\end{definition}    -> div.box.named  data-kind=Definition data-name=_1  { --tone: var(--definition) }  as ms-definition-named
 block  \\begin{definition} ... \\end{definition}       -> div.box        data-kind=Definition               { --tone: var(--definition) }  as ms-definition
 # A proof starts with "Proof." and ends with a square at the right, as LaTeX's does.
-block  \\begin{proof} ... \\end{proof}                 -> div.proof      { margin: 0.4em 0 1.6em; padding-left: 1.3em; border-left: 1px dashed color-mix(in srgb, currentColor 30%, transparent) }  as ms-proof
-class proof::before  { content: "Proof."; font-style: italic; font-weight: 600 }
-class proof::after   { content: "∎"; display: block; text-align: right; line-height: 1; opacity: 0.7 }
-block  \\begin{remark} ... \\end{remark}               -> aside.remark   { margin: 1.2em 0; font-size: 0.92em; opacity: 0.85 }  as ms-remark
-class remark::before { content: "Remark. "; font-style: italic; font-weight: 600 }
+block  \\begin{proof} ... \\end{proof}                 -> div.proof      { line left dashed ink 30%  pad 0 0 0 1.3em  margin 0.4em 0 1.6em }  as ms-proof
+class proof::before  { text "Proof."  italic  semibold }
+class proof::after   { text "∎"  block  right  line-height 1  muted }
+block  \\begin{remark} ... \\end{remark}               -> aside.remark   { size 0.92em  opacity 0.85  margin 1.2em 0 }  as ms-remark
+class remark::before { text "Remark. "  italic  semibold }
 ~~~
 \title{Infinite series}
 \author{Analysis I · Week 6 · 9 November 2026}

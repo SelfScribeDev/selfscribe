@@ -39,24 +39,22 @@ inline {{_}}                 -> var
 palette
   ink    #1c2230  dark #e6e9f0
   brand  #3b3fb6  dark #a9acff
-  line   color-mix(in srgb, currentColor 14%, transparent)
-  tint   color-mix(in srgb, var(--brand) 7%, transparent)
 
 # ---- The letterhead: "studio Name | Kind of paper", then "address a | b | c" ---------------
-line   studio _              -> div.studio    split "|" span  { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.4em 1em; font: 700 1.35em/1.2 var(--doc-font-heading); letter-spacing: -0.01em; color: var(--ink) }  as stm-studio
-class  studio > span:last-child  { font-size: 0.62em; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--brand) }
-class  studio > span:first-child::before  { content: "◆ "; color: var(--brand) }
-line   address _             -> div.address   split "|" span  { display: flex; flex-wrap: wrap; gap: 0.1em 1.2em; margin: 0.4em 0 2em; padding-bottom: 1.1em; border-bottom: 1px solid var(--line); font: 0.8em/1.5 var(--doc-font-ui); opacity: 0.75 }  as stm-address
+line   studio _              -> div.studio    split "|" span  { row  spread  align baseline  gap 0.4em 1em  font heading  bold  size 1.35em  snug  tight  ink }  as stm-studio
+class  studio > span:last-child  { size 0.62em  semibold  spaced 0.24em  caps  brand }
+class  studio > span:first-child::before  { text "◆ "  brand }
+line   address _             -> div.address   split "|" span  { row  gap 0.1em 1.2em  margin 0.4em 0 2em  pad 0 0 1.1em  line below  font ui  size 0.8em  line-height 1.5  muted }  as stm-address
 
 # ---- ":::: head": who it is for ("::: to") beside what they owe ("::: owed") -------------
-block  :::: head ... ::::    -> div.billto    { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1.2em 2em; margin: 0 0 1.4em }  as stm-billto
-block  ::: to ... :::        -> address.to    { font-style: normal; line-height: 1.5 }  as stm-to
-block  ::: owed ... :::      -> div.owed      { min-width: 14em; padding: 0.9em 1.3em; border-radius: 12px; background: var(--tint); text-align: right; font: 0.85em/1.5 var(--doc-font-ui); color: var(--ink) }  as stm-owed
-class  owed strong           { font-size: 2.3em; line-height: 1.3; letter-spacing: -0.01em; color: var(--brand) }
-line   dated _               -> div.dated     split "|" span  { display: flex; flex-wrap: wrap; gap: 0.2em 2em; margin: 0 0 1.4em; padding: 0.6em 0; border-block: 1px solid var(--line); font: 0.85em/1.4 var(--doc-font-ui); opacity: 0.85 }  as stm-dated
+block  :::: head ... ::::    -> div.billto    { row  spread  align top  gap 1.2em 2em  below 1.4em }  as stm-billto
+block  ::: to ... :::        -> address.to    { upright  line-height 1.5 }  as stm-to
+block  ::: owed ... :::      -> div.owed      { min-width 14em  pad 0.9em 1.3em  round 12px  tint brand 7%  right  font ui  small  line-height 1.5  ink }  as stm-owed
+class  owed strong           { size 2.3em  line-height 1.3  tight  brand }
+line   dated _               -> div.dated     split "|" span  { row  gap 0.2em 2em  margin 0 0 1.4em  pad 0.6em 0  line above below  font ui  small  line-height 1.4  opacity 0.85 }  as stm-dated
 
 # ---- "small ..." the fine print at the foot ------------------------------------------------
-line   small _               -> p.small       { margin-top: 2em; padding-top: 0.8em; border-top: 1px solid var(--line); font-size: 0.8em; opacity: 0.7 }  as stm-small
+line   small _               -> p.small       { above 2em  pad 0.8em 0 0  line above  size 0.8em  muted }  as stm-small
 ~~~
 studio Larkfield Studio | Statement
 address 4 Mill Lane, Hebden Bridge HX7 8AD | hello@larkfield.example | 01422 845 210

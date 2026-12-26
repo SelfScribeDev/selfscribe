@@ -4,6 +4,7 @@
 // alone for a moment with the hero in view, the first tour plays by itself.
 
 import './docs.ts';
+import { onPress } from './press.ts';
 
 type Live = typeof import('./hero-live.ts');
 type Tour = typeof import('./hero-tour.ts');
@@ -63,6 +64,55 @@ function loadTours(): Promise<import('./hero-tour.ts').Tours | null> {
 
 draw(current());
 
+// The demos under the hero, each started when the page nears it (slide.ts, shot.ts, fontbox.ts).
+function near(el: Element | null, then: (el: HTMLElement) => void): void {
+  if (!(el instanceof HTMLElement)) return;
+  const seen = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      then(el);
+    },
+    { rootMargin: '600px' },
+  );
+  seen.observe(el);
+}
+near(document.querySelector('[data-slide]'), (el) => void import('./slide.ts').then((m) => m.startSlide(el)));
+near(document.querySelector('[data-shot]'), (el) => void import('./shot.ts').then((m) => m.startShot(el)));
+
+const fontBox = document.querySelector<HTMLElement>('[data-fontbox]');
+const boxRules = fontBox?.querySelector<HTMLTextAreaElement>('.fontbox-rules');
+const boxText = fontBox?.querySelector<HTMLTextAreaElement>('.fontbox-text');
+const boxNote = fontBox?.querySelector<HTMLElement>('[data-fontbox-note]');
+const boxSave = fontBox?.querySelector<HTMLButtonElement>('[data-fontbox-save]');
+if (fontBox && boxRules && boxText && boxNote && boxSave) {
+  const family = fontBox.dataset['family'] ?? 'Rules';
+  if (fromDisk) {
+    // The engine that makes a new font needs a web server; the box keeps the font it came with.
+    boxRules.readOnly = true;
+  } else {
+    let wait = 0;
+    boxRules.addEventListener('input', () => {
+      clearTimeout(wait);
+      wait = window.setTimeout(() => void import('./fontbox.ts').then((m) => m.refont(boxRules.value, boxText, family, boxNote)), 180);
+    });
+    boxSave.hidden = false;
+    boxSave.addEventListener('click', async () => {
+      const m = await import('./fontbox.ts');
+      const font = await m.makeFont(boxRules.value, boxText.value, family);
+      if ('problem' in font) {
+        boxNote.textContent = font.problem;
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([font.bytes.slice().buffer as ArrayBuffer], { type: 'font/ttf' }));
+      a.download = `${family}.ttf`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+    });
+  }
+}
+
 // A card plays its tour (from disk, shows its page); the arrow keys move between cards.
 for (const t of cards) {
   t.addEventListener('click', () => {
@@ -77,6 +127,8 @@ for (const t of cards) {
     if (!next) return;
     e.preventDefault();
     touched = true;
+    // A tour playing in the panel being left stops: its steps belong to that panel.
+    if (tours) void tours.then((x) => x?.running() && x.handOver());
     select(next.dataset['demo'] ?? '', true);
   });
 }
@@ -85,17 +137,18 @@ if (play && !fromDisk) {
   // With scripts, the tour can be started by hand from the start.
   play.hidden = false;
   if (label) label.textContent = 'Watch the tour';
-  // The first click loads the tours; from then on they handle the button themselves.
-  play.addEventListener(
-    'click',
-    () => {
-      touched = true;
-      void loadTours().then((t) => {
-        if (t && !t.running()) t.play(current()?.dataset['demo'] ?? '');
-      });
-    },
-    { once: true },
-  );
+  // The first click loads the tours; from then on they handle the button themselves. When a
+  // card loaded them already, their own listener has this click too: starting the tour here as
+  // well made theirs see it running and pause it.
+  const first = (): void => {
+    touched = true;
+    play.removeEventListener('click', first);
+    if (tours) return;
+    void loadTours().then((t) => {
+      if (t && !t.running()) t.play(current()?.dataset['demo'] ?? '');
+    });
+  };
+  play.addEventListener('click', first);
 }
 
 async function edit(panel: HTMLElement, focus: boolean): Promise<void> {
@@ -120,23 +173,25 @@ for (const p of panels) {
     }
   };
   // Once it is an editor, keys belong to the editor (Space and Enter included).
+  let unpress = (): void => undefined;
   const go = (): void => {
     touched = true;
     src.removeEventListener('keydown', onKey);
-    src.removeEventListener('pointerdown', go);
+    unpress();
     src.removeAttribute('role');
     src.removeAttribute('aria-label');
     src.removeAttribute('tabindex');
     void edit(p, true);
   };
-  src.addEventListener('pointerdown', go);
+  // A tap or a click, not a swipe that scrolls past the demo (press.ts).
+  unpress = onPress(src, go);
   src.addEventListener('keydown', onKey);
   // A tour makes the text an editor itself: the click-to-edit is no longer needed.
   new MutationObserver((_, obs) => {
     if (!src.classList.contains('is-live')) return;
     obs.disconnect();
     src.removeEventListener('keydown', onKey);
-    src.removeEventListener('pointerdown', go);
+    unpress();
     src.removeAttribute('role');
     src.removeAttribute('aria-label');
     src.removeAttribute('tabindex');

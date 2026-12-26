@@ -128,7 +128,10 @@ const spec: Spec = {
   '.self-hybrid-block h2': { fontSize: '1.35em', fontWeight: '700' },
   '.self-hybrid-block h3': { fontSize: '1.15em', fontWeight: '650' },
   '.self-hybrid-block h4, .self-hybrid-block h5, .self-hybrid-block h6': { fontSize: '1em', fontWeight: '650' },
-  '.self-hybrid-block ul, .self-hybrid-block ol': { margin: '0', paddingLeft: '1.6em' },
+  // Lists indent unless something else says otherwise: inside :where() this weighs one class,
+  // so a document's own list (`{ no-bullets }` on a to-do list) and a plugin's (a poll's
+  // options) keep their own, as they do in preview.
+  ':where(.self-hybrid-block ul), :where(.self-hybrid-block ol)': { margin: '0', paddingLeft: '1.6em' },
   '.self-hybrid-block li': { margin: '0' },
   '.self-hybrid-block li::marker': { color: tok('doc-muted', 'self-muted', 'currentColor') },
   '.self-hybrid-block a': { color: tok('doc-link', 'self-link', '#0b62c4'), textDecorationThickness: '1px', textUnderlineOffset: '2px' },

@@ -15,7 +15,8 @@ palette
   leaf    color-mix(in srgb, var(--moss) 10%, transparent)
 
 # ---- A field note in the margin's colour: ~ Seen from the bridge, 7 April
-line   ~ _  -> p.fieldnote  { color: var(--muted); font-style: italic; border-left: 3px solid var(--moss); padding-left: 0.6em }  as fieldnote
+# `colour muted` is the palette's grey; `muted` on its own is the word that fades a line.
+line   ~ _  -> p.fieldnote  { colour muted  italic  line left 3px moss  pad 0 0 0 0.6em }  as fieldnote
 
 # ---- Notes and tips set apart: ::: tip Title … :::
 block  ::: _ ... :::  -> callout kind=_1

@@ -24,20 +24,18 @@ palette
   ink    #1c2230  dark #e6e9f0
   brand  #3b3fb6  dark #a9acff
   paper  #ffffff  dark #1c2029
-  line   color-mix(in srgb, currentColor 13%, transparent)
-  tint   color-mix(in srgb, var(--brand) 7%, transparent)
 
 # ---- "::: invoice" ... ":::": the sheet that is printed and sent ---------------------------
-block  ::: invoice ... :::   -> article.invoice  { margin: 0 0 2.4em; padding: 2em 2.2em 1.4em; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 48px -32px rgb(0 0 0 / 0.45) }  as inv-sheet
+block  ::: invoice ... :::   -> article.invoice  { background paper  ink  border  round 16px  shadow  pad 2em 2.2em 1.4em  below 2.4em }  as inv-sheet
 
 # ---- Lines of the sheet, each by the word it starts with -------------------------------
 # "studio Name | Invoice": the name on the left, the kind of paper on the right.
-line   studio _              -> div.studio    split "|" span  { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.4em 1em; font: 700 1.35em/1.2 var(--doc-font-heading); letter-spacing: -0.01em }  as inv-studio
-class  studio > span:last-child  { font-size: 0.62em; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--brand) }
-class  studio > span:first-child::before  { content: "◆ "; color: var(--brand) }
-line   address _             -> div.address   split "|" span  { display: flex; flex-wrap: wrap; gap: 0.1em 1.2em; margin: 0.4em 0 1.4em; padding-bottom: 1.1em; border-bottom: 1px solid var(--line); font: 0.8em/1.5 var(--doc-font-ui); opacity: 0.75 }  as inv-address
-line   pay _                 -> p.pay         { margin: 1.2em 0 0.3em; padding: 0.8em 1em; border-radius: 10px; background: var(--tint); font-size: 0.92em }  as inv-pay
-line   thanks _              -> p.thanks      split "|" span  { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2em 1em; margin: 0.8em 0 0; font-size: 0.85em; opacity: 0.7 }  as inv-thanks
+line   studio _              -> div.studio    split "|" span  { row  spread  align baseline  gap 0.4em 1em  font heading  bold  size 1.35em  snug  tight }  as inv-studio
+class  studio > span:last-child  { size 0.62em  semibold  spaced 0.24em  caps  brand }
+class  studio > span:first-child::before  { text "◆ "  brand }
+line   address _             -> div.address   split "|" span  { row  gap 0.1em 1.2em  margin 0.4em 0 1.4em  pad 0 0 1.1em  line below  font ui  size 0.8em  line-height 1.5  muted }  as inv-address
+line   pay _                 -> p.pay         { margin 1.2em 0 0.3em  pad 0.8em 1em  round 10px  tint brand 7%  size 0.92em }  as inv-pay
+line   thanks _              -> p.thanks      split "|" span  { row  spread  gap 0.2em 1em  margin 0.8em 0 0  small  muted }  as inv-thanks
 
 # ---- "```facts" with `across`: the strip of who, which and when --------------------------
 block  ``` facts ... ```     -> facts  verbatim

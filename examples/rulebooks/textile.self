@@ -20,12 +20,13 @@ line   h4. _         -> h4              fold 4
 # ---- p. a paragraph, p(name). a paragraph with a class, bq. a quote, fn1. a footnote -----
 line   p. _          -> p
 line   p(_). _       -> p               class=_1  _2
-class byline  { margin: -0.5em 0 1.8em; font: 0.85em/1.4 var(--doc-font-ui); letter-spacing: 0.02em; opacity: 0.7 }
-class lead    { font-size: 1.18em; line-height: 1.55 }
-line   bq. _         -> blockquote      { margin: 1.4em 0; padding: 0.2em 0 0.2em 1em; border-left: 3px solid var(--accent); font-size: 1.2em; font-style: italic }  as tx-quote
-# The footnote's number goes into an attribute, and the CSS writes it before the note.
-line   fn_. _        -> p.footnote      data-n=_1  _2  { font-size: 0.85em; opacity: 0.8 }  as tx-footnote
-class footnote::before  { content: attr(data-n); margin-right: 0.5em; font-size: 0.8em; vertical-align: 0.4em; color: var(--accent) }
+class byline  { font ui  small  line-height 1.4  spaced 0.02em  muted  margin -0.5em 0 1.8em }
+class lead    { large  line-height 1.55 }
+line   bq. _         -> blockquote      { size 1.2em  italic  line left 3px accent  pad 0.2em 0 0.2em 1em  margin 1.4em 0 }  as tx-quote
+# The footnote's number goes into an attribute, and `text attr(data-n)` writes it before
+# the note, raised a little.
+line   fn_. _        -> p.footnote      data-n=_1  _2  { small  muted }  as tx-footnote
+class footnote::before  { accent  size 0.8em  text attr(data-n)  margin right 0.5em  raise 0.4em }
 
 # ---- Lists: "* " a point, "# " a numbered step ----------------------------------------
 line   * _           -> li              group ul  nest
@@ -46,7 +47,7 @@ inline ??_??         -> cite
 
 # ---- ["words":address] a link; [1] a footnote mark -----------------------------------
 inline ["_":_]       -> a               href=_2  _1
-inline [_]           -> sup.fnref       { font-size: 0.7em; color: var(--accent) }  as tx-fnref
+inline [_]           -> sup.fnref       { size 0.7em  accent }  as tx-fnref
 ~~~
 h1. A week of dialling in espresso
 

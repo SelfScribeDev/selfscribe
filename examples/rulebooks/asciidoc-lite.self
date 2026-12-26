@@ -35,24 +35,25 @@ inline https://_[_]  -> a               href="https://_1"  _2
 
 # ---- Lists: "* " for a point, "** " for a point under it, ". " for a numbered step -----
 line   * _           -> li              group ul  nest
-line   ** _          -> li.sub          group ul  nest  { margin-left: 1.4em }  as ad-sub
+line   ** _          -> li.sub          group ul  nest  { indent 1.4em }  as ad-sub
 line   . _           -> li              group ol  nest
 
 # ---- ''' on its own line: a rule across the page ---------------------------------------
 line   '''           -> hr
 
 # ---- .Title (no space) above a block: its caption ---------------------------------------
-line   ._            -> div.block-title { font-weight: 600; font-style: italic; margin: 1.2em 0 0.35em; opacity: 0.85 }  as ad-block-title
+line   ._            -> div.block-title { semibold  italic  opacity 0.85  margin 1.2em 0 0.35em }  as ad-block-title
 
 # ---- Between two ---- lines: a listing; between two ____ lines: a quote ----------------
-block  ---- ... ---- -> pre             verbatim  { border-radius: 8px; border: 1px solid color-mix(in srgb, currentColor 10%, transparent) }  as ad-listing
-block  \_\_\_\_ ... \_\_\_\_  -> blockquote  { font-size: 1.15em; font-style: italic; border-left-color: var(--section) }  as ad-quote
+block  ---- ... ---- -> pre             verbatim  { border  round 8px }  as ad-listing
+# The quote keeps the page's line on its left, only in the section colour.
+block  \_\_\_\_ ... \_\_\_\_  -> blockquote  { large  italic; border-left-color: var(--section) }  as ad-quote
 
 # ---- NOTE: TIP: IMPORTANT: WARNING: CAUTION: at the start of a line: a labelled box -----
-# One look for every box; each kind sets its colour and its label, which the CSS draws
-# in a column on the left.
-class admonition  { position: relative; margin: 1.2em 0; padding: 0.7em 1em 0.7em 7.4em; border-radius: 8px; background: color-mix(in srgb, var(--kind) 8%, transparent) }
-class admonition::before  { content: var(--label); position: absolute; left: 0; top: 0.7em; bottom: 0.7em; width: 6.4em; display: flex; align-items: center; justify-content: center; border-right: 2px solid color-mix(in srgb, var(--kind) 45%, transparent); font-family: var(--doc-font-ui); font-weight: 700; font-variant-caps: all-small-caps; letter-spacing: 0.08em; color: var(--kind) }
+# One look for every box; each kind sets its colour and its label. The label is drawn in a
+# column on the left, its words in the middle; the column's place and height are CSS.
+class admonition  { tint var(--kind) 8%  round 8px  pad 0.7em 1em 0.7em 7.4em  margin 1.2em 0; position: relative }
+class admonition::before  { colour var(--kind)  font ui  bold  spaced  row  pack middle  width 6.4em  line right 2px var(--kind) 45%  text var(--label); font-variant-caps: all-small-caps; position: absolute; left: 0; top: 0.7em; bottom: 0.7em }
 line   NOTE: _       -> div.admonition.note       { --kind: var(--note); --label: "Note" }  as ad-note
 line   TIP: _        -> div.admonition.tip        { --kind: var(--tip); --label: "Tip" }  as ad-tip
 line   IMPORTANT: _  -> div.admonition.important  { --kind: var(--important); --label: "Important" }  as ad-important

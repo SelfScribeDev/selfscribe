@@ -18,15 +18,20 @@ palette
   spine  #1f1336
 
 # ---- "next …" under the title: when the club meets, in a quiet coloured line -------------
-line   next _              -> p.bc-next  { font: 600 0.95em/1.5 var(--doc-font-ui); color: var(--plum); margin: -0.5em 0 1.4em }  as bc-next
+line   next _              -> p.bc-next  { plum  font ui  semibold  size 0.95em  line-height 1.5  margin -0.5em 0 1.4em }  as bc-next
 
 # ---- "now label | title | author | note | when": the book we are reading, as its cover ---
-line   now _               -> div.bc-now  split "|" span.bc-part  { display: grid; grid-template-columns: 1fr auto; column-gap: 2em; row-gap: 0.3em; align-items: center; margin: 0 0 2em; padding: 1.4em 1.8em 1.5em 2.2em; border-radius: 4px 14px 14px 4px; color: #fff; background: linear-gradient(135deg, var(--cover), var(--spine)); box-shadow: inset 12px 0 0 rgba(0, 0, 0, 0.25), 0 10px 24px rgba(20, 10, 40, 0.25) }  as bc-now
-class bc-part:first-child  { font: 700 0.7em/1.4 var(--doc-font-ui); letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.7 }
-class bc-part:nth-child(2)  { font: 600 2.3em/1.1 Georgia, "Times New Roman", serif; letter-spacing: -0.01em }
-class bc-part:nth-child(3)  { font: italic 1.1em/1.4 Georgia, "Times New Roman", serif; opacity: 0.85; margin-bottom: 0.6em }
-class bc-part:nth-child(4)  { font-size: 0.92em; opacity: 0.85 }
-class bc-part:last-child  { grid-column: 2; grid-row: 1 / span 4; font: 600 1.15em/1.4 var(--doc-font-ui) }
+# White on a diagonal gradient; the darker spine on the left and the shadow under the
+# cover are one box-shadow, which is CSS, after the words.
+line   now _               -> div.bc-now  split "|" span.bc-part  { grid fit 17em  gap 0.3em 2em  align middle  white  on cover to spine diagonal  round 4px 14px 14px 4px  pad 1.4em 1.8em 1.5em 2.2em  margin 0 0 2em; box-shadow: inset 12px 0 0 rgba(0, 0, 0, 0.25), 0 10px 24px rgba(20, 10, 40, 0.25); grid-auto-flow: dense }  as bc-now
+class bc-part  { grid-column: 1 }
+class bc-part:first-child  { label  spaced 0.18em  line-height 1.4  muted }
+class bc-part:nth-child(2)  { font "Georgia" "Times New Roman" serif  semibold  size 2.3em  line-height 1.1  spaced -0.01em }
+class bc-part:nth-child(3)  { font "Georgia" "Times New Roman" serif  italic  size 1.1em  line-height 1.4  opacity 0.85  below 0.6em }
+class bc-part:nth-child(4)  { size 0.92em  opacity 0.85 }
+# The date sits in the last column, beside the four lines before it; on a phone there is
+# only one column, and it comes after them.
+class bc-part:last-child  { font ui  semibold  large  line-height 1.4; grid-column: -2; grid-row: span 4 }
 
 # ---- "```events": one meeting per line, a date, a time, a title and "@ place" -----------
 block  ``` events ... ```  -> events  verbatim
@@ -39,7 +44,7 @@ inline ((_))               -> until   verbatim
 
 next A book club of six. First Thursdays at 19:30, in someone's front room or the back of the Bell.
 
-now Reading now | Piranesi | Susanna Clarke | Ana's pick for the dark evenings · 245 pages | ((2026-12-03 We meet at Ana's))
+now Reading now | Piranesi | Susanna Clarke | Ana's pick for the dark evenings · 245 pages | ((2026-12-03 At Ana's))
 
 view: books as board by status columns title, author, score, picked sort score desc tone genre plain
 

@@ -7,6 +7,7 @@
 @font-face { font-family: 'Newsreader Variable'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('fonts/newsreader-normal.woff2') format('woff2'); }
 @font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/plex-mono-400.woff2') format('woff2'); }
 @font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/plex-mono-600.woff2') format('woff2'); }
+@font-face { font-family: 'Rules Font'; font-display: swap; src: url('fonts/rules-font.woff') format('woff'); }
 @font-face { font-family: 'Instrument Sans Variable'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('fonts/instrument-sans.woff2') format('woff2'); }
 
 /* ---- tokens, light (every token defined here first) ----------------------------------- */
@@ -207,6 +208,30 @@ a { color: var(--link); }
   .topbar [data-fold="2"] { display: none; }
 }
 
+/* The menu of a page with no page list (theme.ts `quickMenu`): the sections, under the button. */
+.quick-menu {
+  position: fixed;
+  top: var(--topbar);
+  right: 8px;
+  z-index: 30;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  width: min(280px, calc(100vw - 16px));
+  max-height: calc(100dvh - var(--topbar) - 16px);
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+body.menu-open .quick-menu { display: flex; }
+.quick-menu a { padding: 10px 12px; border-radius: 8px; color: var(--fg); font: 500 15px/1.3 var(--ui); text-decoration: none; }
+.quick-menu a:hover,
+.quick-menu a:focus-visible { background: var(--code-inline-bg); }
+.quick-menu a[aria-current="page"] { color: var(--accent); }
+
 /* ---- documentation layout ------------------------------------------------------------ */
 
 .layout {
@@ -400,7 +425,7 @@ a { color: var(--link); }
 .self-doc .dl-list { list-style: none; margin: 0; padding: 0; font-size: 14px; }
 .self-doc .dl-list li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid var(--border); margin: 0; }
 .dl-size { color: var(--muted); font-variant-numeric: tabular-nums; }
-.dl-missing { opacity: 0.45; }
+.self-doc .dl-list li[hidden] { display: none; }
 
 /* Heading anchors. */
 .h-wrap { position: relative; }
@@ -546,7 +571,8 @@ a { color: var(--link); }
 
 /* ---- playground ---------------------------------------------------------------------- */
 
-body.app { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+/* 100dvh: on a phone 100vh reaches under the browser's own bar, out of reach. */
+body.app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 .pg { flex: 1; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .pg-toolbar {
   display: flex;
@@ -590,17 +616,13 @@ a.btn { display: inline-block; text-decoration: none; }
 
 .pg-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
 .pg[data-mode="source"] .pg-main,
-.pg[data-mode="hybrid"] .pg-main,
 .pg[data-mode="preview"] .pg-main { grid-template-columns: minmax(0, 1fr); }
 .pg[data-mode="source"] .pg-right,
-.pg[data-mode="hybrid"] .pg-right,
 .pg[data-mode="preview"] .pg-editor { display: none; }
 .pg-editor { position: relative; min-height: 0; border-right: 1px solid var(--border); }
 .pg-editor-host { position: absolute; inset: 0; }
 .pg-editor-host .cm-editor { height: 100%; }
 .pg-editor-host .cm-editor .cm-content { padding-bottom: 30vh; }
-.pg[data-mode="hybrid"] .pg-editor-host .cm-content,
-.pg[data-mode="source"] .pg-editor-host .cm-content { max-width: 920px; }
 .pg-right { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .tabs { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
 .tabs button {
@@ -631,8 +653,7 @@ a.btn { display: inline-block; text-decoration: none; }
   .pg-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
   .pg-editor { border-right: 0; border-bottom: 1px solid var(--border); }
   .pg[data-mode="preview"] .pg-main,
-  .pg[data-mode="source"] .pg-main,
-  .pg[data-mode="hybrid"] .pg-main { grid-template-rows: minmax(0, 1fr); }
+  .pg[data-mode="source"] .pg-main { grid-template-rows: minmax(0, 1fr); }
 }
 
 /* ---- dictionary page (v1.2 track H) ---------------------------------------------------- */

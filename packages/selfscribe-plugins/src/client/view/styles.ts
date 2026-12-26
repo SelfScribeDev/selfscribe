@@ -220,8 +220,8 @@ export const VIEW_CSS = `
 .selfp-view .v-tag[aria-pressed="true"] span{color:inherit;opacity:.8}
 .selfp-view .v-tag:focus-visible{outline:2px solid var(--v-accent);outline-offset:1px}
 .selfp-view .v-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.selfp-view .v-stat{display:flex;flex-direction:column;gap:2px;min-width:0;padding:14px 16px;border:1px solid var(--v-border);border-radius:calc(var(--v-radius) + 4px);background:var(--v-bg)}
-.selfp-view .v-stat-figure{font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.selfp-view .v-stat{container-type:inline-size;display:flex;flex-direction:column;gap:2px;min-width:0;padding:14px 16px;border:1px solid var(--v-border);border-radius:calc(var(--v-radius) + 4px);background:var(--v-bg)}
+.selfp-view .v-stat-figure{font-size:28px;font-size:clamp(15px,calc(100cqi / (var(--v-n,1) * .6)),28px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .selfp-view .v-stat-caption{color:var(--v-muted);font-size:12.5px}
 .selfp-view .v-stat.has-ring{position:relative;padding-right:68px}
 .selfp-view .v-stat-ring{position:absolute;top:50%;right:14px;width:44px;height:44px;margin-top:-22px;transform:rotate(-90deg)}

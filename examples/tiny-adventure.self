@@ -19,26 +19,26 @@ palette
   deep   #0e1427  dark #0a0f1e
   moon   #f4efe0
   brass  #9a5b12  dark #f0b862
-  glow   color-mix(in srgb, var(--brass) 15%, transparent)
 
 # ---- "+++" … "+++": the cover, with a kicker "~ …" and the game's name "= …" --------------
-block  +++ ... +++      -> header.cover   { padding: 1.7em 1.9em 1.5em; margin-bottom: 1.4em; border-radius: 18px; background: linear-gradient(150deg, var(--night), var(--deep)); color: var(--moon); line-height: 1.55 }  as ad-cover
-line   ~ _              -> div.kicker     { font: 700 0.7em/1 var(--doc-font-ui); letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.7 }  as ad-kicker
-line   = _              -> div.game-name  { font: 600 2.6em/1.05 var(--doc-font-heading, Georgia, serif); letter-spacing: -0.02em; margin: 0.3em 0 0.35em }  as ad-name
+# `on night to deep diagonal`: a gradient from night to deep, corner to corner.
+block  +++ ... +++      -> header.cover   { on night to deep diagonal  moon  pad 1.7em 1.9em 1.5em  below 1.4em  round 18px  line-height 1.55 }  as ad-cover
+line   ~ _              -> div.kicker     { label  spaced 0.22em  muted }  as ad-kicker
+line   = _              -> div.game-name  { font heading  semibold  size 2.6em  line-height 1.05  tight  margin 0.3em 0 0.35em }  as ad-name
 
 # ---- Rooms: "@ name: Title" is a place, [[name|what you do]] takes you there ------------
 # id=_1 makes the name the heading's id, and href="#_1" in the link jumps to that id.
-line   @ _: _           -> h2.room        id=_1 _2  fold 2  { padding-top: 1.1em; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent) }  as ad-room
-inline [[_|_]]          -> a.choice       href="#_1" _2  { display: inline-block; margin: 0.25em 0.35em 0.25em 0; padding: 0.4em 1em; border-radius: 999px; border: 1.5px solid var(--brass); background: var(--glow); color: var(--brass); text-decoration: none; font: 600 0.88em/1.3 var(--doc-font-ui) }  as ad-choice
+line   @ _: _           -> h2.room        id=_1 _2  fold 2  { pad 1.1em 0 0  line above }  as ad-room
+inline [[_|_]]          -> a.choice       href="#_1" _2  { chip brass  border 1.5px brass  pad 0.4em 1em  margin 0.25em 0.35em 0.25em 0  no-underline  font ui  semibold  line-height 1.3 }  as ad-choice
 # "> …" holds a room's choices. It takes the place of Markdown's quote, since a later rule wins.
-line   > _              -> p.choices      { margin: 0.9em 0 0.4em }  as ad-choices
+line   > _              -> p.choices      { margin 0.9em 0 0.4em }  as ad-choices
 # The page colours its links; a choice keeps the brass instead.
-class choices a  { color: var(--brass) }
+class choices a  { brass }
 
 # ---- Things that happen: "* event *" lines, {things} you find, and THE END ---------------
-line   * _ *            -> p.event        { font-style: italic; opacity: 0.75; text-align: center; margin: 1.2em 0 }  as ad-event
-inline {_}              -> span.item      { font: 600 0.84em/1 var(--doc-font-ui); padding: 0.25em 0.55em; border-radius: 6px; background: var(--glow); color: var(--brass) }  as ad-item
-line   THE END          -> p.end          { text-align: center; font: 600 1.5em/1 var(--doc-font-heading, Georgia, serif); letter-spacing: 0.32em; margin: 1.4em 0 1em }  as ad-end
+line   * _ *            -> p.event        { italic  muted  centre  margin 1.2em 0 }  as ad-event
+inline {_}              -> span.item      { brass  tint brass 15%  round 6px  pad 0.25em 0.55em  font ui  semibold  small }  as ad-item
+line   THE END          -> p.end          { centre  font heading  semibold  size 1.5em  line-height 1  spaced 0.32em  margin 1.4em 0 1em }  as ad-end
 
 # ---- Chance: [roll 1d6] is a die to click, a ```pick block chooses one line for you -------
 inline [roll _]         -> dice           verbatim

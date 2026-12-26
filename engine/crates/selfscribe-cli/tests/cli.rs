@@ -23,7 +23,11 @@ fn run_in(cwd: &Path, args: &[&str], stdin: &[u8]) -> Output {
         .spawn()
         .expect("spawn self");
     let mut input = child.stdin.take().unwrap();
-    input.write_all(stdin).unwrap();
+    // A run that stops before reading its input (a usage error) may close the pipe before
+    // this writes: that is not the test's failure (found on CI, 28 Nov 2026).
+    if let Err(e) = input.write_all(stdin) {
+        assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "writing to self's stdin: {e}");
+    }
     drop(input);
     child.wait_with_output().unwrap()
 }

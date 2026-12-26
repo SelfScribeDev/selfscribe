@@ -20,6 +20,8 @@ records what they taught so nobody has to read them.
 3. **Style shorthand nobody can read.** `=^ # s1.8em bold cEC4899 mb-2 hide`.
    Tailwind-like tokens looked compact and were unreadable a week later.
    **Rule: style is plain CSS in braces. Structure (the target) and style are separate.**
+   Since D275 the braces also take whole English words with a fixed meaning (`bold`,
+   `pill`, `on warm`, `line below`), which read a year later. Abbreviations stay out.
 
 4. **Structure written as raw HTML strings.** `-> <li>*</li>` mixed template markup,
    capture slots and output. Escaping, nesting and grouping became guesswork.

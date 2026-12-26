@@ -151,6 +151,9 @@ async function show(text) {
 }
 ```
 
+Where a page cannot start a worker (one opened from the disk), `createInline({ wasm })` from
+`selfscribe/inline` answers the same calls on the page's own thread, from the engine's bytes.
+
 To see it all work in a browser, run the demo in
 [`packages/selfscribe/demo`](../packages/selfscribe/demo). It shows the engine, plugins, maths
 and a form. After building, run `node packages/selfscribe/demo/serve.mjs` and open the address
@@ -298,6 +301,7 @@ pnpm --filter "./packages/**" build
 pnpm --dir packages/selfscribe pack --pack-destination ../../dist-out
 pnpm --dir packages/selfscribe-plugins pack --pack-destination ../../dist-out
 pnpm --dir packages/selfscribe-cm6 pack --pack-destination ../../dist-out
+pnpm --dir packages/selfscribe-font pack --pack-destination ../../dist-out
 ```
 
 Then install them in your project. The version in the file names may differ:
@@ -310,6 +314,7 @@ npm install ../Selfscribe/dist-out/selfscribe-0.1.0.tgz ../Selfscribe/dist-out/s
 - `selfscribe-plugins` adds charts, diagrams, maths and data views. Skip it if you only need
   text.
 - `selfscribe-cm6` is the editor half, for CodeMirror 6.
+- `selfscribe-font` makes a colour font from a document's rules.
 
 Pack them rather than linking the folders. Packing turns the repository's links between
 packages into normal dependencies, and a plain `file:` link would not. They are ES modules

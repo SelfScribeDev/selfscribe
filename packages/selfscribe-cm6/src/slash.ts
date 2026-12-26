@@ -143,6 +143,8 @@ function glyphOf(elems: PatElem[]): string {
     else break;
   }
   g = g.trim();
+  // A mark that is a word (`view:`, `kicker`) does not fit a tile: its first letter does.
+  if (/^\p{L}{4,}/u.test(g)) return [...g][0] as string;
   if ([...g].length > 4) g = g.replace(/\s+/g, '');
   return [...g].length > 4 ? [...g].slice(0, 4).join('') : g;
 }

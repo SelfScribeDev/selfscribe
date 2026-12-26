@@ -14,8 +14,8 @@ line   ### _         -> h3
 
 # ---- "=> address words": a link on a line of its own ------------------------------------
 # With words after the address they are the link's text; with none, the address is.
-class gem-link  { display: block; width: fit-content; margin: 0.3em 0; text-decoration: none }
-class gem-link::before  { content: "⇒"; display: inline-block; width: 1.6em; opacity: 0.55 }
+class gem-link  { block  margin 0.3em 0  no-underline; width: fit-content }
+class gem-link::before  { text "⇒"  inline  width 1.6em  faint }
 line   => _ _        -> a.gem-link      href=_1  _2  as gem-link
 line   => _          -> a.gem-link      href=_1  _1  as gem-link-bare
 
@@ -25,7 +25,7 @@ line   > _           -> p               group blockquote
 
 # ---- Between two ``` lines: text shown exactly as typed, spaces and all -----------------
 # The words after the opening ``` describe it for screen readers; the rule leaves them out.
-block  ``` _ ... ``` -> pre             verbatim  { --doc-code-fg: currentColor; font-family: var(--doc-font-mono); line-height: 1.35 }  as gem-pre
+block  ``` _ ... ``` -> pre             verbatim  { mono  line-height 1.35; --doc-code-fg: currentColor }  as gem-pre
 ~~~
 ``` A radio, drawn in text
  .----------------------------------.

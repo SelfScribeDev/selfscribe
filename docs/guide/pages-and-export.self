@@ -51,6 +51,8 @@ To change the header and footer, choose **File › Export…**, then PDF, then
 | Format | What you get |
 |---|---|
 | Web page | One `.html` file with its look, fonts and pictures inside. It opens in any browser, offline. |
+| Editor | One `.html` file people can write in and save, with your rules working. See below. |
+| Text box | A script that puts this editor in a form on your own web page. |
 | Website | A folder or workbook as linked pages in a `.zip`, with contents and search. |
 | PDF | The printed pages. |
 | Word | Headings, lists, tables, pictures, footnotes and equations, on the document's paper. |
@@ -71,6 +73,56 @@ set description Where to eat, sleep and swim on the island.
 set cover pictures/harbour.jpg
 set date 2026-10-28
 ```
+
+## Send a copy people can write in
+
+**File › Share › A copy they can write in…** makes one `.html` file that holds the document and
+its editor. Whoever gets it opens it in a browser, changes the text, moves the sliders, ticks the
+boxes, and saves. They need no app, no account and no connection.
+
+When they send their copy back, drop it on Selfscribe. It shows each thing they changed, and
+takes the ones you leave ticked into your document. What you changed meanwhile stays. Where you
+both changed the same line, yours stays unless you pick theirs. Undo puts it all back.
+
+- **The rules** are hidden in the file and cannot be changed, unless you tick **Let people see and
+  change the rules**. They are still in the file, so do not put secrets in them.
+- **Several copies** can be dropped together. They come one after another.
+
+## Put the editor on your own web page
+
+Choose **Text box** in **File › Export…** and save the script. The dialog shows the two lines
+your page needs. The box colours and draws your marks as people type, and the form sends the
+plain text.
+
+## Send it as a screenshot
+
+Turn on **View › Screenshots carry this document**, and a screenshot of the page is also its
+file. The page looks the same: its colours move by a step or two in 255, and those steps hold
+the whole text. Paste or drop the picture into Selfscribe and the document opens.
+**File › Open the document in a screenshot…** does the same.
+
+- **What it carries:** everything in the text, hidden lines and rules too. Send it only to
+  people who may read all of it. The status bar shows while it is on.
+- **Part of the page** is often enough. When it is not, add another screenshot, taken after
+  scrolling a little.
+- **Send the picture as a file.** Many chat apps make pictures into JPEGs. A good JPEG keeps a
+  short document, and a strongly compressed one keeps nothing. A photo of the screen does not
+  work.
+
+## Take your rules along as a font
+
+**File › Export › A font from its rules (.ttf)…** turns the document's rules into a font. Install
+it and choose it in another program, and your marks are coloured there as you type them, with
+no plugin. The dialog shows it at work in a plain text box, where you can try it.
+
+- **Letters:** all of one width, or a book's.
+- **Marks:** as typed, quiet, or hidden.
+- **Works in:** programs that draw colour fonts, such as web browsers. Others show the same
+  letters in one colour.
+
+A font sees one line at a time, so what is written between two fences stays ordinary text. A
+sum or a chart stays the text it is written as. **Copy the CSS** gives what a web page needs to
+use it.
 
 ## Lock a web page with a passphrase
 

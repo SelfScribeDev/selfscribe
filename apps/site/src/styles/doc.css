@@ -25,7 +25,11 @@
   font-weight: 650;
   letter-spacing: -0.01em;
 }
-.self-doc h1 { font-size: 2.1em; margin: 0 0 0.7em; }
+/* A title has room above it, as in the app (styles.css: 1.6em), so a line a document puts above
+   its title and pulls in with a negative margin (a kicker, a date) sits above it here too. The
+   first thing on a page has none. */
+.self-doc h1 { font-size: 2.1em; margin: var(--doc-heading-gap, 1.6em) 0 0.7em; }
+.self-doc > h1:first-child { margin-top: 0; }
 .self-doc h2 {
   font-size: 1.5em;
   margin: var(--doc-heading-gap, 2.2em) 0 0.7em;
@@ -197,6 +201,11 @@
 }
 .guide-demo-out .preview-host { flex: 1; padding: 14px 18px 16px; }
 .guide-demo-stacked { grid-template-columns: minmax(0, 1fr); }
+/* "Try it" draws its own page beside its editor: the one built with the site would stand still
+   next to it, so it goes, and the demo takes the whole width. */
+.guide-demo:has(> .codeblock.is-live) { grid-template-columns: minmax(0, 1fr); }
+.guide-demo:has(> .codeblock.is-live) > .guide-demo-out { display: none; }
+.self-doc .guide-demo > .codeblock.is-live { border-right: 0; }
 .self-doc .guide-demo-stacked .codeblock { border-right: 0; border-bottom: 1px solid var(--border, #d8dde3); }
 /* Boards and tables need room: on wide screens they take the margin beside the column, which
    the guide's pages (no footnotes) leave empty. */

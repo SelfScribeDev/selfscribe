@@ -61,10 +61,10 @@ test('playground renders a template, updates on typing, switches modes and shows
   await page.getByRole('button', { name: 'Preview', exact: true }).click();
   await expect(page.locator('.pg-editor')).toBeHidden();
   await expect(preview).toBeVisible();
-  await page.getByRole('button', { name: 'Hybrid', exact: true }).click();
+  await page.getByRole('button', { name: 'Source', exact: true }).click();
   await expect(page.locator('.pg-right')).toBeHidden();
   await page.locator('#pg-template').selectOption('markdown');
-  await expect(page.locator('.pg-editor .self-hybrid-block h1')).toHaveText('Release notes');
+  await expect(page.locator('.pg-editor .cm-content')).toContainText('# Release notes');
   await page.getByRole('button', { name: 'Split', exact: true }).click();
   await expect(page.locator('.pg-editor')).toBeVisible();
   await expect(preview).toBeVisible();
@@ -234,7 +234,8 @@ test('examples: a gallery of every document, and a page for each, hydrated with 
   await expect.poll(() => design.evaluate((el) => el.shadowRoot?.querySelector('pre.mermaid svg, .mermaid svg') !== null), { timeout: 20_000 }).toBe(true);
   // Each example's whole file is beside it, rules block and all.
   await page.goto('example-recipe.html');
-  await expect(page.locator('.ex-source pre code')).toContainText('~~~ selfscribe');
+  await expect(page.locator('.ex-source pre code').first()).toContainText('~~~ selfscribe');
+  await expect(page.locator('.ex-source pre code').last()).toContainText('+++ card');
   expect(errors).toEqual([]);
 });
 
@@ -335,4 +336,78 @@ test('the front page: the hero plays its tours, and editing one redraws its page
   // The gallery's cards open each example's own page.
   await expect(page.locator('.ex-card a.ex-card-open').first()).toHaveAttribute('href', /^example-[a-z-]+\.html$/);
   expect(errors).toEqual([]);
+});
+
+test('the front page: words slide from the text to the page', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('index.html');
+  const demo = page.locator('[data-slide]');
+  await demo.scrollIntoViewIfNeeded();
+  const slider = demo.locator('input[type=range]');
+  await expect(slider).toBeVisible();
+  // At the start the text itself is there, to select.
+  await expect(demo.locator('.slide-text')).toHaveCSS('opacity', '1');
+  await slider.fill('500');
+  await expect(demo.locator('.slide-words')).toHaveCSS('visibility', 'visible');
+  expect(await demo.locator('.slide-words > span', { hasText: /^soup$/ }).count()).toBe(2);
+  // At the end the page itself is there, with its own colours.
+  await slider.fill('1000');
+  await expect(demo.locator('.slide-words')).toHaveCSS('visibility', 'hidden');
+  await expect(demo.locator('.slide-page p.warn')).toHaveCSS('background-color', 'rgb(194, 65, 12)');
+  await expect(demo.getByRole('button')).toHaveText('Back');
+});
+
+test('a screenshot of the front page card opens as its document, there and in the reader', async ({ page }) => {
+  await page.goto('index.html');
+  const demo = page.locator('[data-shot]');
+  await demo.scrollIntoViewIfNeeded();
+  await expect(demo.locator('canvas[data-drawn]')).toBeVisible();
+  const picture = (await demo.locator('[data-shot-card]').screenshot()).toString('base64');
+  const paste = (b64: string) =>
+    page.evaluate(async (s) => {
+      const data = new DataTransfer();
+      data.items.add(new File([await (await fetch(`data:image/png;base64,${s}`)).blob()], 'screenshot.png', { type: 'image/png' }));
+      document.body.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }));
+    }, b64);
+  await paste(picture);
+  const source = (await page.locator('[data-shot-source]').textContent()) ?? '';
+  expect(source).toContain('This line is hidden on the page');
+  await expect(demo.locator('[data-shot-text]')).toHaveText(source, { useInnerText: false });
+  await expect(demo.locator('[data-shot-more] a')).toHaveAttribute('href', /^playground\.html#.{40,}/);
+  await page.goto('read.html');
+  await paste(picture);
+  await expect(page.locator('#rd-view')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('main')).toContainText('Lemon and thyme cake');
+});
+
+test('the front page: the text box takes a font made from the rules beside it', async ({ page }) => {
+  await page.goto('index.html');
+  const demo = page.locator('[data-fontbox]');
+  await demo.scrollIntoViewIfNeeded();
+  const box = demo.locator('.fontbox-text');
+  await expect(box).toHaveCSS('font-family', /Rules Font/);
+  const rules = demo.locator('.fontbox-rules');
+  await rules.fill('word  soup  -> b  { #0000ff bold }');
+  await expect(demo.locator('[data-fontbox-note]')).toHaveText(/^A new font, made here in/);
+  await expect(box).toHaveCSS('font-family', /Fish soup \d+/);
+  // A mistake says so, and the box keeps its font.
+  await rules.fill('sentence  soup  -> b');
+  await expect(demo.locator('[data-fontbox-note]')).toHaveText(/^Line 1: /);
+  await expect(box).toHaveCSS('font-family', /Fish soup \d+/);
+  await rules.fill('word  soup  -> b  { #0000ff bold }');
+  const [saved] = await Promise.all([page.waitForEvent('download'), demo.locator('[data-fontbox-save]').click()]);
+  expect(saved.suggestedFilename()).toBe('Fish soup.ttf');
+});
+
+test('the download page: a file the latest release lacks comes from the one before, and says so', async ({ page }) => {
+  const file = (name: string) => ({ name, size: 5 * 1024 * 1024, browser_download_url: `https://example.test/${name}` });
+  const latest = { tag_name: 'v2.0.0', name: 'Selfscribe v2.0.0', published_at: null, html_url: 'https://example.test/', draft: false, prerelease: false, assets: [file('Selfscribe_2.0.0_x64-setup.exe')] };
+  const before = { ...latest, tag_name: 'v1.9.0', assets: [file('Selfscribe-1.9.0-android.apk')] };
+  await page.route('https://api.github.com/**', (r) => r.fulfill({ json: r.request().url().includes('per_page') ? [latest, before] : latest }));
+  await page.goto('download.html');
+  await expect(page.locator('li[data-kind=setup] .dl-size')).toHaveText('5.0 MB');
+  await expect(page.locator('li[data-kind=apk] .dl-size')).toHaveText('v1.9.0 · 5.0 MB');
+  await expect(page.locator('li[data-kind=apk] a')).toHaveAttribute('href', 'https://example.test/Selfscribe-1.9.0-android.apk');
+  // Nothing has it: the link goes.
+  await expect(page.locator('li[data-kind=rpm]')).toBeHidden();
 });

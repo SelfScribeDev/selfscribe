@@ -15,43 +15,43 @@ set title Forum post
 palette
   forum  #b4530f  dark #ff9a57
   ok     #2b8a3e  dark #51cf66
-  line   color-mix(in srgb, currentColor 12%, transparent)
-  tint   color-mix(in srgb, var(--forum) 7%, transparent)
 
 # ---- Forum chrome: the trail of forums, the thread title, its tags ------------------------
 # "split" cuts the line at each > and puts every part in its own span.
-line   [crumbs]_[/crumbs]     -> nav.crumbs      split ">" span  { display: flex; gap: 0.5em; font: 0.78em/1 var(--doc-font-ui); opacity: 0.65; margin-bottom: 0.7em }  as bb-crumbs
-line   [title]_[/title]       -> div.thread      { font: 700 1.75em/1.2 var(--doc-font-ui); letter-spacing: -0.02em; margin-bottom: 0.5em }  as bb-thread
+line   [crumbs]_[/crumbs]     -> nav.crumbs      split ">" span  { row  font ui  size 0.78em  line-height 1  muted  below 0.7em }  as bb-crumbs
+line   [title]_[/title]       -> div.thread      { font ui  bold  size 1.75em  snug  tight  below 0.5em }  as bb-thread
 # "[solved]" anywhere: a green badge the forum gives a question that got its answer.
 # The tag has no words of its own, so the badge's word is drawn in front of it.
-inline [solved]               -> span.solved     { font: 700 0.42em/1 var(--doc-font-ui); letter-spacing: 0.1em; text-transform: uppercase; vertical-align: 0.5em; margin-left: 0.6em; padding: 0.5em 0.8em; border-radius: 999px; background: var(--ok); color: var(--on-ok) }  as bb-solved
-class solved::before  { content: "✓ Solved" }
-line   [tags]_[/tags]         -> div.tags        split "," span.bb-tag  { display: flex; flex-wrap: wrap; gap: 0.4em; margin-bottom: 1.4em }  as bb-tags
-class bb-tag  { font: 600 0.74em/1 var(--doc-font-ui); padding: 0.5em 0.8em; border-radius: 999px; background: var(--tint); color: var(--forum) }
+# `raise` lifts the badge to the middle of the title.
+inline [solved]               -> span.solved     { inline  nowrap  label  size 0.42em  line-height 1  spaced 0.1em  pill  on ok  pad 0.5em 0.8em  indent 0.6em  raise 0.5em }  as bb-solved
+class solved::before  { text "✓ Solved" }
+line   [tags]_[/tags]         -> div.tags        split "," span.bb-tag  { row  gap 0.4em  below 1.4em }  as bb-tags
+class bb-tag  { pill  forum  tint forum 7%  pad 0.5em 0.8em  font ui  semibold  size 0.74em  line-height 1 }
 
 # ---- One [post] block per reply: an [author] column, a [body], then a [sig] if there is one ----
-block  [post] ... [/post]     -> article.post    { display: grid; grid-template-columns: 10em 1fr; margin: 0 0 1em; border-radius: 14px; overflow: hidden; border: 1px solid var(--line) }  as bb-post
+block  [post] ... [/post]     -> article.post    { grid  gap 0  below 1em  round 14px  clip  border; grid-template-columns: min(10em, 37%) 1fr }  as bb-post
 # The author column is split at each | into name, rank and time, one under the other.
-line   [author]_[/author]     -> header.author   split "|" span  { grid-row: span 2; display: flex; flex-direction: column; align-items: center; gap: 0.3em; padding: 1.1em 0.8em; text-align: center; font: 0.78em/1.35 var(--doc-font-ui); background: var(--tint); border-right: 1px solid var(--line) }  as bb-author
-class author > span:first-child  { font-size: 1.15em }
-class author > span:last-child  { opacity: 0.6 }
+line   [author]_[/author]     -> header.author   split "|" span  { column  align middle  gap 0.3em  pad 1.1em 0.3em  centre  font ui  size 0.78em  line-height 1.35  tint forum 7%  line right; grid-row: span 2 }  as bb-author
+class author > span:first-child  { large }
+class author > span:last-child  { muted }
 # "[avatar=#2f7d3a]OO[/avatar]": a round badge with someone's initials, in their colour
 # (walnut brown until a colour is given).
-inline [avatar=_]_[/avatar]   -> span.avatar     style="background: _1"  { display: flex; align-items: center; justify-content: center; width: 3.2em; height: 3.2em; margin: 0 auto 0.5em; border-radius: 50%; background: #6b4a2e; color: #fff; font-weight: 700; letter-spacing: 0.04em }  as bb-avatar
-block  [body] ... [/body]     -> div.body        { padding: 0.9em 1.2em 0.3em; min-width: 0 }  as bb-body
+inline [avatar=_]_[/avatar]   -> span.avatar     style="background: _1"  { row  pack middle  width 3.2em  height 3.2em  middle  below 0.5em  circle  background #6b4a2e  white  bold  spaced 0.04em }  as bb-avatar
+block  [body] ... [/body]     -> div.body        { pad 0.9em 1.2em 0.3em  min-width 0 }  as bb-body
 # "[quote=name]" keeps the name in its cite, and the quote says who wrote it.
-class body blockquote::before  { content: attr(cite) " wrote:"; display: block; font: 700 0.8em/1.6 var(--doc-font-ui); font-style: normal }
-line   [sig]_[/sig]           -> footer.sig      { grid-column: 2; margin: 0 1.2em; padding: 0.5em 0 0.8em; border-top: 1px dashed var(--line); font-size: 0.8em; font-style: italic; opacity: 0.6 }  as bb-sig
+class body blockquote::before  { block  font ui  bold  size 0.8em  line-height 1.6  upright  text attr(cite) " wrote:" }
+line   [sig]_[/sig]           -> footer.sig      { margin 0 1.2em  pad 0.5em 0 0.8em  line above dashed  size 0.8em  italic  muted; grid-column: 2 }  as bb-sig
 
 # ---- Tags this forum adds: [h] headings, [spoiler=…] folds, [user] mentions, numbered lists, [kbd] keys ----
-line   [h]_[/h]               -> div.bb-h        { font: 700 1.05em/1.3 var(--doc-font-ui); margin: 0.9em 0 0.4em }  as bb-h
+line   [h]_[/h]               -> div.bb-h        { font ui  bold  size 1.05em  line-height 1.3  margin 0.9em 0 0.4em }  as bb-h
 # A spoiler folds away. Its [reveal] line is the part you click to open it.
-block  [spoiler=_] ... [/spoiler]  -> details.spoiler  { margin: 0.8em 0; padding: 0.5em 0.9em; border-radius: 8px; background: color-mix(in srgb, currentColor 5%, transparent) }  as bb-spoiler
-line   [reveal]_[/reveal]     -> summary         { cursor: pointer; font-weight: 600 }  as bb-summary
-inline [user]_[/user]         -> b.mention       { color: var(--forum) }  as bb-mention
+block  [spoiler=_] ... [/spoiler]  -> details.spoiler  { margin 0.8em 0  pad 0.5em 0.9em  round 8px  tint 5% }  as bb-spoiler
+line   [reveal]_[/reveal]     -> summary         { semibold; cursor: pointer }  as bb-summary
+inline [user]_[/user]         -> b.mention       { forum }  as bb-mention
 # "[list=1]" … "[/list]": the same [*] items, numbered.
 block  [list=1] ... [/list]   -> ol
-inline [kbd]_[/kbd]           -> kbd            { font: 0.85em var(--doc-font-mono); padding: 0.1em 0.4em; border-radius: 4px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-bottom-width: 2px }  as bb-kbd
+# A key cap: a faded outline, thicker along the bottom.
+inline [kbd]_[/kbd]           -> kbd            { mono  small  pad 0.1em 0.4em  round 4px  border ink 25%  line below 2px ink 25% }  as bb-kbd
 
 # ---- A [style] block at the end: CSS for this page only, here the crumbs' separators ------
 block  [style] ... [/style]   -> style           verbatim

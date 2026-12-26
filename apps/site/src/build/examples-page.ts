@@ -58,6 +58,44 @@ function lines(text: string): number {
   return text.split('\n').filter((l, i, a) => i < a.length - 1 || l !== '').length;
 }
 
+/** The file's rules block (through its closing `~~~`) and its text, or null without a block. */
+export function splitFile(text: string): { rules: string; body: string } | null {
+  const all = text.split('\n');
+  if (!/^(﻿)?~~~ +selfscribe\s*$/i.test(all[0] ?? '')) return null;
+  const close = all.findIndex((l, i) => i > 0 && /^~~~\s*$/.test(l));
+  if (close < 0) return null;
+  return { rules: `${all.slice(0, close + 1).join('\n')}\n`, body: all.slice(close + 1).join('\n') };
+}
+
+/** One part of the file: a heading saying what it is, then its lines, numbered from `first`. */
+function filePart(id: string, name: string, what: string, text: string, first: number): string {
+  const last = first + lines(text) - 1;
+  const pre = highlightPre(`<pre><code>${escapeText(text)}</code></pre>`, text, 'selfscribe lines').replace('<pre class="selfhl-pre', `<pre style="--from: ${first - 1}" class="selfhl-pre`);
+  return `<section class="ex-part ex-part-${id}" id="ex-${id}" aria-labelledby="ex-${id}-name"><h2 class="ex-part-head"><span class="ex-part-name" id="ex-${id}-name">${name}</span><span class="ex-part-what">${what}&nbsp; · &nbsp;lines ${first}–${last}</span></h2>${pre}</section>`;
+}
+
+/**
+ * The file beside an example, split where it splits itself: the rules block (how every mark
+ * looks) and the text (what was written), each under its own heading, with buttons in the bar
+ * that go to either. Line numbers are the whole file's.
+ */
+function fileParts(text: string, label: string): string {
+  const parts = splitFile(text);
+  if (!parts) return codeBlock(highlightPre(`<pre><code>${escapeText(text)}</code></pre>`, text, 'selfscribe lines'), label, null);
+  const ruleLines = lines(parts.rules);
+  const jump = (id: string, name: string) => `<button type="button" class="cb-btn ex-jump" data-jump="ex-${id}">${name}</button>`;
+  return (
+    '<figure class="codeblock ex-file">' +
+    `<div class="cb-bar"><span class="cb-label">${escapeText(label)}</span>` +
+    `<span class="cb-actions"><span class="ex-jumps" role="group" aria-label="Go to">${jump('rules', 'Rules')}${jump('text', 'Text')}</span>` +
+    '<button type="button" class="cb-btn cb-copy" title="Copy the whole file">Copy</button></span></div>' +
+    '<div class="ex-file-scroll" tabindex="0">' +
+    filePart('rules', 'The rules', 'how every mark looks', parts.rules, 1) +
+    filePart('text', 'The text', 'what you write', parts.body, ruleLines + 1) +
+    '</div></figure>'
+  );
+}
+
 interface Drawn {
   e: ExampleSource;
   kind: Kind;
@@ -67,7 +105,7 @@ interface Drawn {
 function draw(e: ExampleSource, kind: Kind, out: ExamplesPage): Drawn {
   const r = renderSource(e.text, { path: kind === 'rulebook' ? `lib:${e.id}` : `${e.id}.self`, plugins: PLUGIN_NAMES });
   out.diagnostics.push({ id: e.id, diagnostics: r.diagnostics });
-  return { e, kind, preview: isolatedPreview(r.html, r.css, r.style) };
+  return { e, kind, preview: isolatedPreview(r.html, r.css, r.style, r.vars) };
 }
 
 /**
@@ -151,8 +189,10 @@ function page(d: Drawn, prev: Drawn | undefined, next: Drawn | undefined): Examp
     lesson(e),
     '<div class="ex-split">',
     `<div class="ex-rendered ex-page">${d.preview}</div>`,
-    `<div class="ex-source" id="source">${codeBlock(highlightPre(`<pre><code>${escapeText(e.text)}</code></pre>`, e.text, 'selfscribe lines'), `${file} · ${lines(e.text)} lines`, null)}</div>`,
+    `<div class="ex-source" id="source">${fileParts(e.text, `${file} · ${lines(e.text)} lines`)}</div>`,
     '</div>',
+    // The file itself, for the page to change when a plugin writes to it (live-example.ts).
+    `<script type="application/json" class="ex-text">${JSON.stringify(e.text).replace(/</g, '\\u003c')}</script>`,
     `<nav class="ex-pager" aria-label="More examples">${step(prev, 'prev')}${step(next, 'next')}</nav>`,
     '</div>',
   ].join('\n');

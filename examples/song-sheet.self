@@ -13,41 +13,41 @@ set title Song with chords
 set heading-font Fraunces
 
 # ---- Colours, each with its shade for dark pages -------------------------------------
+# Washes and hairlines are faded in the words below: `tint song 7%` and `line below`.
 palette
   song   #b5402a  dark #ff9e87
-  wash   color-mix(in srgb, var(--song) 7%, transparent)
-  rule   color-mix(in srgb, currentColor 14%, transparent)
 
 # ---- Directives: "{title: …}", "{subtitle: …}", "{meta: a · b}", "{c: Verse 1}" --------
-line   {title: _}        -> div.song-title   { font: 600 2.9em/1.05 var(--doc-font-heading, Georgia, serif); letter-spacing: -0.02em; margin: 0.1em 0 0.15em }  as sg-title
-line   {subtitle: _}     -> div.song-sub     { font-style: italic; opacity: 0.7; margin-bottom: 1em }  as sg-sub
+line   {title: _}        -> div.song-title   { font heading  semibold  size 2.9em  line-height 1.05  tight  margin 0.1em 0 0.15em }  as sg-title
+line   {subtitle: _}     -> div.song-sub     { italic  muted  below 1em }  as sg-sub
 # The meta line is split at each · into chips.
-line   {meta: _}         -> div.song-meta    split "·" span.sg-chip  { display: flex; flex-wrap: wrap; gap: 0.45em; padding-bottom: 1.6em; margin-bottom: 0.4em; border-bottom: 1px solid var(--rule) }  as sg-meta
-class sg-chip  { font: 600 0.74em/1 var(--doc-font-ui); padding: 0.55em 0.85em; border-radius: 999px; background: var(--wash); color: var(--song) }
+line   {meta: _}         -> div.song-meta    split "·" span.sg-chip  { row  gap 0.45em  pad 0 0 1.6em  below 0.4em  line below }  as sg-meta
+class sg-chip  { song  pill  tint song 7%  pad 0.55em 0.85em  font ui  semibold  tiny  line-height 1 }
 # "{c: Verse 1}": a small label with a hairline running to the right edge.
-line   {c: _}            -> div.section      { display: flex; align-items: center; gap: 0.8em; font: 700 0.7em/1 var(--doc-font-ui); letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.6; margin: 2em 0 0.1em }  as sg-section
-class section::after  { content: ""; flex: 1; border-top: 1px solid var(--rule) }
+line   {c: _}            -> div.section      { row  gap 0.8em  label  size 0.7em  line-height 1  spaced 0.18em  muted  margin 2em 0 0.1em }  as sg-section
+class section::after  { text ""  grow  line above }
 # Everything between {soc} and {eoc} is the chorus.
-block  {soc} ... {eoc}   -> div.chorus       { margin: 1em 0 0.4em; padding: 0.2em 1.2em 0.9em; border-left: 3px solid var(--song); border-radius: 0 14px 14px 0; background: var(--wash); font-weight: 600 }  as sg-chorus
+block  {soc} ... {eoc}   -> div.chorus       { line left 3px song  round 0 14px 14px 0  tint song 7%  pad 0.2em 1.2em 0.9em  margin 1em 0 0.4em  semibold }  as sg-chorus
 
 # ---- Lyrics: every other line is one sung line, with room above it for chords ----------
 # A lone slot matches any line, and every longer pattern wins over it.
-line   _                 -> div.lyric        { font-size: 1.1em; line-height: 1.3; padding-top: 1.15em }  as sg-lyric
-# "[G]": the chord takes no width and is lifted above the letter after it.
+line   _                 -> div.lyric        { size 1.1em  line-height 1.3  pad 1.15em 0 0 }  as sg-lyric
+# "[G]": the chord takes no width and is lifted above the letter after it. Lifting it is
+# CSS, after the words.
 inline [_]               -> b.chord
-class chord  { display: inline-block; width: 0; overflow: visible; white-space: nowrap; position: relative; top: -1.3em; font: 700 0.76em/1 var(--doc-font-ui); color: var(--song) }
+class chord  { song  inline  width 0  nowrap  font ui  bold  tiny  line-height 1; position: relative; top: -1.3em }
 
 # ---- "| [G] | [Em] |": a row of bars, one cell per bar ----------------------------------
-line   | _ |             -> div.bars         split "|" span.sg-bar  { display: flex; gap: 0.35em; margin: 0.7em 0 0.2em }  as sg-bars
-class sg-bar  { flex: 0 0 4.4em; padding: 0.75em 0.8em; line-height: 1; border-radius: 8px; background: var(--wash); border: 1px solid color-mix(in srgb, var(--song) 16%, transparent) }
+line   | _ |             -> div.bars         split "|" span.sg-bar  { row  gap 0.35em  margin 0.7em 0 0.2em }  as sg-bars
+class sg-bar  { width 4.4em  pad 0.75em 0.8em  line-height 1  round 8px  tint song 7%  border song 16% }
 # In a bar or a chip the chord sits in the box instead of above a word.
-class sg-bar b  { position: static; width: auto; font-size: 0.9em }
-class sg-chip b  { position: static; width: auto; font-size: 1em; color: inherit }
+class sg-bar b  { width auto  size 0.9em; position: static }
+class sg-chip b  { width auto  size 1em  colour inherit; position: static }
 
 # ---- One line moves the key: "@scope key-of-a" above the title ---------------------------
 # Each scope shows every written chord as another. The chord has no text of its own there:
 # its --to value is drawn in its place. The key chip holds a chord too, so it follows.
-class moved::before  { content: var(--to) }
+class moved::before  { text var(--to) }
 # key-of-g is the song as written: each chord shows as it is typed.
 scope key-of-g
 inline [_]               -> b.chord
@@ -71,7 +71,7 @@ line   {h: _}            -> h2.sg-h          { --doc-heading-gap: 2.6em }  as sg
 line   - _               -> li               group ul
 line   _#. _             -> li               group ol
 inline `_`               -> code             verbatim
-line   # _               -> div.song-note    { font-size: 0.88em; font-style: italic; opacity: 0.65; margin-top: 1.4em }  as sg-note
+line   # _               -> div.song-note    { size 0.88em  italic  muted  above 1.4em }  as sg-note
 ~~~
 @scope key-of-g
 {title: Apple Tree Hill}

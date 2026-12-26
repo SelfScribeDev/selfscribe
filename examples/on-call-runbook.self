@@ -15,25 +15,23 @@ set width wide
 set lang en-GB
 
 # ---- The palette: each colour named once, with its shade for dark pages ----------------
-# The paler shades are their own entries, so they follow the dark page by themselves.
+# A paler shade is written where it is used, as `tint calm 8%`, and follows the dark page by itself.
 palette
   alert   #c92a2a  dark #ff8787
   calm    #1d4f91  dark #8ab8f5
-  alertbg color-mix(in srgb, var(--alert) 8%, transparent)
-  calmbg  color-mix(in srgb, var(--calm) 8%, transparent)
 
 # ---- "oncall a · b · c" under the title: who this page is for, as chips ---------------
-line   oncall _  -> div.rb-for  split "·" span.rb-chip  { display: flex; flex-wrap: wrap; gap: 0.45em; margin: -0.5em 0 1.4em }  as rb-for
-class rb-chip  { font: 600 0.8em/1 var(--doc-font-ui); padding: 0.55em 0.9em; border-radius: 999px; background: var(--calmbg); color: var(--calm) }
+line   oncall _  -> div.rb-for  split "·" span.rb-chip  { row  gap 0.45em  margin -0.5em 0 1.4em }  as rb-for
+class rb-chip  { calm  tint calm 8%  pill  pad 0.55em 0.9em  font ui  semibold  size 0.8em  line-height 1 }
 
 # ---- "::: first" ... ":::" and "::: never" ... ":::": a blue box and a red box ---------
-# Both share the class box for their shape, and each adds only its colour.
-class box { margin: 1em 0; padding: 0.6em 1.1em; border-radius: 8px; border-left: 5px solid }
-block  ::: first ... :::  -> aside.box.first  { border-color: var(--calm); background: var(--calmbg) }  as first
-block  ::: never ... :::  -> aside.box.never  { border-color: var(--alert); background: var(--alertbg) }  as never
+# Both share the class box for their shape, and each adds its coloured line and tint.
+class box { margin 1em 0  pad 0.6em 1.1em  round 8px }
+block  ::: first ... :::  -> aside.box.first  { line left 5px calm  tint calm 8% }  as first
+block  ::: never ... :::  -> aside.box.never  { line left 5px alert  tint alert 8% }  as never
 
 # ---- PAGE anywhere in the text: a red badge, so who to page stands out ---------------
-word   PAGE  -> span.page  { font: 700 0.75em/1 var(--doc-font-ui); letter-spacing: 0.06em; color: var(--alert); border: 1px solid; border-radius: 4px; padding: 0.15em 0.4em }
+word   PAGE  -> span.page  { label alert  spaced 0.06em  border alert  round 4px  pad 0.15em 0.4em }
 
 # ---- "```flow" ... "```": a diagram written one line at a time ------------------------
 # "node id "Label" :shape" draws a box, "a -> b "label"" an arrow, "group" and "lane" boxes around others.

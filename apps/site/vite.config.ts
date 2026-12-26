@@ -60,6 +60,9 @@ export default defineConfig({
           // Vite's preload helper gets a chunk of its own: left to itself it lands in `plugins`,
           // and every page then downloads the whole plugin catalog to load two kilobytes.
           if (id.includes('vite/preload-helper') || id.includes('commonjsHelpers')) return 'runtime';
+          // The front page's two demos, small and on their own.
+          if (/[\\/]packages[\\/]selfscribe[\\/](dist|src)[\\/]client[\\/]morph\./.test(id)) return 'morph';
+          if (/[\\/]packages[\\/]selfscribe-(font[\\/]|cm6[\\/](dist|src)[\\/](pattern|text)\.)/.test(id)) return 'font';
           if (/[\\/]packages[\\/]selfscribe(-plugins)?[\\/](dist|src)[\\/]client[\\/]|[\\/]packages[\\/]selfscribe-plugins[\\/]/.test(id)) return 'plugins';
           // The engine's worker client and the look classes on their own: the reader page needs
           // them without CodeMirror.

@@ -21,13 +21,14 @@ palette
   ink   #0b7285  dark #66d9e8
 
 # ---- "scope a · b · c" under the title: what the plan is for, cut into chips -----------
-line   scope _      -> div.rm-scope     split "·" span.rm-chip  { display: flex; flex-wrap: wrap; gap: 0.45em; margin: -0.5em 0 1.6em }  as rm-scope
-class rm-chip  { font: 600 0.8em/1 var(--doc-font-ui); padding: 0.55em 0.9em; border-radius: 999px; background: color-mix(in srgb, var(--ink) 11%, transparent); color: var(--ink) }
-class rm-chip:first-child  { background: var(--ink); color: var(--doc-bg, #fff) }
+line   scope _      -> div.rm-scope     split "·" span.rm-chip  { row  gap 0.45em  margin -0.5em 0 1.6em }  as rm-scope
+class rm-chip  { ink  tint ink 11%  pill  pad 0.55em 0.9em  font ui  semibold  size 0.8em  line-height 1 }
+class rm-chip:first-child  { on ink }
 
 # ---- "## Q3 2026 · …": a quarter's heading, with the quarter set as a tag before it ----
-line   ## Q_ · _     -> h2.rm-quarter    _2  data-q=_1  { display: flex; align-items: baseline; gap: 0.6em; margin-top: 2em }  as rm-quarter
-class rm-quarter::before  { content: "Q" attr(data-q); font: 700 0.62em/1 var(--doc-font-ui); letter-spacing: 0.06em; padding: 0.45em 0.7em; border-radius: 6px; color: var(--ink); border: 1.5px solid var(--ink) }
+line   ## Q_ · _     -> h2.rm-quarter    _2  data-q=_1  { row  align baseline  gap 0.6em  above 2em }  as rm-quarter
+# The tag shows "Q" and the quarter's number, read from the heading's data-q.
+class rm-quarter::before  { ink  border 1.5px ink  round 6px  pad 0.45em 0.7em  font ui  bold  size 0.62em  line-height 1  spaced 0.06em  text "Q" attr(data-q) }
 ~~~
 # Northside app: the road to spring
 

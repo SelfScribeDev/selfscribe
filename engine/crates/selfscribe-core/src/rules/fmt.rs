@@ -135,7 +135,7 @@ pub fn to_full(rule: &Rule) -> String {
     lines.push(key_line(if is_re(rule) { "re" } else { "match" }, &rule.pattern.source));
     lines.push(key_line("out", &out_text(rule)));
     if rule.style_class.is_some() {
-        lines.push(key_line("style", &rule.style.join("; ")));
+        lines.push(key_line("style", &rule.style_src.join("; ")));
     }
     if let Some(e) = editor_text(&rule.editor) {
         lines.push(key_line("editor", &e));
@@ -173,11 +173,12 @@ pub fn to_short(rule: &Rule) -> Option<String> {
         line.push_str(&mods.join("  "));
     }
     if rule.style_class.is_some() {
-        if rule.style.is_empty() {
+        // What was written, words and all (D275).
+        if rule.style_src.is_empty() {
             line.push_str("  { }");
         } else {
             line.push_str("  { ");
-            line.push_str(&rule.style.join("; "));
+            line.push_str(&rule.style_src.join("; "));
             line.push_str(" }");
         }
     }

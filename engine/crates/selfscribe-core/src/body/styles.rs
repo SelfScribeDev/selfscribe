@@ -87,7 +87,8 @@ pub(crate) fn isolate(
             .filter_map(|o| Some((o, writes(o, name)?)))
             .collect();
         let Some((first, first_on)) = writers.first() else { continue };
-        let css = decls.join("; ");
+        // Quote what the writer wrote, words and all (D275), so the fix is a copy.
+        let css = if r.style_src.is_empty() { decls.join("; ") } else { r.style_src.join("; ") };
         let note = if own(r) {
             // At the styled rule, naming the first rule that writes the class.
             let at = if first.origin.file == r.origin.file {

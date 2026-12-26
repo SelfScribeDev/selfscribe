@@ -26,6 +26,7 @@ declare module 'node:url' {
 
 declare module 'node:zlib' {
   export function gzipSync(data: Uint8Array, options?: { level?: number }): Uint8Array;
+  export function deflateSync(data: Uint8Array, options?: { level?: number }): Uint8Array;
 }
 
 declare module 'node:http' {
@@ -72,3 +73,9 @@ declare const process: {
   exit(code?: number): never;
   on(event: 'SIGINT' | 'SIGTERM', cb: () => void): void;
 };
+
+/** A bundled file's address (Vite). */
+declare module '*?url' {
+  const url: string;
+  export default url;
+}

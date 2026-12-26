@@ -20,9 +20,10 @@ palette
   sun   #e8590c  dark #ffa94d
 
 # ---- "on a · b · c" under the title: when, where and how big, cut into chips ------------
-line   on _          -> div.ep-facts     split "·" span.ep-chip  { display: flex; flex-wrap: wrap; gap: 0.45em; margin: -0.5em 0 1.6em }  as ep-facts
-class ep-chip  { font: 600 0.8em/1 var(--doc-font-ui); padding: 0.55em 0.9em; border-radius: 999px; background: color-mix(in srgb, var(--leaf) 12%, transparent); color: var(--leaf) }
-class ep-chip:first-child  { background: var(--sun); color: var(--doc-bg, #fff) }
+line   on _          -> div.ep-facts     split "·" span.ep-chip  { row  gap 0.45em  margin -0.5em 0 1.6em }  as ep-facts
+class ep-chip  { leaf  tint leaf 12%  pill  pad 0.55em 0.9em  font ui  semibold  size 0.8em  line-height 1 }
+# The first chip is on the sun colour, its letters in the page's background colour.
+class ep-chip:first-child  { on sun  colour doc-bg }
 
 # ---- "```flow": a diagram written as nodes and arrows ----------------------------------
 block  ``` flow ... ```  -> flow  verbatim

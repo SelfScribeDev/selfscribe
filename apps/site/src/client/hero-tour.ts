@@ -6,6 +6,7 @@ import type { EditorView } from '@codemirror/view';
 import { TUTORIALS, TutorialPlayer, placeCaption, type PlayerState, type Rect, type Surface, type Tutorial } from 'selfscribe/tutorials';
 import { tourIcon } from '../shared/tour-icons.ts';
 import { holdPage, makeLive } from './hero-live.ts';
+import { onPress } from './press.ts';
 
 export interface Tours {
   /** Plays tour `id` from its start (showing its panel). */
@@ -56,6 +57,32 @@ export function startTours(fig: HTMLElement, select: (id: string) => void, touch
 
   const pageRoot = (panel: HTMLElement): ShadowRoot | null => panel.querySelector<HTMLElement>('.demo-out .preview-host')?.shadowRoot ?? null;
 
+  /** Where the page shows ink (its text, boxes and pictures), in `f`'s coordinates. */
+  function ink(panel: HTMLElement, f: DOMRect): Rect[] {
+    const root = pageRoot(panel);
+    const out = panel.querySelector<HTMLElement>('.demo-out')?.getBoundingClientRect();
+    if (!root || !out) return [];
+    const rects: Rect[] = [];
+    const add = (r: DOMRect): void => {
+      const top = Math.max(r.top, out.top);
+      const bottom = Math.min(r.bottom, out.bottom);
+      if (r.width > 0 && bottom > top) rects.push({ left: r.left - f.left, top: top - f.top, width: r.width, height: bottom - top });
+    };
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let n = walk.nextNode(); n && rects.length < 400; n = walk.nextNode()) {
+      if (!n.textContent?.trim()) continue;
+      range.selectNodeContents(n);
+      for (const r of range.getClientRects()) add(r);
+    }
+    for (const e of root.querySelectorAll('input, img, svg, canvas, progress, meter')) add(e.getBoundingClientRect());
+    return rects;
+  }
+
+  /** How much of `rects` a box at `a` would hide. */
+  const covered = (a: Rect, rects: readonly Rect[]): number =>
+    rects.reduce((sum, r) => sum + Math.max(0, Math.min(a.left + a.width, r.left + r.width) - Math.max(a.left, r.left)) * Math.max(0, Math.min(a.top + a.height, r.top + r.height) - Math.max(a.top, r.top)), 0);
+
   function ensure(id: string): typeof active {
     const had = players.get(id);
     if (had) return had;
@@ -85,13 +112,15 @@ export function startTours(fig: HTMLElement, select: (id: string) => void, touch
       if (e instanceof KeyboardEvent && (e.key === 'Tab' || e.key === 'Escape' || e.key === 'Shift' || e.ctrlKey || e.metaKey || e.altKey)) return;
       if (entry.player === active?.player) hand();
     };
-    view.contentDOM.addEventListener('pointerdown', take);
+    // A tap or a click, not a swipe that scrolls the page (press.ts).
+    onPress(view.contentDOM, take);
     view.contentDOM.addEventListener('keydown', take);
     // The reader's own edits can add or take away `set theme` too.
     view.contentDOM.addEventListener('input', () => entry.player === active?.player && theme(view));
     view.scrollDOM.addEventListener('scroll', schedule, { passive: true });
     panel.querySelector('.demo-out')?.addEventListener('scroll', schedule, { passive: true });
-    panel.querySelector('.demo-out')?.addEventListener('pointerdown', () => running() && hand());
+    const out = panel.querySelector('.demo-out');
+    if (out) onPress(out, () => running() && hand());
     players.set(id, entry);
     return entry;
   }
@@ -265,7 +294,23 @@ export function startTours(fig: HTMLElement, select: (id: string) => void, touch
     const b = within(panes, f);
     const size = { width: cap.offsetWidth, height: cap.offsetHeight };
     if (anchor) {
-      const p = placeCaption(anchor, size, b, x, target?.kind === 'source' ? 'above' : 'below');
+      let p = placeCaption(anchor, size, b, x, target?.kind === 'source' ? 'above' : 'below');
+      // On the page, the caption must not hide what it talks about ("tick one off" over the
+      // very boxes): of below or above, at the anchor's start or its end, the one over least ink.
+      if (target?.kind === 'page') {
+        const rects = ink(active.panel, f);
+        let best = covered({ left: p.left, top: p.top, ...size }, rects);
+        const end = anchor.left + anchor.width - Math.min(anchor.width / 2, 56);
+        for (const [px, side] of [[end, 'below'], [x, 'above'], [end, 'above']] as const) {
+          if (best === 0) break;
+          const q = placeCaption(anchor, size, b, px, side);
+          const o = covered({ left: q.left, top: q.top, ...size }, rects);
+          if (o < best - 1) {
+            best = o;
+            p = q;
+          }
+        }
+      }
       cap.style.transform = `translate(${p.left}px, ${p.top}px)`;
       cap.dataset['side'] = p.side;
       cap.style.setProperty('--arrow', `${p.arrow}px`);

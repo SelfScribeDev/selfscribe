@@ -20,13 +20,13 @@ block  <html> ... </html>   -> html   verbatim
 palette  accent  #2f6fdf  dark #8db4ff
 
 # ---- "project text": the small capitals above the title ---------------------------------
-line   project _            -> div.kicker  { font: 700 0.74em/1 var(--doc-font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: -2.6em }  as hw-kicker
+line   project _            -> div.kicker  { label accent  spaced 0.16em  line-height 1  below -2.6em }  as hw-kicker
 
 # ---- "Sketch 1 · name": the label above each frame --------------------------------------
-line   Sketch _             -> div.sketch-label keep { font: 700 0.8em/1 var(--doc-font-ui); letter-spacing: 0.02em; margin: 2.2em 0 0.7em; opacity: 0.75 }  as hw-label
+line   Sketch _             -> div.sketch-label keep { font ui  bold  size 0.8em  line-height 1  spaced 0.02em  margin 2.2em 0 0.7em  muted }  as hw-label
 
 # ---- "::: sandbox" ... ":::": a dashed aside for the note on safety ---------------------
-block  ::: sandbox ... :::  -> aside.sandbox { margin: 1.2em 0; padding: 0.8em 1em 0.1em; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); font-size: 0.92em }  as hw-sandbox
+block  ::: sandbox ... :::  -> aside.sandbox { border dashed accent 45%  round 12px  pad 0.8em 1em 0.1em  margin 1.2em 0  size 0.92em }  as hw-sandbox
 ~~~
 project Weather app · forecast screen
 # Three sketches for the forecast

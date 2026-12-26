@@ -96,6 +96,51 @@ per person = total / 3
 Each result shows after its `=`, and the text never changes. The words before a number name it
 for the lines below. `20% of 80`, `£12.50 * 3` and `sum =` work too.
 
+Put a number in square brackets to make it one you can change on the page:
+
+````
+```calc
+price [£320,000] 200,000 to 450,000
+deposit* [£48,000] 10,000 to 120,000
+rate [4.5%] 1% to 8%
+[x] first home
+
+loan = price - deposit
+stamp duty = 2% of price * (1 - first home)
+interest a month = rate of loan / 12
+```
+````
+
+- **`200,000 to 450,000`** gives it a slider. Add `by 500` for the size of a step.
+- **`[x]`** is a tick, worth 1 when ticked and 0 when not.
+- **Pull a result** left or right, and the number behind it follows. Here, pulling the interest
+  changes the deposit, because of its `*`. Without a `*`, the first number it rests on changes.
+
+Each change is written into the block, and Undo takes it back.
+
+### Use a number anywhere
+
+A name made in one block works in the whole document, above it and below it. So a sentence can say
+the result, and it follows:
+
+````
+After the bills we keep [calc left each month].
+
+```calc
+income [£2,000] 0 to 4,000
+left each month = income - sum(bills.amount)
+```
+````
+
+- **`sum(bills.amount)`** adds up a column of the table called `bills`. `avg`, `min`, `max` and
+  `count` work the same way.
+- **`budget: left each month`** is a number of the document called *budget*: a file of the open
+  folder, or another open tab. Change it there and it changes here. Its name is a link to it.
+- **`"2026-budget": left`** is for a name with signs in it.
+- **Right-click a result** and choose *Copy a live link to this number* to paste it elsewhere.
+
+An exported file carries the numbers it uses from other documents, and nothing else of them.
+
 ## Study with flashcards
 
 ````

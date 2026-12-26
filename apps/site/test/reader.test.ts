@@ -33,7 +33,7 @@ describe('the reader page', () => {
     assert.match(read, /<link rel="stylesheet" href="assets\/reader\.css">/);
     assert.ok((await stat(new URL('assets/reader.css', dist))).isFile());
     // Opens in the app, and every catalog plugin is drawn.
-    assert.match(read, /id="rd-app" href="https:\/\/selfscriber\.app"/);
+    assert.match(read, /id="rd-app" href="https:\/\/app\.selfscribe\.dev"/);
     const plugins = JSON.parse(/<script type="application\/json" id="rd-plugins">([\s\S]*?)<\/script>/.exec(read)?.[1] ?? '[]') as string[];
     for (const name of ['chart', 'music', 'view']) assert.ok(plugins.includes(name), name);
   });

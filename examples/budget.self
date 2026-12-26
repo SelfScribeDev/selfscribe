@@ -3,6 +3,7 @@
 # You learn: typed columns, a plan whose totals come from another table, tiles and a chart from the same rows, a list of what is unpaid, calculator lines.
 # Try this: tick paid for Energy, and "spent" rises by 96.40 while "still to pay" drops by the same.
 # Try this: change Fun's plan from 150.00 to 200.00, and its row stops showing red.
+# Try this: under The boiler fund, pull "months to go" to the left, and see what to save a month.
 # Try this: add a bill `Window cleaner, Home, 18.00, 2026-09-20, no`, and the Home bar and the tiles follow.
 # summary: Every bill in one table, added up to the cent, with a chart and a list of what is still to pay.
 # category: money
@@ -22,19 +23,18 @@ set currency £
 palette
   ink    #1d3b34  dark #cfe7df
   money  #1f7a5c  dark #6fd3a8
-  soft   color-mix(in srgb, var(--money) 8%, transparent)
-  line   color-mix(in srgb, currentColor 14%, transparent)
 
 # ---- "kicker left | right" above the title: a strip across the page; "note ..." under it ---
-line   kicker _              -> p.kicker      split "|" span  { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3em 1em; margin: 0; padding-bottom: 0.9em; border-bottom: 1px solid var(--line); font: 700 0.72em/1.3 var(--doc-font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--money) }  as bg-kicker
-line   note _                -> p.note        { margin: -0.4em 0 1.4em; font-size: 0.95em; opacity: 0.75 }  as bg-note
+# spread puts the two parts at either end of the strip.
+line   kicker _              -> p.kicker      split "|" span  { row  spread  gap 0.3em 1em  margin 0  pad 0 0 0.9em  line below  label money  spaced 0.16em }  as bg-kicker
+line   note _                -> p.note        { margin -0.4em 0 1.4em  size 0.95em  muted }  as bg-note
 
 # ---- "### ..." is a small label on this page, over a chart ---------------------------------
-line   ### _                 -> div.label     { margin: 1.6em 0 -0.4em; font: 650 0.85em/1.3 var(--doc-font-ui); color: var(--ink) }  as bg-label
+line   ### _                 -> div.label     { ink  font ui  semibold  small  line-height 1.3  margin 1.6em 0 -0.4em }  as bg-label
 
 # ---- "```calc" ... "```": calculator notes; a line ending in = shows its result ------------
 block   ``` calc ... ```  -> calc  verbatim
-# [calc 2 * 3] works a sum out inside a sentence.
+# [calc 2 * 3] works a sum out inside a sentence, with the block's names and the tables' totals.
 inline  [calc _]          -> calc kind=inline  verbatim
 ~~~
 kicker Maya and Tom · joint account | Updated 26 September
@@ -95,24 +95,25 @@ The boiler is fourteen years old. The quote for a new one came in August.
 ```calc
 boiler quote £2,850 =
 saved by August £1,250 =
+a month [£200] 50 to 400 by 10
 still to save = boiler quote - saved by August =
-months to go = still to save / £200 =
+months to go = still to save / a month =
 ```
 
-Eight more payments of £200 make [calc 8 * £200], so the new boiler goes in next May.
+At [calc a month] a month the new boiler is [calc months to go] months away. September's bills come to [calc sum(bills.amount)], which leaves [calc sum(plan.planned) - sum(bills.amount)] of the plan.
 
 ## How it's made
 
 - Every bill is one line of the `bills` data block. Its first line types the columns: `amount:number` adds up to the cent, `due:date` sorts as a date and `paid:bool` is a box to tick.
 - `category:choice(from plan.category)` ties each bill to a line of the plan. There, `billed = sum(bills.amount)` adds up that category's bills, and `left = planned - sum(bills.amount)` is what remains.
 - The tiles at the top are `view: plan as stats sum spent, "still to pay", left plain`. The chart under them reads the same rows: `as chart hbar by category sum planned, billed`.
-- The boiler fund is a `calc` block. A line that ends in `=` shows its result, and a name on the left keeps it for the lines below.
+- The boiler fund is a `calc` block. A line that ends in `=` shows its result, and a name on the left keeps it for the lines below. `a month [£200] 50 to 400` is a number to slide: pull the months to go, and it follows. The sentence under it uses the same names, and `[calc sum(bills.amount)]` totals the bills. From another document of the folder, `[calc budget: a month]` gives the same number.
 
 ## Try it yourself
 
 1. Tick paid for Energy. "spent" rises by 96.40 and "still to pay" drops by the same.
 2. In the plan, change Fun from 150.00 to 200.00. Its row is no longer red, and "left" grows by 50.
 3. Add a bill `Window cleaner, Home, 18.00, 2026-09-20, no`. It joins Home, and the Home bar grows.
-4. In the boiler fund, change `/ £200` to `/ £250`. The months to go drop from 8 to 6.4.
+4. In the boiler fund, slide `a month` to £250. The months to go drop from 8 to 6.4, in the block and in the sentence under it.
 
 Next: *Invoices* totals line items per client. *Sales dashboard* draws its tiles and charts from a list of orders.

@@ -28,13 +28,12 @@ set footer Keep with the bicycle’s papers | | Page {page} of {pages}
 # ---- Colours, each with its shade for dark pages ----------------------------------------
 palette
   shop   #c2410c  dark #fb923c
-  line   color-mix(in srgb, currentColor 16%, transparent)
 
 # ---- "shop Name | what" at the top: the workshop's name over a rule ---------------------
-line   shop _               -> div.shop     split "|" span  { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.3em 1em; padding-bottom: 0.7em; border-bottom: 3px solid var(--shop); font: 700 1.15em/1.2 var(--doc-font-heading); letter-spacing: 0.02em }  as wr-shop
-class  shop > span:last-child  { font: 600 0.7em/1.4 var(--doc-font-ui); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7 }
-class  shop > span:first-child::before  { content: "⚙ "; color: var(--shop) }
-line   note _               -> p.note       { margin: -0.6em 0 1.2em; font-size: 0.95em; opacity: 0.7 }  as wr-note
+line   shop _               -> div.shop     split "|" span  { row  spread  align baseline  gap 0.3em 1em  pad 0 0 0.7em  line below 3px shop  font heading  bold  size 1.15em  snug  spaced 0.02em }  as wr-shop
+class  shop > span:last-child  { label  semibold  size 0.7em  line-height 1.4  spaced  muted }
+class  shop > span:first-child::before  { text "⚙ "  shop }
+line   note _               -> p.note       { margin -0.6em 0 1.2em  size 0.95em  muted }  as wr-note
 
 # ---- ```fill … ```: boxes to write in. "Label:" leaves a blank box, "Label: value" prints the value,
 # "::" makes the box full width, "| hint" puts a grey hint inside, and "[ ]" is a tick box.

@@ -9,7 +9,7 @@ import { entry, STYLE_WORDS, targetTopic } from './dictionary.js';
 export interface Word {
   word: string;
   /** What kind of word it is (shown as a chip). */
-  kind: 'directive' | 'where' | 'setting' | 'value' | 'modifier' | 'key' | 'hint' | 'target' | 'plugin' | 'reserved' | 'attribute' | 'css' | 'symbol';
+  kind: 'directive' | 'where' | 'setting' | 'value' | 'modifier' | 'key' | 'hint' | 'target' | 'plugin' | 'reserved' | 'attribute' | 'css' | 'style' | 'symbol';
   doc: string;
   /** Spec clause (`02 §4`, `D43`). */
   spec: string;
@@ -34,6 +34,7 @@ export const KIND_WORDS: Record<Word['kind'], string> = {
   reserved: 'built in',
   attribute: 'attribute',
   css: 'CSS',
+  style: 'style word',
   symbol: 'symbol',
 };
 

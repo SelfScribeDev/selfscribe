@@ -14,6 +14,7 @@ import { APP_URL, appPage, type Assets, docPage, homePage, readerPage, RELEASES_
 import { readerBody } from '../src/build/reader.ts';
 import { redirects } from '../src/build/release.ts';
 import { downloadsBox, homeBody } from '../src/build/front.ts';
+import { fontBoxFont } from '../src/build/wonder.ts';
 import { DONATE_URL, donateBox, donateRedirects } from '../src/build/donate.ts';
 import { slugify } from '../src/build/html.ts';
 import { guideRedirects, PAGE_OF_SOURCE, PAGES } from '../src/build/pages.ts';
@@ -74,6 +75,8 @@ ${HIGHLIGHT_CSS}`);
     ['@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2', 'instrument-sans.woff2'],
   ];
   for (const [from, to] of faces) await copyFile(new URL(`node_modules/${from}`, site), new URL(`assets/fonts/${to}`, dist));
+  // The font of the front page's text box, made from its rules (src/build/wonder.ts).
+  await writeFile(new URL('assets/fonts/rules-font.woff', dist), await fontBoxFont());
   // The same faces as data: URLs, for a page opened from disk, where a browser fetches no font
   // file (layout.ts links this stylesheet only there): site.css's @font-face rules, inlined.
   const siteCss = await readFile(new URL('src/styles/site.css', site), 'utf8');
@@ -83,7 +86,7 @@ ${HIGHLIGHT_CSS}`);
     if (!file) continue;
     // readFile gives a Buffer (typed as its Uint8Array in src/node-shim.d.ts).
     const data = ((await readFile(new URL(`assets/fonts/${file}`, dist))) as unknown as { toString(encoding: 'base64'): string }).toString('base64');
-    inline += `${rule.replace(/url\('fonts\/[\w.-]+'\)/, `url(data:font/woff2;base64,${data})`)}\n`;
+    inline += `${rule.replace(/url\('fonts\/[\w.-]+'\)/, `url(data:font/${file.endsWith('.woff') ? 'woff' : 'woff2'};base64,${data})`)}\n`;
   }
   await writeFile(new URL('assets/fonts-file.css', dist), inline);
   // The guide's pictures (docs/images/), which its pages show from assets/images/.
@@ -130,8 +133,8 @@ async function sizeOf(dir: URL): Promise<{ files: number; bytes: number; gzip: n
 async function main(): Promise<void> {
   await rm(dist, { recursive: true, force: true });
   const assets = await bundleClient();
-  await copyStyles();
   await init();
+  await copyStyles();
 
   const decisions = await readFile(new URL('docs/01-DECISIONS.md', repo), 'utf8');
   const maxD = maxDecision(decisions);

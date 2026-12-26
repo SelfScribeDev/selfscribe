@@ -45,6 +45,9 @@ the text at exactly that place, so the marks stay as they are.
   a list, a quote or any block your rules make.
 - **The slash menu.** Type `/` at the start of a line to insert a block, a table or a snippet.
 
+**View › Watch the text become the page** shows what your marks do: each word travels from its
+place in the text to its place on the page. Drag the slider to stop on the way.
+
 ## Add links, pictures and footnotes
 
 - **A link:** `[the timetable](https://example.com/ferry)`. In a folder, link another document
@@ -88,6 +91,11 @@ use, then reads its answer back.
 | [[Alt+R]] | Read aloud from the caret, with your computer's voice. |
 | [[Ctrl+Shift+T]] | Open the tab you closed. In a browser, [[Alt+Shift+T]]. |
 | [[Ctrl+F]] [[Ctrl+H]] | Find, and replace. Each replacement shows before you make it. |
+
+**Drag a number.** Rest the pointer on a number, a date or a time in the text, then drag the
+small grip that shows under it. Sums, tables and charts made from it change along, best seen in
+**Split**. Hold [[Shift]] for bigger steps, press [[Esc]] to put it back, and undo takes the
+whole drag back at once.
 
 Select numbers anywhere and the status bar shows their sum. **Fold to level 2** in the palette
 shows only the first two levels of headings.

@@ -184,6 +184,7 @@ export function parseStats(view: EditorView): DriverStats | null {
 export { rulesBehaviour, rulesBehaviourCompartment, setRulesBehaviour, getRulesBehaviour, rulesChipShown, rulesSummary, rulesChipOpen, type RulesBehaviour } from './rulesview.js';
 export { ruleOrigin, madeByAt, caretOrigin, isQuietRule, ruleSourceName, plainRuleName, shortPattern, type MadeBy, type RuleOriginHit, type RuleOriginOptions } from './ruleorigin.js';
 export { CSS_GUIDE, CSS_PROPERTIES, DOC_TOKENS, type CssGroup, type CssProperty, type CssValue } from './css-guide.js';
+export { STYLE_WORD_GROUPS, STYLE_WORD_LIST, styleWord, styleWordNames, type StyleWord } from './style-words.js';
 export { longRules, cutOf } from './longrules.js';
 
 export { plainMessage } from './plain.js';

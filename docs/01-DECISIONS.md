@@ -4192,6 +4192,299 @@ tick, the tiles and the day squares, off D186's list.
 **Not yet.** A time of day noticed with the app closed: the question is asked when the
 folder is next opened after it, not at the time.
 
+### D286. The web app shows only what works in a browser
+**Context.** The web app is the desktop app's page without its shell, and it showed the shell's
+features too: a check for updates, how to install them, file types, a shortcut for every app, sync,
+a live database, Cloudflare. Each said it needs the desktop app.
+
+**Decision.** What a browser cannot do is left out of the menus, Settings, search and dialogs. One
+place says what the desktop app adds, with its download: **Settings › App**. The **Sync** page keeps
+live documents and the relay, which work in a browser, and one line on the rest. A choice left with
+one answer is not asked: collecting answers saves the form as a page at once.
+
+A document or a folder that uses such a feature still says so where it is used (a view of a
+database, a connector that signs in): there a person needs the reason. A new version of the web app
+is still offered as a reload. Preferences of an installed app stay valid in `preferences.self`,
+which travels between both.
+
+**Rejected.** Greyed-out entries with a reason: the page then reads as a list of what is missing.
+
+### D285. A document's numbers work together, and documents share them
+**Context.** The owner (26 Dec 2026): "more features, better self integration". Each `calc` block
+and each sum in a sentence was worked out alone, so a sentence repeated a number the block below had.
+
+**Adopted.** A document is one sheet.
+- **Names** made in any block are in reach of the others and of sentences. Where two blocks make the
+  same name, the nearest above is used, then the first below. A block's own names come first, and a
+  name never reaches the block that makes it.
+- **Tables.** `sum(bills.amount)`, also `avg`, `min`, `max` and `count`. The total carries the
+  column's sign, or the document's `set currency` on a column of money.
+- **Other documents.** `budget: left each month`, found as `[[budget]]` would be. `"2026-budget": left`
+  for a name with signs; `[[2026-budget]] left` in a block only, because `[calc _]` ends at the first
+  `]`. The name is a link, and counts as one in Links and the graph.
+- **Live.** Everything follows while a slider moves, before the text is written.
+- **Reasons, not blanks.** A missing name, table or document says so on its line. Names or documents
+  that need each other stop with a reason.
+- **A file that travels** (D283, exports) carries the numbers it uses, never the other document.
+
+**Rejected.** Writing results into the text: it would go stale, and the document would no longer say
+what was meant. A function such as `from("budget", "left")`: `budget: left` reads as people write it.
+
+### D284. Release files go straight to the release
+**Context.** The 0.9.4 build ran on every platform and failed when it saved its files. Files kept
+between build steps count against the month's storage of a private repository, by size and time, and
+old ones had used all of it. The minutes were a third used.
+
+**Adopted.** A tag makes a draft release first. Each platform's job attaches its files to the draft
+(`tools/ci-release.sh`), and the last job publishes it only when every platform's file is there.
+Nothing of a release is stored between jobs. A build started by hand still keeps its files, for a day.
+
+### D283. A document can be its own editor, and a copy that comes back is merged
+**Context.** The owner (Dec 2026) asked how the rules font fits with the rest, and for "a clear
+dialog" with a "basic editor" to export; on the plan: "obvs". Until now an exported page could
+only be read, and changes came back as an email that says what to alter.
+
+**Adopted.** Export has a group **To write in**: *Editor* (`.html`), *Text box* (`.js`) and the
+font (D279).
+- **Editor.** One file with the document, its rulebooks, the engine and the editor in it. It opens
+  from the disk, offline, and Save writes a new copy of itself. Text that was not saved is kept in
+  the browser. The rules are hidden and cannot be changed unless the sender ticks that they can.
+- **Text box.** A script that turns `<textarea data-selfscribe="name">` into the editor with the
+  document's rules. The form still sends plain text, without the rules.
+- **A copy that comes back** is dropped on the app, opened, or chosen with File › Share › Open a
+  copy you got back…. The file holds the text it was made from, so what they changed and what
+  changed here since are told apart (a three-way comparison by lines). Each change has a tick.
+  Lines changed on both sides keep yours unless you pick theirs. All of it is one undo step, and
+  several copies come one after another. Nothing in the file is run: only its JSON is read.
+- **Ticks** on the page write the document's own marks: the rule that draws an unticked box and
+  the one that draws it ticked are a pair.
+- **What the file cannot draw** (plugins that need the app, a folder or the network) stays the
+  text it is written as, and the dialog says which.
+- **Numbers to change in `calc`.** `price [£320,000] 100,000 to 600,000` is a box and a slider,
+  `[x] first home` a tick worth 1 or 0. A result that rests on them can be pulled, and the number
+  behind it follows: the first one it rests on, or the one marked `*`.
+
+**Not done.** The desktop app cannot try the file inside the dialog: its window runs no scripts
+but its own, and that rule stays. It says to save the file and open it.
+
+### D282. A screenshot can carry its document
+**Context.** The owner (22 Dec 2026) asked for an idea on a par with the rules font, "but entirely
+brand new". A document's text is a few kilobytes packed, and a window has a million pixels.
+
+**Adopted.** **View › Screenshots carry this document** lays a see-through layer over the page
+(`selfscribe/paper`). Dropping or pasting a screenshot of it into the app, or into the site's
+reader, opens the document.
+- **A layer, not a background.** One opacity of 2 in 255 everywhere changes any colour by at most
+  two levels, so white paper, coloured boxes and dark pages carry it alike.
+- **For an exact picture (PNG), nothing to see.** A cell says three bits, one each in red, green
+  and blue, by which of its two diagonals is one level lighter. Its average never changes, so
+  there are no blotches, only a one-level checker of a pixel or two. The first version dimmed
+  whole cells by up to four levels at random, and the owner saw the grain on a dark page.
+- **For JPEG and shrinking, a wallpaper.** One bit a cell in its brightness, one level, with a
+  convolutional code: too weak to read from one square. A short document needs few squares, so
+  they repeat over the page, and the reader lays all the copies over each other until they stand
+  out. The size of the cells is found the same way, by looking for the marks in what adds up.
+- **Letters in the way.** Pixels facing each other over a cell's middle are enough to read it. A
+  square that misses up to four cells or so gets them back from its own check, which is a sum of
+  its bits.
+- **Any part does.** Each square is another mix of the whole document (a fountain code), so a
+  crop works, and pictures that show too little each add up. Scrolling changes the mix.
+- **Sizes tried, in the app in Edge**, with four examples of 6 to 8 KB of text. Whole PNG
+  screenshots came back exactly at 1, 1.25, 1.5, 1.75 and 3 pixels to the point, light and dark,
+  a phone's window included. Crops of 40% of the window did in six of seven. As JPEG at quality
+  90 the same documents give 30 to 60%. Texts of 160 and 1,500 letters came back whole at 92 and
+  up, the shorter at 85 too. At 75 nothing is left: it rounds a one-level step away. Playwright's imitation of a
+  1.25 screen moves the layer by a pixel halfway down and gives 87%; a browser really at 1.25
+  does not. 12,000 packed bytes is the most.
+- **Off until asked for**, for one tab, never remembered, and the status bar says it is on: the
+  picture holds hidden lines and rules too. Turning it on says so. What a picture carries opens
+  as an unsaved document, like a link's (`plainName`).
+- An open document still takes a pasted picture as a picture; a note offers what it carries.
+
+**Not covered.** A photo of a screen, a picture turned or stretched, and the files a document uses:
+turning it on names those. Exports and print do not carry it.
+
+### D281. A number is dragged in the text
+**Context.** The owner (22 Dec 2026) asked for things "people didn't even know is possible". The
+app already nudges what is at the caret with Ctrl+Up; dragging shows what depends on a number.
+
+**Adopted.**
+- Resting the pointer on a number, a date or a time shows a small grip under it, and dragging
+  the grip changes what is written (`features/magic/scrub.ts`). On a touch screen the grip shows
+  where the caret is put. Dragging the number itself would take text selection away, so it does not.
+- A round number moves in round steps (1200 by 100, 39.00 by 1), any other by its last place.
+  Shift takes ten steps. Digits that are part of a name, a colour, a version, an address or a
+  list's own number cannot be dragged (`scrubAt` in `nudge.ts`).
+- Changes are at least 90 ms apart, so each is parsed and drawn before the next. They stay out
+  of the undo history; letting go writes the result as one step. Escape puts the text back.
+- Nudging and dragging keep the thousands of `1,999` apart (it became `1,1000` before).
+
+### D280. The text becomes the page, word by word
+**Adopted.** **View › Watch the text become the page** measures every word on screen in Source and
+in Preview, pairs them block by block (a longest common subsequence of the words), and moves two
+crossfading copies of each. Marks shrink into the word beside them, the page's boxes fade in, and a
+slider stops it anywhere. The mover is `selfscribe/morph` in the public package, with no
+dependencies, and the site's front page uses it too. With reduced motion asked for, nothing plays
+by itself. Pages and Slides are not covered: it needs a page that scrolls, and says so.
+
+### D279. A document's rules, compiled into a font
+**Context.** The owner (22 Dec 2026) showed Shu Ding's Geist Mono Highlight, a font that colours
+JavaScript with OpenType substitutions: "this kinda thing? but not limited to this", and "fix any
+limitations from the lexer".
+
+**Adopted.** `packages/selfscribe-font` compiles any document's own rules, not one fixed language.
+- **Exact, not a guess at likely words.** Every letter is written as three glyphs, the letter and two
+  that hold state. Chained substitutions in `calt` carry the state along the line, and reverse
+  chains bring back whether a pair closes. The coloured letters are COLR layers with a light and a
+  dark palette.
+- **Checked by shaping.** `test/shaper.ts` applies the font's lookups as a text shaper does, and
+  the result is compared with what the rules say for random lines.
+- **Windows.** DirectWrite applies a reverse chain only when its lookup is not behind an extension
+  record, allows two levels of nested chains, and gives up past about 3.4 glyphs a letter. The
+  font is written within those limits.
+- **What it leaves out is said**, rule by rule, in the dialog and in the result (`left`): a font sees
+  one line at a time, so blocks between fences, sums and tables stay text.
+- **The letters** are Geist Mono and Literata, under the SIL Open Font License, and so are the
+  fonts made.
+
+**Tried.** Every example compiled, with both sets of letters. 700 random lines and lines of up to
+3,000 letters drawn by DirectWrite itself, the same as the simulated shaper. **Not tried:** Core
+Text (macOS). Old Windows text boxes (RichEdit, WordPad) show plain letters.
+
+### D278. New signing keys: updates, and a release keystore for Android
+**Context.** The owner (28 Nov 2026), told the apps would not update themselves until a new
+update key was made: "can u? or just give me a command". The old update key's private half was
+lost (D276), and the Android build had a keystore step in the workflow but nothing in Gradle
+that signed with it.
+
+**Adopted.**
+- **A new update key pair**, made with `tauri signer generate --ci` (no password) into
+  `%USERPROFILE%\.tauri\selfscriber.key`; its public half replaces the old one in
+  `tauri.conf.json`. An app built with the old public half could never have been updated (the
+  key was lost and those builds had no updater), so nothing is cut off.
+- **An Android release keystore**, `%USERPROFILE%\.tauri\selfscribe-android.p12` (PKCS12, made
+  with OpenSSL since this computer has no Java; Java 17 on the build machine reads it), alias
+  `selfscribe`, one random password for the store and the key in the file beside it, written
+  without a line ending so no copy of it can differ. `gen/android/app/build.gradle.kts` now
+  signs the release build with it when `keystore.properties` is there.
+- **The owner adds the secrets** with the four commands in RELEASING.md ("Once", step 2): the
+  keys are read from their files and piped to `gh`, so they are never shown or typed.
+- **A release with no token** has its `latest.json` links pointed at the public repository as
+  it is copied there.
+
+**Not yet.** Code signing for Windows and macOS (paid: Azure Trusted Signing, the Apple
+Developer Program), from donations (D274).
+
+### D277. Selfscribe's relay, relay.selfscribe.dev, is the app's own unless you choose otherwise
+**Context.** The owner (28 Nov 2026), asked whether a relay was live: "yea relay.selfscribe.dev
+is cool", with the Cloudflare token given Workers permissions. D268 left "Selfscribe's own
+relay" for later and made the relay something each person set up; the roadmap had it as the
+free one, paid for by donations.
+
+**Adopted.**
+- **The relay of `relay/` runs at `https://relay.selfscribe.dev`**: a Worker named
+  `selfscribe-relay` with its rooms as SQLite Durable Objects (the free plan), and also at its
+  workers.dev address. `node tools/deploy.mjs relay` puts it there: it reads
+  `relay/wrangler.toml`, bundles the Worker with the workspace's esbuild, uploads it through
+  Cloudflare's API with only the migrations it has not had, points the domain at it (Cloudflare
+  makes the DNS record and certificate) and waits for `/v1/health`. No wrangler is needed. A
+  setting in wrangler.toml the tool does not send stops it, so nothing is silently left out.
+  The token needs Workers Scripts › Edit and Workers Routes › Edit besides Pages.
+- **The app goes through it unless told otherwise.** `set relay` in preferences.self: no line
+  is Selfscribe's relay, an address is one of your own, `off` (or `none`) is none. Settings ›
+  Sync › Relay is three choices (Selfscribe's relay, with Test; a relay of your own, with the
+  address, Test and Save; None). So Share live gives a link for anywhere and linked devices
+  keep in step when apart with nothing to set up. Everything is still sealed on the device
+  first (D268): the relay sees addresses, times and sizes, never the text.
+- **A browser a test tool drives** (`navigator.webdriver`: Playwright's, and happy-dom in the
+  unit tests) does not go to Selfscribe's relay by itself, so no test reaches the real one; a
+  relay set by hand is used as ever.
+
+**Tried.** The deploy, then a room on the deployed relay from a script: a host claimed it, a
+guest joined, data went both ways, `ping` was answered, `end` closed both. The setting's unit
+tests, the relay and devices e2e, and the panel looked at. **Not tried:** two people on
+different networks through it from the built apps.
+
+### D276. The Mac is released; a release without a token is made in the app's repository
+**Context.** The owner (27 Nov 2026), releasing 0.9.3: "can all the released go up?", then "no
+do the mac". D274 had kept macOS out of tagged releases. The app's repository had no secrets:
+no `RELEASES_TOKEN` (so a tagged build could not write to the public releases repository) and
+no update signing key (it is not on the laptop either).
+
+**Adopted.**
+- **macOS is released again** with every tag: the universal `.dmg` in the desktop job and the
+  Apple-silicon command line in the cli job. It is unsigned until the `APPLE_*` secrets are set;
+  the download page and the release notes say to open it the first time with right-click › Open.
+  `mac.yml` stays for a test build by hand.
+- **Without `RELEASES_TOKEN`** the desktop and release jobs make the release in the app's own
+  repository (its job token may write nowhere else), and the release is copied to the public
+  `SelfScribeDev/selfscribe` from a computer signed in to GitHub (`gh release download` there,
+  `gh release create` here). With the token, nothing changes: it goes straight to the public one.
+- **Without the update signing key** the apps build with no updater (`tauri.no-updater.json`),
+  as before, and the release notes no longer claim that installed apps update themselves.
+
+**Not yet.** Signed updates (a new key pair: the private half lost, the public half in
+`tauri.conf.json` has to change with it), a release keystore for Android (the APK is a debug
+build, so the next one installs only after this one is removed), and code signing.
+
+### D275. Style words: say how it looks without writing CSS
+**Context.** The examples carried about 2,500 CSS declarations, so styling a rule meant knowing
+CSS. The owner (27 Nov 2026): "yea u can use custom css but most of it should be shorthand,
+easy to do without knowing css", "like the light dark thing isn't css … you have a custom
+clean syntax for it". Lesson 3 and 02 §4 said "no shorthand tokens, ever", against cryptic
+tokens such as `s1.8em cEC4899 mb-2`. Words people already use about type and layout are a
+different thing: `{ bold warm pill }` reads a year later.
+
+**Adopted (spec 02 §4.1).**
+- **A part of a `{ }` block without a `:` is style words**; a part with one is a CSS
+  declaration, as before. Parts are separated by `;`, words by spaces or commas, so
+  `{ card warm; transform: rotate(-1deg) }` mixes them. The full form's `style` key and
+  `class NAME { }` take the same.
+- **Words are plain English with a fixed meaning**, each listed in 02 §4.1 with the CSS it
+  gives: `bold`, `italic`, `caps`, `small`, `big`, `centre`, `muted`, `pad 1em`, `above 2em`,
+  `line below`, `round`, `pill`, `row`, `grid 3`, `card`, `chip`, `label`, `callout`. A few
+  take values written the CSS way (`size 1.2em`, `gap 0.5em 1em`, `grid 4em 1fr`).
+- **Colours read the way the palette writes them.** A colour on its own is the text colour
+  (`{ bold crimson }`). A palette name wins over a CSS colour of the same name, because the
+  words are expanded after the whole rules block, imports included, is read. `COLOUR 40%`
+  fades a colour, `A dark B` is the palette's light and dark pair, `on warm` puts the text on
+  the colour in the shade that reads on it (`--on-warm`, D129), and `on sky to sea down` is a
+  gradient.
+- **Later wins.** What a word brings as a default (a row's gap, a card's padding, the text
+  colour `on` picks) comes first, then everything as written, so `{ pad 2em card }` keeps the
+  2em and `{ white on warm }` keeps white.
+- **Mistakes are warnings at the braces**: an unknown word with the closest word ("did you
+  mean 'bold'?"), a word missing its value with an example, a CSS property written without
+  its colon with the declaration to write instead. The word is skipped; the rest applies.
+- **The rule table keeps both**: `style` is the CSS the renderers use, `style_src` what was
+  written, which the formatter writes back, so converting a rule keeps its words. The JSON
+  gives the editor both (`decls`, `written`).
+- **CSS stays the way to say anything else**: positions, counters, transforms, a custom
+  property for a plugin. Lesson 3's rule becomes: style is words or plain CSS in braces, never
+  abbreviations.
+
+### D274. One domain, a hosted service later, and a Mac build kept private
+**Context.** The owner (27 Nov 2026): "i only want selfscribe.dev, i don't wanna use
+selfscriber.app"; licensing should say that "there will be a paid service available for
+features involving online hosting + cloud storage & sync", and that donations pay for code
+signing and reaching every system; the command line, usable anywhere, was missing from it;
+and a macOS build should be made on GitHub Actions but "not publicly release mac, yet".
+
+**Adopted.**
+- **The web app is app.selfscribe.dev** (Pages project `selfscribe-app`), the website
+  selfscribe.dev; selfscriber.app is not used (D121's app name stays the app's name). A
+  subdomain, not `selfscribe.dev/app/`, because the web build's assets are addressed from the
+  top (`/assets/…`) as the desktop and Android builds load them.
+- **LICENSING.md** says the app stays free, every feature of it; a paid service for online
+  hosting, cloud storage and sync through our servers will come, and is a service, not part of
+  the app (your own devices and your own relay stay free); donations pay for code signing and
+  for building and testing on every system. It names the command line (`self`, MIT) as usable
+  anywhere and shippable in other products. The donate page says the same.
+- **macOS is built by hand, never released**: `.github/workflows/mac.yml` (Run workflow) makes
+  a universal unsigned .dmg and the command line as artifacts kept 14 days. `build.yml` no
+  longer builds macOS for a tag's release, and its iOS job runs only by hand (a macOS runner
+  costs ten times the minutes of a private repository).
+
 ### D273. No Pro and no supporter key: everything is free, donations only
 **Context.** D216 made Pro free to use and asked for donations; D266 moved the donations to
 Stripe and made the supporter key a signed key checked offline. What was left still spoke of
@@ -4501,7 +4794,7 @@ needs a build.
 
 **Not yet.** A folder kept in step through the relay (PROTOCOL.md has the plan: the four
 operations of a sync location, asked of the device that holds the folder). Selfscribe's own
-relay. A phone.
+relay (since D277: relay.selfscribe.dev, the default). A phone.
 
 ### D267. A button in each record of a view, that runs an action for it
 **Context.** The plant-care example (26 Nov) needed a Watered button per plant. A view could

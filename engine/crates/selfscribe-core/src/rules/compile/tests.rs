@@ -1179,3 +1179,38 @@ fn class_selectors_take_pseudos_and_one_element() {
         assert!(d(bad).iter().any(|m| m.contains("after the name only")), "{bad}: {:?}", d(bad));
     }
 }
+
+// ----- style words (D275) -----
+
+#[test]
+fn style_words_expand_with_the_whole_palette() {
+    // The palette comes after the rule and still counts; `gold` is the palette's.
+    let c = compile("line ! _ -> p { bold gold pill; letter-spacing: 1px }\nclass tag { chip warm }\npalette gold #b08d00\npalette warm #c2410c");
+    assert_eq!(diags(&c), Vec::<String>::new());
+    let r = rule(&c, 1);
+    assert_eq!(
+        r.style,
+        ["font-weight: 700", "color: var(--gold)", "border-radius: 999px", "letter-spacing: 1px"]
+    );
+    // What was written stays, for the formatter.
+    assert_eq!(r.style_src, ["bold gold pill", "letter-spacing: 1px"]);
+    let class = c.table.classes.first().unwrap();
+    assert!(class.style.iter().any(|d| d == "color: var(--warm)"), "{:?}", class.style);
+    // Without the palette entry, gold is CSS's gold.
+    assert_eq!(only("line ! _ -> p { gold }").style, ["color: gold"]);
+    // The full form's style key takes words too.
+    assert_eq!(
+        only("rule\n  where line\n  match ! _\n  out p\n  style bold italic").style,
+        ["font-weight: 700", "font-style: italic"]
+    );
+}
+
+#[test]
+fn style_word_problems_point_at_the_braces() {
+    assert_eq!(d("line ! _ -> p  { blod }"), ["warning 2:1 unknown style word 'blod'; did you mean 'bold'?"]);
+    assert_eq!(d("class x { size }"), ["warning 2:9 'size' needs a size, as in 'size 1.2em'"]);
+    assert_eq!(
+        d("rule\n  where line\n  match ! _\n  out p\n  style bold sunset"),
+        ["warning 6:3 unknown style word 'sunset', and no colour of that name in the palette"]
+    );
+}

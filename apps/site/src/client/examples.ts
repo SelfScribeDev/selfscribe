@@ -7,6 +7,7 @@
 import './docs.ts';
 import { hydrate, registerPlugin } from 'selfscribe/client';
 import { catalog, readPlugin } from 'selfscribe-plugins';
+import { exampleText, fileJumps, liveExample } from './live-example.ts';
 
 function registerCatalog(): void {
   for (const info of catalog) {
@@ -22,11 +23,15 @@ function registerCatalog(): void {
 
 function hydrateWhenNear(): void {
   const hosts = Array.from(document.querySelectorAll<HTMLElement>('.ex-rendered .preview-host'));
+  // An example's own page answers clicks that write to the file (a vote, a switch); the
+  // gallery's small pictures stay still.
+  const text = exampleText();
   const run = (host: HTMLElement): void => {
     const root = host.shadowRoot;
     if (!root || host.dataset['hydrated']) return;
     host.dataset['hydrated'] = 'pending';
-    void hydrate(root).then(() => {
+    const edits = text !== null && host.closest('.ex-page') ? liveExample(host, text) : undefined;
+    void hydrate(root, edits ? { edits } : {}).then(() => {
       host.dataset['hydrated'] = 'done';
     });
   };
@@ -105,15 +110,26 @@ function setupFilters(): void {
     }
   };
 
+  // Picked while scrolled down, the shorter gallery would leave the reader at the footer: back
+  // to its top, just under the filter bar that stays on screen.
+  const toTop = (): void => {
+    const shelf = document.querySelector<HTMLElement>('.ex-shelf');
+    if (!shelf) return;
+    const under = document.querySelector('.ex-bar')?.getBoundingClientRect().bottom ?? 0;
+    const top = shelf.getBoundingClientRect().top;
+    if (top < under) window.scrollTo({ top: top + window.scrollY - under - 8 });
+  };
   for (const b of categories) {
     b.addEventListener('click', () => {
       f.category = b.dataset['filter'] ?? 'all';
       apply();
+      toTop();
     });
   }
   select?.addEventListener('change', () => {
     f.narrow = select.value || null;
     apply();
+    toTop();
   });
   document.querySelector('[data-reset]')?.addEventListener('click', () => {
     f.category = 'all';
@@ -126,3 +142,4 @@ function setupFilters(): void {
 registerCatalog();
 hydrateWhenNear();
 setupFilters();
+fileJumps();

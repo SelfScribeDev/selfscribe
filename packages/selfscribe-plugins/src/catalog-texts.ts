@@ -1014,12 +1014,16 @@ export const TEXTS: Readonly<Record<string, PluginTexts>> = {
     description: [
     "Write a sum on a line and end it with =, and the result shows after the = on the page (rent 900 + bills 120 = reads 1,020). Words before a number are its label and name it, so rent is 900 and bills 120 on the lines below. name = sum names a result too, and a name can be several words (per person = total / 3).",
     "The usual + - * / ^ and brackets work, % gives percentages (20% of 80, 80 + 10%) and a currency sign before or after a number (£12, 12 €) carries through. Two currencies never mix: the line says so instead. sum = and avg = add up the results above, back to a blank line. Numbers are exact decimals, and thousands separators are fine.",
-    "Inside a sentence, [calc 12 * 4] shows 48, and hovering shows the sum. Nothing is written into the text, so the document reads the same without the plugin.",
+    "A number in square brackets can be changed on the page: price [£320,000] 200,000 to 450,000 is a box with a slider (by 500 sets the step), and [x] first home is a tick worth 1 or 0. A result that rests on one can be pulled left and right, and the number behind it follows: the first it rests on, or the one whose name ends in *. The new number is written into the block.",
+    "Inside a sentence, [calc 12 * 4] shows 48, and hovering shows the sum. Results are never written into the text, so the document reads the same without the plugin.",
+    "A name made in one block works in the whole document, in its other blocks and in sentences. sum(bills.amount) adds up a column of the table called bills, and budget: left is the number called left in the document called budget. All of them follow when a number changes.",
   ].join("\n\n"),
     examples: [
     { title: "Sharing a flat", body: fence("calc", "# September\nrent 900 + bills 120 =\nfood 45 * 4 =\ntotal = rent + bills + food\nper person = total / 3") },
+    { title: "Numbers to change", body: fence("calc", "# Buying a flat\nprice [£320,000] 200,000 to 450,000\ndeposit* [£48,000] 10,000 to 120,000\nrate [4.5%] 1% to 8%\n[x] first home\n\nloan = price - deposit\nstamp duty = 2% of price * (1 - first home)\ninterest a month = rate of loan / 12") },
     { title: "Currencies and percentages", body: fence("calc", "flights £240 * 2 =\nhotel £95 * 4 =\ntip 10% of hotel =\nsum =") },
     { title: "In a sentence", body: "Four weeks of lunches come to [calc 4 * 5 * £7.50]." },
+    { title: "A sentence that follows a slider", body: "In a year that is [calc a month * 12].\n\n" + fence("calc", "a month [£200] 50 to 400 by 10") },
   ],
   },
   "until": {
@@ -1035,7 +1039,7 @@ export const TEXTS: Readonly<Record<string, PluginTexts>> = {
   "poll": {
     description: [
     "The first line is the question. Each option starts with -, and its votes follow it as tally marks (- Tea |||) or a number (- Tea (3)). The poll shows each option as a bar with its count and share, and marks the leader.",
-    "Click an option to add a vote: the line in the text changes, as one undo step, so the document stays the record and anyone can read the result without the plugin. Where a document is read-only, the bars show without buttons.",
+    "Click an option to vote: the line in the text changes, as one undo step, so the document stays the record and anyone can read the result without the plugin. Each reader has one vote: clicking another option moves it, and clicking yours again takes it back. Where a document is read-only, the bars show without buttons.",
   ].join("\n\n"),
     examples: [
     { title: "Where to eat", body: fence("poll", "Where shall we eat on Friday?\n- The Thai place |||\n- Noodle bar ||||| |\n- Bring our own |") },

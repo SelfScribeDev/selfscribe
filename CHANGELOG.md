@@ -1,12 +1,48 @@
 # Changes
 
 What changed for people who use the packages (`selfscribe`, `selfscribe-plugins`, `selfscribe-cm6`,
-`selfscribe-fs`) or the `self` command line tool.
+`selfscribe-font`, `selfscribe-fs`) or the `self` command line tool.
 
 Versions: the packages and the engine are 0.x until they are published, and move together;
 the headings below name the app version each change came with.
 
-## Unreleased (0.9.1)
+## 0.9.5
+
+`selfscribe-font`, a new package: `compileFont` turns a document's rules into a colour font, so
+text set in it is coloured by those rules in any program that draws colour fonts, with no
+script. Its README says how, and what a font cannot do.
+
+`selfscribe/morph`, a new part of `selfscribe`: `wordsOf` reads the words of an element and where
+they stand, and `Morph` moves them from one element's places to another's, by a slider or a play
+button. `selfscribe-cm6/pattern` is exported: `compileRules` gives a document's rules as patterns.
+
+`selfscribe/paper`, a new part of `selfscribe`: a page whose screenshot is its document. `drawPaper`
+makes a see-through layer from a document's bytes, `putPaper` lays it over an element, and
+`PaperReader` gets the bytes back from a picture, or from several that each show a part.
+`sealDocument` and `openDocument` pack a name and a text into those bytes and unpack them. The
+picture carries the whole source, hidden lines included, so tell people when it is on.
+
+`selfscribe/inline`, a new part of `selfscribe`: `createInline` is the worker's `parse` on the
+page's own thread, from the engine's bytes, for pages that cannot start a worker.
+
+`selfscribe-plugins`: `calc` has numbers to change on the page (`price [£320,000] 200,000 to
+450,000`, `[x] first home`), and a result that rests on one can be pulled to change it.
+
+`selfscribe-plugins`: a document's `calc` sums work together. A name made in one block works in
+the others and in a sentence, `sum(bills.amount)` totals a table, and `budget: left` is a number of
+another document. A host says where documents come from with `provideCalcDocs` and tells the page of
+a change with `calcChanged`; without one, the page a block is on is read. Charts are drawn at the
+width of their place, so their labels keep one size.
+
+`selfscribe-cm6`: Ctrl or Cmd with a click on a link in a drawn block follows it; before, the block's
+source opened and the link was gone.
+
+`selfscribe-plugins`: a figure on a data view's tile gets smaller instead of breaking in the
+middle, `trail` on a narrow page puts a step's notes under it, and a past `until` takes the colour
+of the text around it. `selfscribe-cm6`: the rule chip shows a pattern as it is typed, without its
+escapes; four new Help entries.
+
+## 0.9.1
 
 0.9.1 adds, over 0.9.0: data rules, queries, totals and pivots; tables of a database as
 sources; mail merge from any of them, set up by clicking; flow diagrams that move, are shown

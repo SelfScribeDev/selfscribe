@@ -6,12 +6,13 @@
 
 use super::kernel::{self, KernelSplit};
 use super::lex::{self, Lexed, Tok, Track};
-use super::{pattern, ClassStyle, Compiled, Origin, PaletteEntry, Rule, RuleTable, Where};
+use super::{pattern, style_words, ClassStyle, Compiled, Origin, PaletteEntry, Rule, RuleTable, Where};
 use crate::ast::{DecoKind, Decoration, ImportRecord, RuleId, ScopeId, Settings};
 use crate::diag::{Diagnostic, Severity};
 use crate::limits;
 use crate::options::{DefaultRules, Level, ParseOptions};
 use crate::paths::{self, ImportTarget};
+use crate::safety;
 use crate::span::Span;
 use crate::templates;
 
@@ -52,6 +53,7 @@ pub(crate) fn compile_rule_text(text: &str, slot: char) -> Option<Rule> {
         depth: 0,
     };
     c.run_block(&mut fr, Span::new(0, text.len()));
+    c.expand_styles_with(true);
     if !c.diags.is_empty() || c.rules.len() != 1 {
         return None;
     }
@@ -123,6 +125,8 @@ struct RuleInfo {
     pos: Pos,
     file: Option<String>,
     target_warning: Option<String>,
+    /// Where the rule's `{ }` or `style` key is, for problems with its style words (D275).
+    style_pos: Pos,
 }
 
 struct Compiler<'o, 'a> {
@@ -144,6 +148,8 @@ struct Compiler<'o, 'a> {
     /// `palette` entries and `class` styles, in first-definition order (D129, D130).
     palette: Vec<PaletteEntry>,
     classes: Vec<ClassStyle>,
+    /// Where each class's `{ }` is (same index as `classes`), for problems with its words.
+    class_pos: Vec<(Option<String>, Pos)>,
     /// Where the main document wrote each palette entry, to point at it when a rulebook's
     /// later entry of the same name replaces it.
     palette_main: Vec<(String, Pos)>,
@@ -196,8 +202,49 @@ impl<'o, 'a> Compiler<'o, 'a> {
             re_enabled: cfg!(feature = "re") && opts.allow_re,
             palette: Vec::new(),
             classes: Vec::new(),
+            class_pos: Vec::new(),
             palette_main: Vec::new(),
             class_at: Vec::new(),
+        }
+    }
+
+    /// Expands the style words of every rule and class (D275), now that the palette is
+    /// complete, and checks what they give (D42). Problems point at the `{ }`.
+    fn expand_styles(&mut self) {
+        self.expand_styles_with(false);
+    }
+
+    /// `any_name`: a rule read alone (the formatter) has no palette, so any name that is not
+    /// a CSS colour counts as one of the palette's.
+    fn expand_styles_with(&mut self, any_name: bool) {
+        let names: Vec<String> = self.palette.iter().map(|e| e.name.clone()).collect();
+        let has = |n: &str| names.iter().any(|x| x == n) || (any_name && !style_words::is_named_colour(n));
+        let mut problems: Vec<(Option<String>, Pos, String)> = Vec::new();
+        let finish =
+            |src: &[String], at: (Option<String>, Pos), problems: &mut Vec<(Option<String>, Pos, String)>| {
+                let e = style_words::expand(src, &has);
+                let mut css = Vec::with_capacity(e.css.len());
+                for decl in e.css {
+                    if safety::css_decl_safe(&decl) {
+                        css.push(decl);
+                    } else {
+                        problems.push((at.0.clone(), at.1, format!("unsafe css dropped: '{decl}'")));
+                    }
+                }
+                for p in e.problems {
+                    problems.push((at.0.clone(), at.1, p));
+                }
+                css
+            };
+        for (r, info) in self.rules.iter_mut().zip(&self.info) {
+            r.style = finish(&r.style_src, (info.file.clone(), info.style_pos), &mut problems);
+        }
+        for (i, c) in self.classes.iter_mut().enumerate() {
+            let at = self.class_pos.get(i).cloned().unwrap_or((None, Pos::START));
+            c.style = finish(&c.style_src, at, &mut problems);
+        }
+        for (file, pos, msg) in problems {
+            self.diag(file.as_ref(), Severity::Warning, pos, msg);
         }
     }
 
@@ -694,6 +741,7 @@ impl<'o, 'a> Compiler<'o, 'a> {
     // ----- finish -----
 
     fn finish(mut self, split: KernelSplit) -> Compiled {
+        self.expand_styles();
         let mut tables = Vec::with_capacity(self.scopes.len());
         let default_declared = self.scopes.first().is_some_and(|s| s.declared);
         tables.push(scopes::table(None, default_declared, &self.default_active, &self.rules));

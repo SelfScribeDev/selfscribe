@@ -13,27 +13,28 @@ palette
   name  #6741d9  dark #b197fc
 
 # ---- The frame: every chat line below has group div.chat, so they gather into one -------
-class chat  { display: flex; flex-direction: column; gap: 0.35em; max-width: 31em; margin: 0 auto 2em; padding: 0 1em 1.2em; border-radius: 22px; border: 1px solid color-mix(in srgb, currentColor 13%, transparent); background: color-mix(in srgb, currentColor 3%, transparent); font: 0.95em/1.45 var(--doc-font-ui); overflow: hidden }
+class chat  { column  gap 0.35em  max-width 31em  margin 0 auto 2em  pad 0 1em 1.2em  round 22px  border  tint 3%  font ui  size 0.95em  line-height 1.45  clip }
 
 # ---- "# Name of the chat | who is in it": the bar at the top of the frame -------------
-line   # _           -> div.chat-head   split "|" span  group div.chat  { margin: 0 -1.1em 0.3em; padding: 0.85em 1em 0.75em; text-align: center; font-weight: 700; border-bottom: 1px solid color-mix(in srgb, currentColor 11%, transparent); background: color-mix(in srgb, currentColor 4%, transparent) }  as ch-head
-class chat-head > span:last-child  { display: block; font-weight: 400; font-size: 0.8em; opacity: 0.65 }
+line   # _           -> div.chat-head   split "|" span  group div.chat  { margin 0 -1.1em 0.3em  pad 0.85em 1em 0.75em  centre  bold  line below  tint 4% }  as ch-head
+class chat-head > span:last-child  { block  regular  size 0.8em  muted }
 
 # ---- "Name: message" on a line: a bubble on the left ------------------------------------
 # The first slot is the name, the second the message; _1 _2 writes both into the bubble.
-class bubble  { align-self: flex-start; max-width: 80%; padding: 0.45em 0.85em 0.5em; border-radius: 4px 18px 18px 18px; background: color-mix(in srgb, currentColor 8%, transparent) }
+# `sit left` keeps a bubble on the left of the frame.
+class bubble  { max-width 80%  pad 0.45em 0.85em 0.5em  round 4px 18px 18px 18px  tint 8%  sit left }
 line   _: _          -> div.bubble      _1 _2  group div.chat  as ch-bubble
 
 # ---- "Me: message": your own bubble, on the right in blue ------------------------------
 # Me: has more written characters than _: _, so this rule wins for your lines.
-line   Me: _         -> div.bubble.me   group div.chat  { align-self: flex-end; border-radius: 18px 4px 18px 18px; background: color-mix(in srgb, var(--me) 22%, transparent) }  as ch-me
+line   Me: _         -> div.bubble.me   group div.chat  { round 18px 4px 18px 18px  tint me 22%  sit right }  as ch-me
 
 # ---- <Name> shows the name above the message; [09:12] puts the time on the right ------
-inline <_>           -> b.who           { display: block; font-size: 0.78em; color: var(--name) }  as ch-who
-inline [_]           -> time            { float: right; margin: 0.25em 0 0 0.9em; font: 0.72em/1.6 var(--doc-font-mono); opacity: 0.55 }  as ch-time
+inline <_>           -> b.who           { block  tiny  colour name }  as ch-who
+inline [_]           -> time            { float right  margin 0.25em 0 0 0.9em  font mono  tiny  line-height 1.6  faint }  as ch-time
 
 # ---- "-- Saturday --" on its own line: a divider between days ---------------------------
-line   -- _ --       -> div.divider     group div.chat  { align-self: center; margin: 0.8em 0 0.3em; padding: 0.3em 0.9em; border-radius: 999px; font: 600 0.7em/1.2 var(--doc-font-ui); letter-spacing: 0.12em; text-transform: uppercase; background: color-mix(in srgb, currentColor 7%, transparent); opacity: 0.75 }  as ch-divider
+line   -- _ --       -> div.divider     group div.chat  { label  semibold  size 0.7em  line-height 1.2  margin 0.8em 0 0.3em  pad 0.3em 0.9em  pill  tint  muted  sit middle }  as ch-divider
 
 # ---- *italic*, **bold** and `code` inside a message --------------------------------------
 inline *_*           -> em

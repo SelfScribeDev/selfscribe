@@ -23,12 +23,14 @@ block  ``` flashcards ... ```  -> flashcards  verbatim
 block  ``` pomodoro ... ```    -> timer  verbatim
 
 # ---- ":::: decks" ... "::::": the decks side by side, as many as fit ----------------------
-block  :::: decks ... ::::     -> div.decks  { display: grid; grid-template-columns: repeat(auto-fit, minmax(20em, 1fr)); gap: 0.6em 1.6em; align-items: start; margin: 0.4em 0 1em }  as sd-decks
+# The decks share the width out, as many to a row as are 20em wide.
+block  :::: decks ... ::::     -> div.decks  { grid fit 20em  gap 0.6em 1.6em  align top  margin 0.4em 0 1em }  as sd-decks
 
 # ---- "lead …" at the start of a line: a larger, quieter opening paragraph ---------------
-line   lead _      -> p.lead { font-size: 1.12em; opacity: 0.8; margin-top: -0.4em }  as sd-lead
+line   lead _      -> p.lead { large  muted  above -0.4em }  as sd-lead
 # ---- "trip …": the line of small capitals above the title --------------------------------
-line   trip _      -> div.trip { font: 700 0.74em/1 var(--doc-font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--tile); border-top: 3px solid var(--tram); padding-top: 0.8em; width: fit-content; margin-bottom: -2.6em }  as sd-trip
+# The tram-yellow line above is as wide as the words: width fit-content is CSS.
+line   trip _      -> div.trip { label tile  spaced 0.16em  line-height 1  line above 3px tram  pad 0.8em 0 0  below -2.6em; width: fit-content }  as sd-trip
 ~~~
 trip Lisbon · 12 to 16 March 2027
 # Portuguese before the trip

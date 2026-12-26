@@ -36,6 +36,9 @@
 .rd-private { display: flex; align-items: flex-start; gap: 10px; margin: 18px 2px 0; font: 15px/1.5 var(--ui); color: var(--fg); }
 .rd-lock { flex: none; margin-top: 1px; fill: none; stroke: var(--accent); stroke-width: 1.9; stroke-linecap: round; }
 .rd-status { min-height: 1.4em; margin: 8px 2px 0; font-size: 14px; color: var(--warning); }
+/* The open view's message line, under its bar: nothing there until there is something to say. */
+.rd-view-status { min-height: 0; margin: 0; padding: 0 20px 8px; font-family: var(--ui); }
+.rd-view-status:empty { display: none; }
 
 .rd-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
 .rd-tile { padding: 20px 22px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }

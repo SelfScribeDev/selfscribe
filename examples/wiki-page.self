@@ -11,13 +11,12 @@ set title Wiki article
 # ---- Colours, each with its shade for dark pages -------------------------------------
 palette
   link  #3366cc  dark #8fb3ff
-  rule  color-mix(in srgb, currentColor 20%, transparent)
-  box   color-mix(in srgb, currentColor 4%, transparent)
 
 # ---- "= Title =", "== Section ==", '''bold''', ''italic'' --------------------------------
-# A heading takes its face from a value the page reads, so these rules set that value.
-line   = _ =              -> h1.wiki-title   { --doc-font-heading: var(--doc-font, Georgia, serif); border-bottom: 1px solid var(--rule); padding-bottom: 0.15em }  as wk-title
-line   == _ ==            -> h2              fold 2  { --doc-font-heading: var(--doc-font, Georgia, serif); overflow: hidden; border-bottom: 1px solid var(--rule); padding-bottom: 0.15em }  as wk-h2
+# A heading takes its face from a value the page reads, so these rules set that value,
+# after the words.
+line   = _ =              -> h1.wiki-title   { line below  pad 0 0 0.15em; --doc-font-heading: var(--doc-font, Georgia, serif) }  as wk-title
+line   == _ ==            -> h2              fold 2  { clip  line below  pad 0 0 0.15em; --doc-font-heading: var(--doc-font, Georgia, serif) }  as wk-h2
 line   === _ ===          -> h3              fold 3
 # Three quotes are a longer pattern than two, so '''bold''' wins over ''italic''.
 inline '''_'''            -> b
@@ -29,37 +28,39 @@ inline <code>_</code>     -> code            verbatim
 # `group` wraps neighbouring lines in one list.
 line   * _                -> li              group ul   nest
 line   # _                -> li              group ol   nest
-line   ; _                -> dt              group dl   { font-weight: 700; margin-top: 0.5em }  as wk-dt
-line   : _                -> dd              group dl   { margin-left: 1.6em }  as wk-dd
+line   ; _                -> dt              group dl   { bold  above 0.5em }  as wk-dt
+line   : _                -> dd              group dl   { indent 1.6em }  as wk-dd
 
 # ---- Links: [[Page]], [[Page|label]], [https://site label] ----------------------
 # The words before the bar fill href=_1, the label after it is what you read.
-class wikilink  { color: var(--link); text-decoration: none }
+class wikilink  { link  no-underline }
 inline [[_|_]]            -> a.wikilink      href=_1  _2  as wk-link
 inline [[_]]              -> a.wikilink      href=_1  _1  as wk-link1
 inline [https://_ _]      -> a.external      href="https://_1"  _2
 
 # ---- Templates in {{double braces}}, references and magic words -------------------------
-line   From _             -> div.tagline     keep  { font-size: 0.85em; opacity: 0.65; margin-bottom: 1.2em }  as wk-tagline
+line   From _             -> div.tagline     keep  { small  muted  below 1.2em }  as wk-tagline
 # {{Hatnote|…}}: a short note in italics above the article.
-line   {{Hatnote|_}}      -> div.hatnote     { font-style: italic; font-size: 0.92em; padding: 0 0 0.9em 1.6em; opacity: 0.85 }  as wk-hatnote
-block  {{Infobox _ ... }} -> aside.infobox   { float: right; width: 18.5em; margin: 0.2em 0 1em 1.6em; padding: 0 0 0.5em; font-size: 0.84em; line-height: 1.45; border: 1px solid var(--rule); background: var(--box) }  as wk-infobox
-line   | name = _         -> div.ib-name     { font-weight: 700; font-size: 1.2em; text-align: center; padding: 0.45em 0.6em; background: color-mix(in srgb, var(--link) 14%, transparent) }  as wk-ib-name
-line   | caption = _      -> div.ib-caption  { font-size: 0.9em; text-align: center; opacity: 0.7; padding: 0.5em 0.8em }  as wk-ib-caption
+line   {{Hatnote|_}}      -> div.hatnote     { italic  size 0.92em  pad 0 0 0.9em 1.6em  opacity 0.85 }  as wk-hatnote
+block  {{Infobox _ ... }} -> aside.infobox   { float right  width 18.5em  margin 0.2em 0 1em 1.6em  pad 0 0 0.5em  small  line-height 1.45  border  tint 4% }  as wk-infobox
+line   | name = _         -> div.ib-name     { bold  size 1.2em  centre  pad 0.45em 0.6em  tint link 14% }  as wk-ib-name
+line   | caption = _      -> div.ib-caption  { size 0.9em  centre  muted  pad 0.5em 0.8em }  as wk-ib-caption
 # Every other "| field = value" row is split at the = into two cells, label and value.
-line   | _ = _            -> div.ib-row      split "=" span  { display: grid; grid-template-columns: 6.2em 1fr; gap: 0.6em; margin: 0 0.8em; padding: 0.35em 0; border-top: 1px solid var(--rule) }  as wk-ib-row
-class ib-row > span:first-child  { font-weight: 700 }
-# {{Color box|#d6336c}}: a small square in a line's colour.
-inline {{Color box|_}}    -> span.colorbox   style="background: _1"  { display: inline-block; width: 0.85em; height: 0.85em; margin-right: 0.35em; vertical-align: -0.08em; border: 1px solid var(--rule) }  as wk-colorbox
-inline <ref>_</ref>       -> sup.ref         { font-size: 0.7em; color: var(--link) }  as wk-ref
-inline {{_}}              -> sup.cn          { font-size: 0.7em; font-style: italic; color: var(--link) }  as wk-cn
+line   | _ = _            -> div.ib-row      split "=" span  { grid 6.2em 1fr  gap 0.6em  margin 0 0.8em  pad 0.35em 0  line above }  as wk-ib-row
+class ib-row > span:first-child  { bold }
+# {{Color box|#d6336c}}: a small square in a line's colour, lowered a little to sit on the
+# text's baseline.
+inline {{Color box|_}}    -> span.colorbox   style="background: _1"  { inline  width 0.85em  height 0.85em  margin right 0.35em  border  raise -0.08em }  as wk-colorbox
+inline <ref>_</ref>       -> sup.ref         { size 0.7em  link }  as wk-ref
+inline {{_}}              -> sup.cn          { size 0.7em  italic  link }  as wk-cn
 line   \_\_TOC\_\_        -> hidden
 line   <references />     -> hidden
-line   ^ _                -> div.refitem     { font-size: 0.85em; padding-left: 1.4em; text-indent: -1.4em; margin: 0.2em 0 }  as wk-refitem
+# A hanging indent: the first line starts back where the padding begins.
+line   ^ _                -> div.refitem     { small  hang 1.4em  margin 0.2em 0 }  as wk-refitem
 
 # ---- Wiki tables: {| ... |}, ! header cells, | data cells, |- row breaks -----------
-block  {| _ ... |}        -> table.wikitable { border-collapse: collapse; margin: 1em 0; font-size: 0.9em }  as wk-table
-line   |+ _               -> caption         { font-weight: 700; padding-bottom: 0.4em }  as wk-caption
+block  {| _ ... |}        -> table.wikitable { margin 1em 0  size 0.9em; border-collapse: collapse }  as wk-table
+line   |+ _               -> caption         { bold  pad 0 0 0.4em }  as wk-caption
 line   |-                 -> hidden
 line   ! _                -> tr              split "!!" th
 line   | _                -> tr              split "||" td

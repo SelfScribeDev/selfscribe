@@ -134,7 +134,36 @@ Menu, 2026-09-14, 4, 60
 - **Functions:** `if(due < today; 'late'; 'on time')`, `round(price / 1.2; 2)`, `min`, `max`,
   `abs`, `concat`, `join` and `days`. Values are separated by `;` and text is in single quotes.
 
-`set currency £` shows money columns with the sign: `£1,095.00`.
+## Show money in your currency
+
+One setting puts the sign on every money column, with two places once any figure in it has
+pence:
+
+````demo
+~~~ selfscribe
+use markdown
+use data
+set currency € with rate
+~~~
+```data jobs as table plain sum total
+job, hours:number, rate:number, total = hours * rate
+Survey, 12, 80
+Menu, 4, 62.50
+```
+````
+
+- **The sign:** `set currency €`, `£`, `$`, or a three-letter code such as `CHF`.
+- **Which columns:** those named as money (`amount`, `price`, `cost`, `budget`, `paid`,
+  `balance`, `tax`, `vat`, `due` and the like) and those worked out from them. A count, hours,
+  a rate, a share or a year stays a plain number, and so does `total`, which adds up counts as
+  often as money.
+- **When the guess is wrong:** `with rate, fee` makes those columns money and `without tips`
+  keeps one plain. A column worked out from a `with` column follows it, as `total` does above.
+- **A column in another currency:** put the sign in its name, `price (£)` or `€ refunded`. It
+  wins over the document's.
+- **Figures:** thousands are grouped, `£1,095.00`; a column of years is not.
+- **Dates:** `set dates weekday` shows `Tue 14 Jul 2026` and `set dates iso` keeps
+  `2026-07-14`; `for due, start` after either limits it to those columns.
 
 ## Set rules for a column
 

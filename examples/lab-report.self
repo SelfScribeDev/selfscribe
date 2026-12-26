@@ -16,9 +16,9 @@ set style academic
 # ---- "By: names" and "Abstract: text" under the title: the title block --------------
 line    By: _                           -> div.byline
 line    Abstract: _                     -> div.abstract
-class byline { text-align: center; font-family: var(--doc-font-ui); font-size: 0.86em; letter-spacing: 0.01em; opacity: 0.72; margin: -0.4em 0 1.6em }
-class abstract { padding: 1em 2.4em 1.1em; margin-bottom: 1.6em; font-size: 0.93em; line-height: 1.55; border-block: 1px solid color-mix(in srgb, currentColor 16%, transparent) }
-class abstract::before { content: "Abstract"; display: block; text-align: center; font: 700 0.78em/1 var(--doc-font-ui); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.7em; opacity: 0.7 }
+class byline { centre  font ui  size 0.86em  spaced 0.01em  muted  margin -0.4em 0 1.6em }
+class abstract { size 0.93em  line-height 1.55  pad 1em 2.4em 1.1em  below 1.6em  line above below }
+class abstract::before { text "Abstract"  block  centre  label  spaced 0.14em  line-height 1  muted  below 0.7em }
 
 # ---- "::: figure {#name} Caption" ... ":::": a box numbered Figure 1, Figure 2… --------
 # The {#name} is the label you refer to. The words after it become the caption.

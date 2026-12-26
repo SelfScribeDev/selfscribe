@@ -139,8 +139,93 @@ generates a class per rule (its `as` name, else `self-r12` for rule 12) and emit
 block with an origin comment per rule. A rule's style is for its own elements: when another
 rule writes its `as` name as a class (`-> div.box`, `group ul.box`, `class=box`), its class is
 `self-r12` beside the name, with an `info` note (D264); `class NAME { … }` styles every element
-with a class. No shorthand tokens, ever. Declarations that could
-fetch or escape (`url(`, `@import`, `<` ...) are dropped with a diagnostic.
+with a class. The block holds style words (§4.1), CSS declarations, or both, separated by `;`.
+Declarations that could fetch or escape (`url(`, `@import`, `<` ...) are dropped with a
+diagnostic.
+
+### 4.1 Style words (D275)
+
+A part of a `{ }` block with no `:` (outside quotes and brackets) is style words: plain words
+that stand for CSS. Words are separated by spaces or commas; a word's value follows it.
+
+```
+line   ## _      -> div.kicker  { label warm }
+word   TODO      -> span        { chip crimson }
+block  ::: tip ... :::  -> aside  { callout honey; transform: rotate(-0.5deg) }
+class  facts     { row gap 0.5em above 1.3em }
+```
+
+**Colours.** A colour is a palette name (`var(--NAME)`), a CSS colour name, `#hex`, or a colour
+function (`rgb()`, `color-mix()`, `var()`). A palette name wins over a CSS colour of the same
+name; the words are read after the whole rules block, imports included, so the palette may
+come later. `doc-NAME` and `on-NAME` name the host's and the palette's own variables, and `ink`
+is the text colour (`currentColor`) unless the palette has an `ink`. After a
+colour, a percentage fades it (`warm 40%` is
+`color-mix(in srgb, var(--warm) 40%, transparent)`), and `dark COLOUR` gives its value on dark
+pages, as in a palette (`#333 dark #eee` is `light-dark(#333, #eee)`).
+
+| Words | CSS |
+|---|---|
+| a colour on its own, `colour C`, `color C` | `color: C` |
+| `on C` | `background: C`, and the text colour that reads on it: `var(--on-NAME)` for a palette name, near-black or white for a CSS colour name, a hex or `rgb()` |
+| `on C to C … [down\|across\|diagonal]` | `background: linear-gradient(…)`, across by default |
+| `background C` | `background: C` (a gradient as for `on`) |
+| `tint [C] [N%]` | `background: color-mix(in srgb, C N%, transparent)`; C defaults to the text colour at 7%, a named C to 12% |
+| `bold` `semibold` `medium` `heavy` `light` `regular` | `font-weight` 700, 600, 500, 800, 300, 400 |
+| `italic` `upright` | `font-style: italic` / `normal` |
+| `underline` `strike` `no-underline` | `text-decoration` underline, line-through, none |
+| `caps` (`uppercase`) `no-caps` `lowercase` `capitalise` `small-caps` | `text-transform` / `font-variant` |
+| `serif` `sans` `mono` | a serif, sans-serif or monospace face |
+| `font ui\|heading\|body\|serif\|sans\|mono\|hand` or `font "Name" …` | `font-family`: the page's interface, heading or body face, a stock face, or the names given. `font body mono` (or another stock face after `body` or `heading`) is the page's face, or that face where a host sets none |
+| `tiny` `small` `large` `big` `huge`, `size L` | `font-size` 0.75em, 0.85em, 1.15em, 1.4em, 2em, or L |
+| `spaced [L]` `tight` | `letter-spacing` L (0.08em), -0.02em |
+| `snug` `airy`, `line-height N` | `line-height` 1.2, 1.75, N |
+| `left` `right` `centre` (`center`, `centred`) `justify` | `text-align` |
+| `nowrap` `balanced` `tabular` | `white-space: nowrap`, `text-wrap: balance`, `font-variant-numeric: tabular-nums` |
+| `muted` `faint`, `opacity N` | `opacity` 0.7, 0.5, N |
+| `text "…"` | `content` (for `::before` and `::after`; quoted text, `counter(NAME)`, `attr(NAME)`, `var(--NAME)`) |
+| `pad [L…]`, `pad SIDE L` | `padding`, 1 to 4 sizes (0.5em 0.8em); or one side: `left`, `right`, `above`, `below` |
+| `margin L…`, `margin SIDE L`, `above L`, `below L` | `margin` (one side as for `pad`), `margin-top`, `margin-bottom` |
+| `indent [L]`, `first-indent [L]`, `hang [L]` | `margin-left`, `text-indent`, a hanging indent (`padding-left: L; text-indent: -L`); 1.5em |
+| `width L` `max-width L` `min-width L` `height L` `min-height L` `max-height L` | the same properties |
+| `middle` | `margin-left: auto; margin-right: auto` (a box with a width, in the middle) |
+| `gap L [L]` | `gap` |
+| `border [L] [solid\|dashed\|dotted\|double] [C]`, `border none` | `border`; what is left out is 1px, solid and the text colour at 15%. A `var()` here is the colour |
+| `line above\|below\|left\|right\|around … [L] [STYLE] [C]` | `border-top`, `-bottom`, `-left`, `-right` or `border`, as for `border` |
+| `round [L…]` (`rounded`), `pill`, `circle` | `border-radius` L (0.4em), 999px, 50% |
+| `shadow [C]` | a soft `box-shadow`, in C when given |
+| `row`, `row nowrap` | `display: flex`, wrapping (or not), centred across, gap 0.5em |
+| `column` (`stack`) | `display: flex; flex-direction: column`, gap 0.4em |
+| `grid`, `grid fit L`, `grid N`, `grid L L …` | `display: grid`, gap 1em; as many 14em (or L) columns as fit, stretched to fill the row; N equal columns; or the widths given |
+| `columns N` | `columns: N`, gap 2em (text flowing in N columns) |
+| `spread`, `pack left\|middle\|right\|spread`, `align top\|middle\|bottom\|baseline\|stretch`, `grow [N]` | `justify-content: space-between`, `justify-content`, `align-items`, `flex-grow` |
+| `sit left\|middle\|right\|stretch` | `align-self` start, center, end, stretch: where one thing sits in the row or column around it |
+| `raise [L]` | `vertical-align: L` (0.15em; less than 0 lowers) |
+| `inline` `block` `hide` | `display` inline-block, block, none |
+| `float left\|right`, `clip`, `scroll` | `float`, `overflow` hidden, auto |
+| `tilt N` | `transform: rotate(Ndeg)` |
+| `no-bullets`, `bullet "→ "` | `list-style: none; padding-left: 0`, `list-style-type` |
+| `keep-together`, `new-page` | `break-inside: avoid`, `break-before: page` |
+| `card [C]` | padding 1em 1.2em, corners 0.6em, a faint border and background in C (the text colour) |
+| `chip [C]` | an inline pill: padding 0.1em 0.6em, 0.85em, a 13% background of C, text in C when given |
+| `label [C]` | small bold capitals in the interface face, spaced, text in C when given |
+| `callout [C]` | padding 0.7em 1em, a 4px line on the left in C and an 8% background of it |
+
+L is a size: a number with a unit (`1.2em`, `12px`, `50%`, `1fr`), `0`, `auto`,
+`max-content`, `min-content`, `fit-content`, or `calc()`, `min()`, `max()`, `clamp()`, `var()`.
+N is a number.
+
+- **Later wins.** The defaults some words bring (a `row`'s gap, a `card`'s padding, the text
+  colour `on` picks) come first, then every word and declaration in the order written. So
+  `{ pad 2em card }` keeps 2em, `{ white on warm }` keeps white, and `{ row; gap: 2em }` has
+  a 2em gap.
+- **Mistakes are warnings** at the braces, and the word is skipped: an unknown word (with the
+  closest word, "did you mean 'bold'?"), a word missing its value (with an example), or a CSS
+  property written without its colon (with the declaration to write). A palette name that is
+  also a style word is a colour only where a colour is expected (`border line`,
+  `colour line`); on its own it is the word.
+- **What was written is kept.** The rule table has the expanded CSS (`style`) and the parts as
+  written (`style_src`); converting a rule between its forms writes the words back.
 
 **Palettes and classes** (D129, D130) keep repeated values in one place, in plain CSS:
 
@@ -178,7 +263,7 @@ rule critical
   where   line
   match   // ! _
   out     p.critical
-  style   color: crimson; font-weight: 600
+  style   crimson semibold
   editor  colour crimson, icon "!"
   doc     Critical item, shows red in source and preview
 ```
@@ -223,7 +308,7 @@ A rewrite rule lets a document write a block in a short notation of its own and 
 block's target the text that notation stands for, in the target's own language (`flow`,
 `math`, a TikZ or LaTeX block, `chart`, `sketch`, `mermaid`, `pre`).
 
-```
+````
 ~~~ selfscribe
 rewrite block ``` pipeline ... ``` -> flow
   line   _1 > _2    ->  _1 -> _2 moving
@@ -236,18 +321,18 @@ api: Booking
 db: Sailings
 api > db
 ```
-```
+````
 
 The block is read exactly as this flow block:
 
-```
+````
 ``` flow
 set direction=LR
 node api "Booking" :service
 node db "Sailings" :service
 api -> db moving
 ```
-```
+````
 
 **The head.** `rewrite block PATTERN -> TARGET [attr=value ...] [modifiers] [{ css }] [as NAME]`
 is a short-form `block` rule (§1) that is always `verbatim`. Everything a block rule may say

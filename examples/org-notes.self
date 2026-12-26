@@ -19,40 +19,40 @@ palette
   note      #0c7c7b  dark #3cc7c6
   next      #c2410c  dark #ff922b
   done      #2f7d3a  dark #69db7c
-  hair      color-mix(in srgb, currentColor 12%, transparent)
 
 # ---- "#+TITLE: …", "#+AUTHOR: …", "#+DATE: …": the document's own details -------------
 # `keep` leaves the "#+AUTHOR:" mark on the page; without it the mark is dropped.
 # A heading takes its face, colour and space above from values the page reads, so a rule sets those.
-class org-meta  { font: 0.8em/1.6 var(--doc-font-mono); opacity: 0.6 }
+class org-meta  { mono  size 0.8em  line-height 1.6  muted }
 line   #+TITLE: _        -> h1.org-title      { --doc-font-heading: var(--doc-font, Georgia, serif) }  as org-title
 line   #+AUTHOR: _       -> div.org-meta      keep  as org-author
-line   #+DATE: _         -> div.org-meta      keep { margin-bottom: 1.4em }  as org-date
+line   #+DATE: _         -> div.org-meta      keep { below 1.4em }  as org-date
 # "# text": a comment. `hidden` drops the line from the page.
 line   # _               -> hidden
 
 # ---- "* Headline": one star per level, and each folds -------------------------------
 # A second-level headline is a row of the week: a hairline above it and no gap.
 line   * _               -> h2.org-h1         fold 1  { --doc-heading: var(--heading) }  as org-h1
-line   ** _              -> h3.org-h2         fold 2  { --doc-heading: inherit; --doc-heading-gap: 0; --doc-font-heading: var(--doc-font-ui); padding-top: 0.75em; border-top: 1px solid var(--hair) }  as org-h2
+line   ** _              -> h3.org-h2         fold 2  { pad 0.75em 0 0  line above; --doc-heading: inherit; --doc-heading-gap: 0; --doc-font-heading: var(--doc-font-ui) }  as org-h2
 line   *** _             -> h4.org-h3         fold 3  { --doc-heading: var(--minor) }  as org-h3
 
 # ---- TODO, NEXT, DONE, [#A], [2/4] and :tags: in a headline ----------------------------
 # The three states share one look, `state`, and each adds its own colour.
-class state  { font: 700 0.62em/1 var(--doc-font-mono); padding: 0.35em 0.5em; margin-right: 0.3em; border-radius: 4px; vertical-align: 0.2em }
-word   TODO              -> span.state        { background: var(--late); color: var(--on-late) }  as org-todo
-word   NEXT              -> span.state        { background: var(--next); color: var(--on-next) }  as org-next
-word   DONE              -> span.state        { background: var(--done); color: var(--on-done) }  as org-done
-inline [#_]              -> span.org-prio     keep { font: 700 0.62em/1 var(--doc-font-mono); vertical-align: 0.2em; margin-right: 0.3em; opacity: 0.55 }  as org-prio
-inline [_/_]             -> span.org-cookie   keep { font: 600 0.62em/1 var(--doc-font-mono); vertical-align: 0.2em; padding: 0.3em 0.5em; border-radius: 999px; background: var(--hair) }  as org-cookie
-inline :_:               -> span.org-tag      bound { float: right; font: 500 0.6em/1 var(--doc-font-mono); padding: 0.5em 0.65em; margin-top: 0.15em; border-radius: 999px; background: var(--hair) }  as org-tag
+# `raise` lifts a badge off the line, and `margin right` leaves a space after it.
+class state  { mono  bold  size 0.62em  pad 0.35em 0.5em  round 4px  margin right 0.3em  raise 0.2em }
+word   TODO              -> span.state        { on late }  as org-todo
+word   NEXT              -> span.state        { on next }  as org-next
+word   DONE              -> span.state        { on done }  as org-done
+inline [#_]              -> span.org-prio     keep { mono  bold  size 0.62em  faint  raise 0.2em  margin right 0.3em }  as org-prio
+inline [_/_]             -> span.org-cookie   keep { mono  semibold  size 0.62em  pad 0.3em 0.5em  pill  tint 12%  raise 0.2em }  as org-cookie
+inline :_:               -> span.org-tag      bound { float right  mono  medium  size 0.6em  line-height 1  pad 0.5em 0.65em  above 0.15em  pill  tint 12% }  as org-tag
 
 # ---- "SCHEDULED:", "DEADLINE:", "CLOSED:" with <2026-09-14 Mon> and [2026-09-09 Wed] --------
-class org-plan  { font: 0.78em/1.6 var(--doc-font-mono); margin: -0.3em 0 0.75em }
-line   SCHEDULED: _      -> div.org-plan      keep { opacity: 0.75 }  as org-scheduled
-line   DEADLINE: _       -> div.org-plan      keep { color: var(--late) }  as org-deadline
-line   CLOSED: _         -> div.org-plan      keep { opacity: 0.5 }  as org-closed
-inline <_>               -> time.org-ts       keep { color: var(--sub) }  as org-ts
+class org-plan  { mono  size 0.78em  line-height 1.6  margin -0.3em 0 0.75em }
+line   SCHEDULED: _      -> div.org-plan      keep { muted }  as org-scheduled
+line   DEADLINE: _       -> div.org-plan      keep { late }  as org-deadline
+line   CLOSED: _         -> div.org-plan      keep { faint }  as org-closed
+inline <_>               -> time.org-ts       keep { sub }  as org-ts
 inline [_]               -> time.org-inactive keep
 # A drawer of properties is for the computer, not the reader: hidden, and nothing inside is read.
 block  :PROPERTIES: ... :END:  -> hidden      verbatim
@@ -70,9 +70,9 @@ inline [[_]]             -> a                 href=_1  _1
 
 # ---- "- [ ] item" boxes, "- item" and "1. item" lists, "| a | b |" tables -----------------
 # `nest` puts a more-indented line inside the item above it.
-class org-box  { list-style: none; margin-left: -1.2em }
+class org-box  { no-bullets  indent -1.2em }
 line   - [ ] _           -> li.org-box        group ul  nest  input=checkbox  as org-box
-line   - [X] _           -> li.org-box        group ul  nest  input=checkbox checked  { opacity: 0.6; text-decoration: line-through }  as org-box-done
+line   - [X] _           -> li.org-box        group ul  nest  input=checkbox checked  { muted  strike }  as org-box-done
 line   - _               -> li                group ul  nest
 line   _#. _             -> li                group ol  nest
 line   | _ |             -> tr                group table  split "|" td
@@ -82,7 +82,7 @@ line   |-_|              -> hidden
 # The underscores in BEGIN\_SRC are escaped: a bare _ would be a slot.
 block  #+BEGIN\_SRC _ ... #+END\_SRC     -> code  lang=_1  verbatim
 block  #+BEGIN\_QUOTE ... #+END\_QUOTE   -> blockquote
-block  #+BEGIN\_NOTE ... #+END\_NOTE     -> aside.org-note  { margin: 1em 0; padding: 0.7em 1em 0.1em; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--note) 40%, transparent); background: color-mix(in srgb, var(--note) 8%, transparent) }  as org-note
+block  #+BEGIN\_NOTE ... #+END\_NOTE     -> aside.org-note  { tint note 8%  border note 40%  round 8px  pad 0.7em 1em 0.1em  margin 1em 0 }  as org-note
 ~~~
 #+TITLE: Studio notes, week 38
 #+AUTHOR: Sam Iwu

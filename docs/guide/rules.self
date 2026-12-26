@@ -9,22 +9,28 @@ rules of your own make it read naturally as text and look right on the page.
 ## Read a rule
 
 ```
-line   Ana: _   -> p.ana   { color: steelblue }
+line   Ana: _   -> p.ana   { steelblue  bold }
 ```
 
 Read it left to right. `line` says where to look, `Ana: _` is the pattern, `p.ana` is what it
-becomes, and the braces hold CSS for how it looks. In the pattern, `_` stands for the text that
-varies, and that text is kept. Separate the parts with spaces, and start a comment with `#`.
+becomes, and the braces say how it looks, in plain words. In the pattern, `_` stands for the
+text that varies, and that text is kept. Separate the parts with spaces, and start a comment
+with `#`.
+
+In the braces, a colour on its own is the colour of the text, and the other words say the rest:
+`bold`, `italic`, `small`, `pad 0.4em 1em`, `line below`, `round`, `on gold` for a background,
+`card` or `chip` for a ready-made look. [Reference](reference.self#style-words) lists them all.
+For what no word says, write CSS after a `;`: `{ card; position: sticky; top: 0 }`.
 
 ## Choose where a rule looks
 
 ```demo
 ~~~ selfscribe
 use markdown
-word    SHALL            -> strong  { color: crimson }
-line    // _             -> p       { opacity: 0.55 }
+word    SHALL            -> strong  { crimson }
+line    // _             -> p       { faint }
 inline  ==_==            -> mark
-block   ::: tip ... :::  -> aside   { border-left: 3px solid teal; padding-left: 1em }
+block   ::: tip ... :::  -> aside   { line left 3px teal  pad left 1em }
 ~~~
 The tenant SHALL keep the ==garden== tidy.
 
@@ -51,8 +57,8 @@ In a `word` rule, `_` takes one word, so a sign needs no closing mark:
 ```demo
 ~~~ selfscribe
 use markdown
-word  @_  -> span  keep  { color: teal; font-weight: 600 }
-word  #_  -> span  keep  { background: #e6fcf5; padding: 0 .3em; border-radius: 4px }
+word  @_  -> span  keep  { teal  semibold }
+word  #_  -> span  keep  { on #e6fcf5  pad 0 0.3em  round 4px }
 ~~~
 @ana, the boat leaves from #pier-4 at nine.
 ```
@@ -103,26 +109,25 @@ spelling and hyphenation. `set theme sepia` colours the whole app while the docu
 
 ## Name your colours once
 
-Write each colour once in a **palette** and use it as `var(--name)`. The colour after `dark` is
-for dark pages. An entry can mix an earlier one with `color-mix()`, and the mix follows the
-dark shade by itself:
+Write each colour once in a **palette** and use it by its name. The colour after `dark` is for
+dark pages. `tint harbour 14%` is a faint background of it and `harbour 40%` the colour faded,
+and both follow the dark shade by themselves:
 
 ```demo
 ~~~ selfscribe
 use markdown
-palette
-  harbour  #0b6e8a  dark #6cc8e0
-  tint     color-mix(in srgb, var(--harbour) 14%, transparent)
-word  NOTE:  -> strong  { color: var(--harbour) }
-line  !! _   -> p  { background: var(--tint); border-left: 3px solid var(--harbour); padding: .3em .8em }
+palette  harbour  #0b6e8a  dark #6cc8e0
+word  NOTE:  -> strong  { harbour }
+line  !! _   -> p  { tint harbour 14%  line left 3px harbour  pad 0.3em 0.8em }
 ~~~
 NOTE: the ferry leaves at six.
 
 !! The last boat is at nine.
 ```
 
-Each colour also gets `--on-NAME`, near-black or white, whichever reads better on it:
-`{ background: var(--harbour); color: var(--on-harbour) }`.
+Each colour also gets a text colour that reads on it, near-black or white: `{ on harbour }`
+puts the text on the colour. In CSS the colour is `var(--harbour)` and its text colour
+`var(--on-harbour)`.
 
 ::: tip
 **Make a palette from repeated colours**, in the palette, names each colour your rules repeat
@@ -136,16 +141,16 @@ Rules that should look alike share a **class**, styled once. Each rule adds only
 ```demo
 ~~~ selfscribe
 use markdown
-class badge  { font: 700 .72em/1.6 sans-serif; padding: 0 .5em; border-radius: 5px; color: white }
-word  TODO  -> span.badge  { background: #c2410c }
-word  DONE  -> span.badge  { background: #0b6e8a }
+class badge  { sans  bold  size 0.72em  line-height 1.6  pad 0 0.5em  round 5px }
+word  TODO  -> span.badge  { on #c2410c }
+word  DONE  -> span.badge  { on #0b6e8a }
 ~~~
 TODO book the ferry. DONE pay the harbour fee.
 ```
 
-A rule's own CSS wins over its class. A class also styles what `group` wraps and the pieces of
-`split`. After the name, a class may take a pseudo-element and one element inside:
-`class crumb::after { content: " › " }`, `class card h3 { margin: 0 }`.
+A rule's own style wins over its class. A class also styles what `group` wraps and the pieces
+of `split`. After the name, a class may take a pseudo-element and one element inside:
+`class crumb::after { text " › " }`, `class card h3 { margin 0 }`.
 
 ## Add CSS of your own
 
@@ -208,10 +213,10 @@ styles it.
 ```demo
 ~~~ selfscribe
 use markdown
-class chat  { display: flex; flex-direction: column; gap: .35em }
-class msg   { border-radius: 14px; padding: .35em .8em; max-width: 75% }
-line  Ana: _  -> div.msg  group div.chat  { background: #e7f0ff; align-self: flex-start }
-line  Me: _   -> div.msg  group div.chat  { background: #1864ab; color: white; align-self: flex-end }
+class chat  { column  gap 0.35em }
+class msg   { round 14px  pad 0.35em 0.8em  max-width 75% }
+line  Ana: _  -> div.msg  group div.chat  { on #e7f0ff  sit left }
+line  Me: _   -> div.msg  group div.chat  { white on #1864ab  sit right }
 ~~~
 Ana: Are you on the 9:40?
 Me: Running. Hold the gangway!
@@ -224,8 +229,8 @@ line in the file and off the page.
 ```demo
 ~~~ selfscribe
 use markdown
-line    facts _  -> div  split "|" span.fact  { display: flex; gap: .5em }
-class   fact     { padding: .2em .8em; border-radius: 99px; background: #fff4e6 }
+line    facts _  -> div  split "|" span.fact  { row }
+class   fact     { pill  on #fff4e6  pad 0.2em 0.8em }
 inline  [[_]]    -> kbd
 line    // _     -> hidden
 ~~~

@@ -16,7 +16,7 @@ use data
 set title Nature field guide
 
 # ---- A picture on a line of its own: a banner across the page, cut to fit --------------
-line   ![_](_)  -> img.banner  alt=_1  src=_2  { display: block; width: 100%; height: 13em; object-fit: cover; border-radius: 14px; margin: 0.2em 0 1.6em }  as banner
+line   ![_](_)  -> img.banner  alt=_1  src=_2  { block  width 100%  height 13em  round 14px  margin 0.2em 0 1.6em; object-fit: cover }  as banner
 ~~~
 # Wren Valley field guide
 

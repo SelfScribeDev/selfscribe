@@ -10,13 +10,13 @@ palette
   done       #5f6b7a  dark #a3adb9
   comment    #59636e  dark #a4acb6
   todo       #a14a00  dark #ffab61
-line    // ! _   -> p.critical   { color: var(--critical);  font-weight: 600 }  as critical
-line    // ? _   -> p.question   { color: var(--question) }                     as question
-line    // ~ _   -> p.info       { color: var(--info) }                         as info
-line    // * _   -> p.highlight  { color: var(--highlight) }                    as highlight
-line    // - _   -> p.done       { color: var(--done); text-decoration: line-through }  as done
-line    // _     -> p.comment    { color: var(--comment) }                      as comment
-word    TODO:    -> span.todo    { color: var(--todo); font-weight: 600 }
-word    FIXME:   -> span.fixme   { color: var(--critical); font-weight: 600 }
-word    NOTE:    -> span.note    { color: var(--info); font-weight: 600 }
+line    // ! _   -> p.critical   { critical  semibold }  as critical
+line    // ? _   -> p.question   { question }            as question
+line    // ~ _   -> p.info       { info }                as info
+line    // * _   -> p.highlight  { highlight }           as highlight
+line    // - _   -> p.done       { done  strike }        as done
+line    // _     -> p.comment    { comment }             as comment
+word    TODO:    -> span.todo    { todo  semibold }
+word    FIXME:   -> span.fixme   { critical  semibold }
+word    NOTE:    -> span.note    { info  semibold }
 ~~~

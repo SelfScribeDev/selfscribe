@@ -7,7 +7,7 @@ import { createMindmapClient, layoutMindmap, parseMindmap } from "../src/client/
 import { createSparkClient, parseSpark } from "../src/client/spark.js";
 import { createMeterClient, parseMeter } from "../src/client/meter.js";
 import { createUntilClient, parseUntil, relative } from "../src/client/until.js";
-import { createPollClient, locate, parsePoll, tally, voteChange, withVote } from "../src/client/poll.js";
+import { createPollClient, locate, parsePoll, tally, voteChange, votesChange, withVote, withVotes } from "../src/client/poll.js";
 import { createHeatmapClient, level, parseHeatmap } from "../src/client/heatmap.js";
 
 const ctx: HydrateContext = { name: "x", root: document, warnOnce: () => undefined };
@@ -215,10 +215,37 @@ describe("poll", () => {
     expect(requests[0]?.label).toBe("Vote");
     expect(text).toContain("- Noodles ||\n");
     expect(el.querySelector('[data-i="1"]')?.textContent).toContain("2 · 40%");
-    // A second click before the page is drawn again finds the new text.
-    (el.querySelector('[data-i="1"]') as HTMLButtonElement).click();
+    expect(el.querySelector('[data-i="1"]')?.getAttribute("aria-pressed")).toBe("true");
+    expect(el.querySelector(".is-mine .selfp-poll-mine")?.textContent).toBe("Your vote");
+    // One vote each: another option moves it, as one change over both lines.
+    (el.querySelector('[data-i="0"]') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(requests).toHaveLength(2));
-    expect(text).toContain("- Noodles |||\n");
+    expect(requests[1]?.changes).toHaveLength(1);
+    expect(text).toContain("- Café ||||\n- Noodles |\n");
+    expect(el.querySelector('[data-i="0"]')?.getAttribute("aria-pressed")).toBe("true");
+    expect(el.querySelector('[data-i="1"]')?.getAttribute("aria-pressed")).toBe("false");
+    // A poll drawn again from the new text (in place of the old one) still knows whose vote it is.
+    el.remove();
+    const again = marked("pre", "poll", "Where?\n- Café ||||\n- Noodles |\n");
+    createPollClient().hydrate(again, { ...ctx, edits });
+    expect(again.querySelector('[data-i="0"]')?.getAttribute("aria-pressed")).toBe("true");
+    // Your own vote again takes it back.
+    (again.querySelector('[data-i="0"]') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(requests).toHaveLength(3));
+    expect(text).toContain("- Café |||\n- Noodles |\n");
+    expect(again.querySelectorAll('[aria-pressed="true"]')).toHaveLength(0);
+    expect(again.querySelector(".selfp-poll-foot")?.textContent).toBe("4 votes · click an option to vote");
+  });
+
+  it("takes a vote back in the style of the line, and moves one in a single change", () => {
+    expect(withVotes("- Tea ||||| |", "tally", -1)).toBe("- Tea |||||");
+    expect(withVotes("- Tea |", "tally", -1)).toBe("- Tea");
+    expect(withVotes("- Coffee (1)", "tally", -1)).toBe("- Coffee (0)");
+    expect(withVotes("- Water", "number", -1)).toBe("- Water (0)");
+    const crlf = "```poll\r\nQ?\r\n- A ||\r\n- B\r\n- C (4)\r\n```\r\n";
+    const block = locate(crlf, "Q?\n- A ||\n- B\n- C (4)\n")!;
+    const c = votesChange(crlf, block, [{ line: 1, delta: -1 }, { line: 3, delta: 1 }], "tally")!;
+    expect(c).toMatchObject({ expect: "- A ||\r\n- B\r\n- C (4)", insert: "- A |\r\n- B\r\n- C (5)" });
   });
 
   it("shows bars without buttons where the output is read-only", () => {

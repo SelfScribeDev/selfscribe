@@ -5,6 +5,7 @@
 
 import { previewHtml, type EngineResult } from 'selfscribe-cm6';
 import { styleClasses, styleValue, styleWords } from 'selfscribe/styles';
+import { applyPageVars, pageVars } from '../shared/page-vars.ts';
 
 export class ShadowPreview {
   /** The element that holds the rendered blocks (and scrolls, when the host is sized). */
@@ -33,6 +34,8 @@ export class ShadowPreview {
     const words = styleWords(styleValue(result.settings));
     const page = `self-page ${styleClasses(words)}`.trim();
     if (this.page.className !== page) this.page.className = page;
+    // `set currency` and `set dates`, for the data views drawn over the engine's HTML.
+    applyPageVars(this.page, pageVars(result.settings));
     // Engine HTML: text and attributes escaped, elements and URLs allowlisted (D39, D43).
     this.content.innerHTML = previewHtml(result);
   }

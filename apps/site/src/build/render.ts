@@ -10,6 +10,7 @@ import { type LiveKind, liveKind, liveSource } from '../shared/live.ts';
 import { escapeAttr, escapeText, slugify } from './html.ts';
 import { highlightHtml, parseCodeInfo } from 'selfscribe-plugins';
 import { isolatedPreview } from './bodies.ts';
+import { pageVars } from '../shared/page-vars.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -52,6 +53,8 @@ export interface Rendered {
   diagnostics: Diagnostic[];
   /** The document style words in effect (`set style`, D79). */
   style: string[];
+  /** The page variables of `set currency` and `set dates`, for the data views drawn over it. */
+  vars: Record<string, string>;
 }
 
 export interface RenderOptions {
@@ -72,7 +75,7 @@ export function renderSource(source: string, options: RenderOptions): Rendered {
     const bySpan = new Map<string, AstNode>();
     for (const n of ast.nodes) bySpan.set(`${map.toUtf16(n.span[0])}:${map.toUtf16(n.span[1])}`, n);
     const blocks = out.blocks.map((b) => ({ html: b.html, node: bySpan.get(`${b.from}:${b.to}`) ?? null }));
-    return { blocks, html: out.html, css: out.css, diagnostics: doc.diagnostics, style: styleWords(styleValue(doc.settings)) };
+    return { blocks, html: out.html, css: out.css, diagnostics: doc.diagnostics, style: styleWords(styleValue(doc.settings)), vars: pageVars(doc.settings) };
   } finally {
     doc.free();
   }
@@ -282,7 +285,7 @@ export function demoBlock(pre: string, code: string, live: LiveExample | null): 
   const r = renderExample(live?.source ?? code);
   const views = r.html.includes('class="self-view');
   const stacked = views || r.style.length > 0 || code.split('\n').some((l) => l.length > 44);
-  const page = isolatedPreview(r.html, r.css, r.style);
+  const page = isolatedPreview(r.html, r.css, r.style, r.vars);
   return (
     `<div class="guide-demo${stacked ? ' guide-demo-stacked' : ''}${views ? ' guide-demo-wide' : ''}">` +
     codeBlock(highlightPre(pre.replace(' class="demo"', ''), code, 'selfscribe'), 'The text', live) +

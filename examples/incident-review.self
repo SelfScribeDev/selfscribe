@@ -22,38 +22,37 @@ palette
   ok      #2f7d3a  dark #69db7c
   watch   #b36b00  dark #ffc266
   ink     #1d4f91  dark #8ab8f5
-  rule    color-mix(in srgb, currentColor 14%, transparent)
 
 # ---- "meta a | b | c" on its own line: a row of pills under the title -------------------
 # split cuts the line at each "|", and each piece becomes one span with the class ir-pill.
 # The first pill is the severity, filled in red, and the second the state, in green.
-line   meta _         -> div.ir-meta     split "|" span.ir-pill  { display: flex; flex-wrap: wrap; gap: 0.4em; margin: -0.3em 0 1.4em }  as ir-meta
-class  ir-pill  { padding: 0.3em 0.85em; border-radius: 999px; font: 600 0.8em/1.5 var(--doc-font-ui); background: color-mix(in srgb, currentColor 7%, transparent) }
-class  ir-pill:first-child  { background: var(--alert); color: var(--doc-bg, #fff) }
-class  ir-pill:nth-child(2)  { background: var(--ok); color: var(--doc-bg, #fff) }
+line   meta _         -> div.ir-meta     split "|" span.ir-pill  { row  gap 0.4em  margin -0.3em 0 1.4em }  as ir-meta
+class  ir-pill  { pill  tint  pad 0.3em 0.85em  font ui  semibold  size 0.8em  line-height 1.5 }
+class  ir-pill:first-child  { on alert }
+class  ir-pill:nth-child(2)  { on ok }
 
 # ---- "::: summary" ... ":::": a red-edged box for the story in three paragraphs --------
-block  ::: summary ... :::  -> aside.ir-summary  { margin: 0.6em 0 1.6em; padding: 0.9em 1.2em 0.2em; border-radius: 10px; border-left: 5px solid var(--alert); background: color-mix(in srgb, var(--alert) 7%, transparent) }  as ir-summary
+block  ::: summary ... :::  -> aside.ir-summary  { callout alert  pad 0.9em 1.2em 0.2em  round 10px  margin 0.6em 0 1.6em }  as ir-summary
 
 # ---- "at 14:06 | what happened": one row of the timeline -------------------------------
 # group gathers neighbouring rows into one div.ir-timeline, so the line down the left is one line.
-line   at _           -> div.ir-event    split "|" span.ir-cell  group div.ir-timeline  { display: grid; grid-template-columns: 4.2em 1fr; gap: 1em; padding: 0.4em 0; border-bottom: 1px solid var(--rule) }  as ir-event
-class  ir-timeline  { margin: 0.6em 0 1.4em; border-left: 3px solid var(--rule); padding-left: 0.9em }
+line   at _           -> div.ir-event    split "|" span.ir-cell  group div.ir-timeline  { grid 4.2em 1fr  pad 0.4em 0  line below }  as ir-event
+class  ir-timeline  { margin 0.6em 0 1.4em  line left 3px  pad 0 0 0 0.9em }
 # The first cell of each row is the time: monospaced, so the times line up.
-class  ir-cell:first-child  { font: 600 0.88em/1.6 var(--doc-font-mono); color: var(--ink); font-variant-numeric: tabular-nums }
+class  ir-cell:first-child  { mono  semibold  size 0.88em  line-height 1.6  ink  tabular }
 
 # ---- "#resolved", "#in-progress", "#blocked" anywhere: a coloured status tag ------------
 # The three tags share the class ir-tag for their shape, and each adds only its colour.
-class  ir-tag  { padding: 0.05em 0.55em; border-radius: 4px; font: 700 0.72em/1.6 var(--doc-font-ui); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap }
-word   #resolved      -> span.ir-tag     { color: var(--ok); background: color-mix(in srgb, var(--ok) 13%, transparent) }  as ir-resolved
-word   #in-progress   -> span.ir-tag     { color: var(--watch); background: color-mix(in srgb, var(--watch) 15%, transparent) }  as ir-in-progress
-word   #blocked       -> span.ir-tag     { color: var(--alert); background: color-mix(in srgb, var(--alert) 13%, transparent) }  as ir-blocked
+class  ir-tag  { label  spaced 0.04em  line-height 1.6  pad 0.05em 0.55em  round 4px  nowrap }
+word   #resolved      -> span.ir-tag     { ok  tint ok 13% }  as ir-resolved
+word   #in-progress   -> span.ir-tag     { watch  tint watch 15% }  as ir-in-progress
+word   #blocked       -> span.ir-tag     { alert  tint alert 13% }  as ir-blocked
 
 # ---- "<Name>" and "(due DATE)" in a line: who owns an action, and by when ---------------
-inline <_>            -> span.ir-owner   { padding: 0.05em 0.6em; border-radius: 999px; font: 600 0.8em/1.6 var(--doc-font-ui); background: color-mix(in srgb, var(--ink) 12%, transparent); white-space: nowrap }  as ir-owner
-inline (due _)        -> span.ir-due     { font: 0.8em/1.6 var(--doc-font-ui); opacity: 0.7; white-space: nowrap }  as ir-due
+inline <_>            -> span.ir-owner   { pill  tint ink  pad 0.05em 0.6em  font ui  semibold  size 0.8em  line-height 1.6  nowrap }  as ir-owner
+inline (due _)        -> span.ir-due     { font ui  size 0.8em  line-height 1.6  muted  nowrap }  as ir-due
 # The brackets and the word "due" are dropped by the rule, so the page writes "due" back in front.
-class  ir-due::before  { content: "due " }
+class  ir-due::before  { text "due " }
 ~~~
 # Failed payments at checkout
 

@@ -7,6 +7,7 @@ import { exampleCard } from './examples-page.ts';
 import type { ExampleSource } from './examples.ts';
 import { escapeAttr, escapeText } from './html.ts';
 import { highlightPre, renderExample, renderSource } from './render.ts';
+import { fontBand, shotBand, slideBand } from './wonder.ts';
 import { EXAMPLE_PATH, EXAMPLE_VARS, resolveVirtual } from '../shared/examples.ts';
 import { tourIcon } from '../shared/tour-icons.ts';
 import { TUTORIALS, durationLabel, textAt } from 'selfscribe/tutorials';
@@ -39,12 +40,25 @@ const ENGINE_SOURCE = 'https://github.com/SelfScribeDev';
  */
 function wrappedCode(text: string, lang: string): string {
   const html = highlightHtml(text, lang, { lines: true }) ?? escapeText(text);
-  return `<pre class="selfhl-pre wrap-pre"><code class="selfhl">${html}</code></pre>`;
+  return `<pre class="selfhl-pre wrap-pre"><code class="selfhl">${markRules(text, html)}</code></pre>`;
+}
+
+/**
+ * The rules block's lines get `is-rule`: they are written in columns, so they keep their lines
+ * (site.css), as the editor's do once the text is editable.
+ */
+function markRules(text: string, html: string): string {
+  const lines = text.split('\n');
+  if (!/^~~~ +selfscribe\s*$/i.test(lines[0] ?? '')) return html;
+  const close = lines.findIndex((l, i) => i > 0 && /^~~~\s*$/.test(l));
+  if (close < 0) return html;
+  let n = 0;
+  return html.replace(/<span class="selfhl-line">/g, (m) => (n++ <= close ? '<span class="selfhl-line is-rule">' : m));
 }
 
 function rendered(source: string, plugins: readonly string[] = []): string {
   const r = plugins.length ? renderSource(source, { path: EXAMPLE_PATH, resolver: resolveVirtual, vars: { ...EXAMPLE_VARS }, plugins }) : renderExample(source);
-  return isolatedPreview(r.html, r.css, r.style);
+  return isolatedPreview(r.html, r.css, r.style, r.vars);
 }
 
 /**
@@ -99,7 +113,7 @@ function gallery(examples: readonly ExampleSource[]): string {
   const cards = picked
     .map((e) => {
       const r = renderExample(e.text);
-      return exampleCard(e, 'example', isolatedPreview(r.html, r.css, r.style));
+      return exampleCard(e, 'example', isolatedPreview(r.html, r.css, r.style, r.vars));
     })
     .join('');
   return `<section class="band" aria-labelledby="gallery-title">
@@ -123,7 +137,7 @@ NOTE: bring cash, the card reader is broken.`,
     words: 'One line says what a mark means. Here, NOTE: becomes a label.',
     source: `~~~ selfscribe
 use markdown
-word  NOTE:  -> strong  { color: #c2410c }
+word  NOTE:  -> strong  { #c2410c }
 ~~~
 # Harbour notes
 
@@ -136,8 +150,8 @@ NOTE: bring cash, the card reader is broken.`,
     source: `~~~ selfscribe
 use markdown
 palette  alert  #c2410c  dark #ff8a4c
-class label  { padding: .1em .45em; border-radius: 5px; background: color-mix(in srgb, var(--alert) 14%, transparent) }
-word  NOTE:  -> strong.label  { color: var(--alert) }
+class label  { pad 0.1em 0.45em  round 5px  tint alert 14% }
+word  NOTE:  -> strong.label  { alert }
 ~~~
 # Harbour notes
 
@@ -180,7 +194,7 @@ function features(): string {
 
 const PLAIN = `~~~ selfscribe
 use markdown
-line  Ana: _  -> p.ana  { color: steelblue }
+line  Ana: _  -> p.ana  { steelblue }
 ~~~
 # Harbour notes
 
@@ -207,7 +221,7 @@ const { html, css } = renderToHtml(text);`;
   return `<section class="band" aria-labelledby="ways-title">
   <div class="band-head"><h2 id="ways-title">Four ways in.</h2></div>
   <div class="ways">
-    <a class="way" href="${escapeAttr(appUrl)}"><span class="way-k">Write</span><strong>Open the app</strong><span>Start from an example, or a blank page. It works offline once opened, and installs from the browser.</span><span class="way-go">selfscriber.app</span></a>
+    <a class="way" href="${escapeAttr(appUrl)}"><span class="way-k">Write</span><strong>Open the app</strong><span>Start from an example, or a blank page. It works offline once opened, and installs from the browser.</span><span class="way-go">app.selfscribe.dev</span></a>
     <a class="way" href="read.html"><span class="way-k">Read</span><strong>Read a document</strong><span>Paste a document or drop its file, and read it as its page. Nothing is uploaded.</span><span class="way-go">Open the reader</span></a>
     <a class="way" href="guide-getting-started.html"><span class="way-k">Learn</span><strong>Read the guide</strong><span>Five minutes from a blank page to your first rule, then short pages on everything else.</span><span class="way-go">Start the guide</span></a>
     <a class="way way-code" href="integrate.html"><span class="way-k">Build</span><strong>Use the engine</strong>${highlightPre(`<pre><code>${escapeText(snippet)}</code></pre>`, snippet, 'js')}<span class="way-go">Embed the engine</span></a>
@@ -217,7 +231,7 @@ const { html, css } = renderToHtml(text);`;
 
 /** The whole front page body, under the top bar. */
 export function homeBody(appUrl: string, examples: readonly ExampleSource[]): string {
-  return [hero(appUrl), gallery(examples), steps(), features(), justText(), waysIn(appUrl)].join('\n');
+  return [hero(appUrl), slideBand((t) => wrappedCode(t, 'selfscribe')), gallery(examples), steps(), features(), justText(), shotBand(), fontBand(), waysIn(appUrl)].join('\n');
 }
 
 const PLATFORMS: readonly { os: string; name: string; note: string; items: readonly [string, string][] }[] = [
@@ -235,6 +249,6 @@ export function downloadsBox(repo: string, appUrl: string): string {
   return `<section class="downloads" data-repo="${escapeAttr(repo)}" aria-label="Downloads">
   <div class="dl-main" data-dl-main hidden><a class="cta cta-primary cta-big" data-dl-primary href="${latest}">Download</a><span class="dl-main-note" data-dl-primary-note></span></div>
   <p class="dl-status" data-dl-status>The latest release: <a href="${latest}">on GitHub</a>.</p>
-  <div class="dl-grid">${cards}<div class="dl-card dl-web"><h2 class="dl-os">In the browser</h2><p class="dl-note">nothing to install</p><ul class="dl-list"><li><a href="${escapeAttr(appUrl)}">Open selfscriber.app</a></li>${item(['web', 'The web app, to host yourself (.zip)'])}${item(['wasm', 'The engine alone (WebAssembly)'])}</ul></div></div>
+  <div class="dl-grid">${cards}<div class="dl-card dl-web"><h2 class="dl-os">In the browser</h2><p class="dl-note">nothing to install</p><ul class="dl-list"><li><a href="${escapeAttr(appUrl)}">Open the web app</a></li>${item(['web', 'The web app, to host yourself (.zip)'])}${item(['wasm', 'The engine alone (WebAssembly)'])}</ul></div></div>
 </section>`;
 }

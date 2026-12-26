@@ -21,32 +21,31 @@ set host Grace Adebayo
 # ---- Colours, each with its shade for dark pages -------------------------------------
 palette
   accent  #2f7d4f  dark #7fd1a0
-  soft    color-mix(in srgb, var(--accent) 9%, transparent)
-  line    color-mix(in srgb, currentColor 13%, transparent)
 
 # ---- "{{day}}" anywhere in the text: the value of "set day" -------------------------------
 # use form fills {{…}} only inside a form, so this rule fills them everywhere else.
-inline {{_}}                 -> var           { font-style: normal; font-weight: 650 }  as rc-var
+inline {{_}}                 -> var           { upright  semibold }  as rc-var
 
 # ---- The top of the page: "kicker left | right", a lead paragraph, the facts --------------
-line   kicker _              -> div.kicker    split "|" span  { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3em 1em; padding-bottom: 0.8em; border-bottom: 1px solid var(--line); font: 700 0.72em/1.3 var(--doc-font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent) }  as rc-kicker
-line   lead _                -> p.lead        { max-width: 34em; margin: -0.3em 0 1em; font-size: 1.15em; line-height: 1.5 }  as rc-lead
+line   kicker _              -> div.kicker    split "|" span  { label accent  spaced 0.16em  row  spread  gap 0.3em 1em  pad 0 0 0.8em  line below }  as rc-kicker
+line   lead _                -> p.lead        { large  line-height 1.5  max-width 34em  margin -0.3em 0 1em }  as rc-lead
 # "WHEN …" and "WHERE …": the facts of the day, as chips with a dot.
 line   WHEN _                -> span.fact     group div.facts  as rc-when
 line   WHERE _               -> span.fact     group div.facts  as rc-where
-class  facts  { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0 0 1.6em }
-class  fact  { padding: 0.35em 0.9em; border-radius: 999px; background: var(--soft); font: 600 0.9em/1.4 var(--doc-font-ui) }
-class  fact::before  { content: "●"; color: var(--accent); margin-right: 0.5em }
+class  facts  { row  below 1.6em }
+class  fact  { pill  tint accent 9%  pad 0.35em 0.9em  font ui  semibold  size 0.9em  line-height 1.4 }
+class  fact::before  { text "●"  accent  margin right 0.5em }
 
 # ---- ":::: pair" with two "::: panel" blocks: the form beside its tally --------------------
-block  :::: pair ... ::::    -> div.pair      { display: grid; grid-template-columns: repeat(auto-fit, minmax(19em, 1fr)); gap: 1.2em; align-items: start; margin: 0 0 2em }  as rc-pair
-block  ::: panel ... :::     -> section.panel { padding: 1em 1.2em 0.4em; border: 1px solid var(--line); border-radius: 16px }  as rc-panel
+# As many columns as fit at 19em or more, so the panels stack on a phone.
+block  :::: pair ... ::::    -> div.pair      { grid fit 19em  gap 1.2em  align top  below 2em }  as rc-pair
+block  ::: panel ... :::     -> section.panel { pad 1em 1.2em 0.4em  border  round 16px }  as rc-panel
 # "### …" heads a panel.
-line   ### _                 -> div.panel-title  { margin-bottom: 0.2em; font: 700 1em/1.3 var(--doc-font-ui) }  as rc-panel-title
-class  panel > p  { margin: 0 0 0.6em; font-size: 0.9em; opacity: 0.75 }
+line   ### _                 -> div.panel-title  { font ui  bold  line-height 1.3  below 0.2em }  as rc-panel-title
+class  panel > p  { size 0.9em  muted  margin 0 0 0.6em }
 
 # ---- "::: card" … ":::": a dashed card to print, around the paper form -----------------
-block  ::: card ... :::      -> section.card  { max-width: 30em; margin: 1em 0; padding: 1em 1.4em; border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 14px; background: var(--soft) }  as rc-card
+block  ::: card ... :::      -> section.card  { tint accent 9%  border 2px dashed accent 45%  round 14px  pad 1em 1.4em  max-width 30em  margin 1em 0 }  as rc-card
 ~~~
 kicker Mill Road repair café | Second Saturday of the month
 # Repair café

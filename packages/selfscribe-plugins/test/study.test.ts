@@ -4,6 +4,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EditHost, EditRequest, HydrateContext } from "selfscribe/client";
 import { createCalcClient, evaluate, evaluateSheet, formatValue, tokenize, type CalcValue } from "../src/client/calc.js";
+import { pullOf, restsOn } from "../src/client/calc-inputs.js";
 import { createFlashcardsClient, parseDeck, readSuffix, reviewQueue, schedule, spanText, suffixOf, withSchedule, type Sched } from "../src/client/flashcards.js";
 import { dayOf } from "../src/client/habit.js";
 
@@ -150,6 +151,97 @@ describe("calc: a block of lines", () => {
     expect(el.querySelectorAll(".selfp-calc-eq")).toHaveLength(1);
     expect(el.querySelector(".selfp-calc-note")?.textContent).toBe("Unknown name “nope”");
     expect(el.querySelector(".selfp-calc-line")?.textContent).toContain("rent 900 + bills 120 =");
+  });
+
+  it("reads boxes, ranges and ticks, and leaves lines that only look like one alone", () => {
+    const sheet = evaluateSheet("price [£320,000] 100,000 to 600,000\ndeposit* [10%] 5% to 40% by 5%\n[x] VAT\n[ ] survey\nloan = price - deposit of price\nfee = 200 * VAT + 500 * survey\nsee [1] for more\nsize [big]\n");
+    expect(sheet.lines.map((l) => l.kind)).toEqual(["input", "input", "input", "input", "calc", "calc", "text", "input", "blank"]);
+    expect(sheet.lines[0]?.input?.range).toEqual({ lo: 100000, hi: 600000, step: 5000, by: false });
+    expect(sheet.lines[1]?.input).toMatchObject({ gives: true, range: { lo: 5, hi: 40, step: 5 } });
+    expect(sheet.lines[4]?.result).toBe("£288,000");
+    expect(sheet.lines[5]?.result).toBe("200");
+    expect(sheet.lines[7]?.error).toBe("This is not a number");
+  });
+
+  it("adds boxes up with the results", () => {
+    expect(evaluateSheet("rent [£900]\nbills [£120]\nsum =").lines[2]?.result).toBe("£1,020");
+  });
+
+  const HOUSE = "price [£320,000] 100,000 to 600,000\ndeposit* [10%] 5% to 40%\nyears [25]\nloan = price - deposit of price\nper year = loan / years\n";
+  const work = (t: string) => evaluateSheet(t).lines.map((l) => (l.value ? Number(l.result?.replace(/[£,%]/g, "") ?? l.input?.shape?.n) : null));
+
+  it("pulls a result back to the number under it, the starred one first", () => {
+    const under = restsOn(HOUSE, work);
+    expect(under.get(4)).toEqual([0, 1, 2]);
+    const p = pullOf(HOUSE, 4, under.get(4) ?? [], work);
+    expect(p?.input).toBe(1);
+    // 25 years of £10,240 is £256,000: a fifth down on £320,000.
+    expect(p?.to(10240).split("\n")[1]).toBe("deposit* [20%] 5% to 40%");
+    // No further than the slider goes.
+    expect(p?.to(999999).split("\n")[1]).toBe("deposit* [5%] 5% to 40%");
+    const plain = HOUSE.replace("deposit*", "deposit");
+    const q = pullOf(plain, 4, under.get(4) ?? [], work);
+    expect(q?.to(14400).split("\n")[0]).toBe("price [£400,000] 100,000 to 600,000");
+  });
+
+  it("keeps to the writer's own step when a result is pulled", () => {
+    const save = "left £1,600 =\na month [£200] 50 to 400 by 10\nmonths = left / a month =\n";
+    const p = pullOf(save, 2, [1], work);
+    const line = (want: number) => p?.to(want).split("\n")[1];
+    expect(line(4)).toBe("a month [£400] 50 to 400 by 10");
+    expect(line(10.2)).toBe("a month [£160] 50 to 400 by 10");
+    // A pull too small for a step still moves one.
+    expect(line(7.9)).toBe("a month [£210] 50 to 400 by 10");
+    expect(line(8)).toBe("a month [£200] 50 to 400 by 10");
+  });
+
+  it("writes a slid number into the block as one change, in the document's own words", async () => {
+    const before = "Résumé £\n\n```calc\nprice [£320,000] 100,000 to 600,000\nhalf = price / 2\n```\n";
+    const body = "price [£320,000] 100,000 to 600,000\nhalf = price / 2\n";
+    let doc = before;
+    const asked: EditRequest[] = [];
+    const edits: EditHost = {
+      read: async () => doc,
+      propose: async (_el, r) => {
+        asked.push(r);
+        const c = r.changes[0] as EditRequest["changes"][number];
+        const bytes = new TextEncoder().encode(doc);
+        const dec = new TextDecoder();
+        expect(dec.decode(bytes.slice(c.from, c.to))).toBe(c.expect);
+        doc = dec.decode(bytes.slice(0, c.from)) + c.insert + dec.decode(bytes.slice(c.to));
+        return true;
+      },
+    };
+    const el = marked("pre", "calc", body);
+    createCalcClient().hydrate(el, { ...ctx, edits });
+    const slider = el.querySelector("input[type=range]") as HTMLInputElement;
+    slider.value = "401234";
+    slider.dispatchEvent(new Event("input"));
+    expect(el.querySelector(".selfp-calc-result")?.textContent).toBe("£200,000");
+    expect(asked).toHaveLength(0);
+    slider.dispatchEvent(new Event("change"));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(asked).toHaveLength(1);
+    expect(doc).toBe(before.replace("£320,000", "£400,000"));
+    // Typed without its pound sign, kept as pounds.
+    const box = el.querySelector("input[type=text]") as HTMLInputElement;
+    box.value = "250000";
+    box.dispatchEvent(new Event("input"));
+    box.dispatchEvent(new Event("change"));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(doc).toBe(before.replace("£320,000", "£250,000"));
+    // An arrow key on the result.
+    el.querySelector(".is-pulled")?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(doc).toBe(before.replace("£320,000", "£252,000"));
+  });
+
+  it("stands still in an export", () => {
+    const el = marked("pre", "calc", "price [£320] 1 to 600\n[x] VAT\nhalf = price / 2\n");
+    el.setAttribute("data-self-static", "");
+    createCalcClient().hydrate(el, ctx);
+    expect(el.querySelectorAll("input, .is-pulled")).toHaveLength(0);
+    expect([...el.querySelectorAll(".selfp-calc-result")].map((r) => r.textContent)).toEqual(["£320", "yes", "£160"]);
   });
 
   it("shows a sum inside a sentence", () => {

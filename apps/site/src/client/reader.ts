@@ -502,10 +502,17 @@ function setState(state: 'empty' | 'open'): void {
 }
 
 let statusTimer = 0;
+/** The open view's own message line: the start page's is hidden while a document is open. */
+const viewStatus = document.querySelector<HTMLElement>('#rd-view-status');
 function say(text: string, sticky = false): void {
   status.textContent = text;
+  if (viewStatus) viewStatus.textContent = text;
   window.clearTimeout(statusTimer);
-  if (!sticky) statusTimer = window.setTimeout(() => (status.textContent = ''), 6000);
+  if (!sticky)
+    statusTimer = window.setTimeout(() => {
+      status.textContent = '';
+      if (viewStatus) viewStatus.textContent = '';
+    }, 6000);
 }
 
 function clearFiles(): void {
@@ -614,6 +621,25 @@ async function openFiles(files: readonly Dropped[], chosen?: string): Promise<vo
   if (files.length === 0) return;
   const doc = chosen ? files.find((f) => f.path === chosen) : pickDocument(files);
   if (!doc) {
+    // A screenshot may carry the document it shows (D282).
+    const shots = files.filter((f) => f.file.type.startsWith('image/'));
+    if (shots.length > 0) {
+      const { readPicture } = await import('./shot.ts');
+      let part = 0;
+      for (const f of shots) {
+        const got = await readPicture(f.file);
+        if (got && typeof got === 'object') {
+          clearFiles();
+          await show({ text: got.text, path: 'document.self', file: null, from: 'paste' });
+          return;
+        }
+        if (typeof got === 'number') part = got;
+      }
+      if (part > 0) {
+        say(`This picture shows ${Math.floor(part * 100)}% of the document it carries. Add another screenshot of the page.`);
+        return;
+      }
+    }
     say('None of these is a document. Drop a .self, .md or .txt file, with its pictures and data files if it has any.');
     return;
   }
@@ -694,7 +720,13 @@ fileInput.addEventListener('change', () => {
 
 // Dropping anywhere on the page, empty or open: a new drop replaces what is open.
 let dragDepth = 0;
-const carriesSomething = (e: DragEvent): boolean => Array.from(e.dataTransfer?.types ?? []).some((t) => t === 'Files' || t === 'text/plain');
+// A drag that starts on this page (selected text, a picture) is not a document coming in:
+// dropping it must not replace what is open.
+let draggingFromHere = false;
+document.addEventListener('dragstart', () => (draggingFromHere = true));
+document.addEventListener('dragend', () => (draggingFromHere = false));
+const carriesSomething = (e: DragEvent): boolean =>
+  !draggingFromHere && Array.from(e.dataTransfer?.types ?? []).some((t) => t === 'Files' || t === 'text/plain');
 document.addEventListener('dragenter', (e) => {
   if (!carriesSomething(e)) return;
   e.preventDefault();
@@ -714,7 +746,7 @@ document.addEventListener('drop', (e) => {
   dragDepth = 0;
   dropZone.hidden = true;
   const data = e.dataTransfer;
-  if (!data) return;
+  if (!data || draggingFromHere) return;
   e.preventDefault();
   if (data.files.length > 0) void droppedFiles(data).then((files) => openFiles(files));
   else openText(data.getData('text/plain'), 'paste');
@@ -735,7 +767,12 @@ root.addEventListener('click', (e) => {
     } catch {
       // as written
     }
-    root.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Just below the reader's own bar, which sits under the site's and is taller on a phone.
+    const target = root.getElementById(id);
+    if (target) {
+      const bar = document.querySelector('.rd-bar')?.getBoundingClientRect().bottom ?? 0;
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - bar - 12, behavior: 'smooth' });
+    }
     return;
   }
   // Another document dropped with this one opens here, with the same files.
@@ -765,6 +802,26 @@ need<HTMLButtonElement>('#rd-print').addEventListener('click', () => {
 });
 
 need<HTMLButtonElement>('#rd-reset').addEventListener('click', () => startOver());
+
+// Open in the app hands it the document being read, in the link's fragment (the playground's
+// share format, which never reaches a server): the app opens it as a new, unsaved document
+// (apps/editor/src/features/start/openLink.ts). Files dropped with it stay here.
+const appLink = need<HTMLAnchorElement>('#rd-app');
+appLink.addEventListener('click', (e) => {
+  if (!current) return;
+  e.preventDefault();
+  const text = current.text;
+  const name = current.file ?? `${(document.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'document').slice(0, 60)}.self`;
+  // Opened at once, so the browser allows the new tab; the address follows when it is ready.
+  const tab = window.open('about:blank', '_blank');
+  void encodeShareAsync(text).then((payload) => {
+    const url = `${appLink.href.split('#')[0]}#open=1&n=${encodeURIComponent(name)}&${payload}`;
+    if (tab) {
+      tab.opener = null;
+      tab.location.href = url;
+    } else window.location.href = url;
+  });
+});
 
 need<HTMLButtonElement>('#rd-save').addEventListener('click', () => {
   if (!current) return;

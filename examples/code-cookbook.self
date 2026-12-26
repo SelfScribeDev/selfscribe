@@ -22,7 +22,7 @@ block  ::: tab _ ... :::  -> tab label=_1  group div
 block  ::: _ ... :::      -> callout kind=_1
 
 # ---- "lead …" under the title: a larger opening line ------------------------------------
-line   lead _             -> p.lead  { font-size: 1.12em; line-height: 1.5; opacity: 0.8 }  as cc-lead
+line   lead _             -> p.lead  { large  line-height 1.5  muted }  as cc-lead
 ~~~
 # Total orders per customer
 

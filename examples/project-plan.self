@@ -19,16 +19,17 @@ palette
   flour  #fbf3e8  dark #2a2019
 
 # ---- "opens …" under the title: the date and the place, as one quiet line ------------
-line   opens _                    -> p.pp-opens  { font: 600 0.95em/1.4 var(--doc-font-ui); color: var(--crust); margin: -0.6em 0 1.4em; letter-spacing: 0.02em }  as pp-opens
+line   opens _                    -> p.pp-opens  { font ui  semibold  size 0.95em  line-height 1.4  spaced 0.02em  crust  margin -0.6em 0 1.4em }  as pp-opens
 
 # ---- "progress: Label": a bar that counts the ticked boxes of its section ---------------
 # Under the title it counts every box on the page. Under a heading, only the boxes under it.
 line   progress: _                -> progress
 
 # ---- "+++" ... "+++": one workstream as a card; cards next to each other share a grid ----
-block  +++ ... +++                -> section.pp-stream  group div.pp-grid  { padding: 0.2em 1.2em 0.6em; border-radius: 14px; background: var(--flour); border: 1px solid color-mix(in srgb, var(--crust) 16%, transparent) }  as pp-stream
-class pp-grid  { display: grid; grid-template-columns: repeat(auto-fit, minmax(17em, 1fr)); gap: 1em; margin: 1.2em 0 2em }
-class pp-stream h3  { margin: 0.8em 0 0.2em; color: var(--crust) }
+block  +++ ... +++                -> section.pp-stream  group div.pp-grid  { pad 0.2em 1.2em 0.6em  round 14px  background flour  border crust 16% }  as pp-stream
+# Columns at least 17em wide, as many as fit, and the cards share out the width.
+class pp-grid  { grid fit 17em  margin 1.2em 0 2em }
+class pp-stream h3  { margin 0.8em 0 0.2em  crust }
 
 # ---- Fenced blocks that draw a picture ---------------------------------------------------
 # "```timeline": one milestone a line, as [x] done, [>] now or [ ] planned, date | title | detail.

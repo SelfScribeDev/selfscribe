@@ -350,13 +350,27 @@ impl Compiler<'_, '_> {
         }
         self.class_at.retain(|(n, k, _, _)| !(n == name && *k == fr.key));
         self.class_at.push((name.to_string(), fr.key.clone(), fr.file.clone(), npos));
-        let entry = ClassStyle { name: name.to_string(), selector, style, origin: Self::origin(fr, npos) };
-        if let Some(old) =
-            self.classes.iter_mut().find(|c| c.name == entry.name && c.selector == entry.selector)
+        // The words are expanded once the palette is complete (`finish`, D275).
+        let entry = ClassStyle {
+            name: name.to_string(),
+            selector,
+            style: Vec::new(),
+            style_src: style,
+            origin: Self::origin(fr, npos),
+        };
+        let at = (fr.file.clone(), lc.pos(css_tok));
+        if let Some(i) =
+            self.classes.iter().position(|c| c.name == entry.name && c.selector == entry.selector)
         {
-            *old = entry;
+            if let Some(old) = self.classes.get_mut(i) {
+                *old = entry;
+            }
+            if let Some(p) = self.class_pos.get_mut(i) {
+                *p = at;
+            }
         } else {
             self.classes.push(entry);
+            self.class_pos.push(at);
         }
     }
 }

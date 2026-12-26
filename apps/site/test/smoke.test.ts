@@ -146,11 +146,11 @@ describe('site build', () => {
       assert.equal(tryButtons, expected, `${p.file}: one Try it per live example`);
       assert.ok(blocks >= expected);
     }
-    // The spec's Selfscribe examples: 01 §1, 02 §1, §4, §5 and §8, 04 §5, §6 and §7, 05 §1, §3
-    // and §5.
+    // The spec's Selfscribe examples: 01 §1, 02 §1, §4, §4.1, §5 and §8, 04 §5, §6 and §7,
+    // 05 §1, §3 and §5.
     const spec = PAGES.filter((p) => p.sources.some((s) => s.startsWith('spec/0')));
     const total = spec.reduce((n, p) => n + examplesIn(p.file, pages.get(p.file) ?? '').length, 0);
-    assert.equal(total, 11);
+    assert.equal(total, 12);
   });
 
   test('every live example parses without errors unless it illustrates one', () => {
@@ -260,7 +260,7 @@ describe('site build', () => {
     const css = await readFile(new URL('src/styles/site.css', site), 'utf8');
     const faces = (css.match(/@font-face/g) ?? []).length;
     assert.ok(faces >= 3, 'site.css has its faces');
-    assert.equal((fonts.match(/url\(data:font\/woff2;base64,/g) ?? []).length, faces, 'every face inlined');
+    assert.equal((fonts.match(/url\(data:font\/woff2?;base64,/g) ?? []).length, faces, 'every face inlined');
     // The chunks are AMD for the loader, and name no global `require`.
     for (const a of await listFiles(new URL('assets/', dist))) {
       if (!a.endsWith('.js') || /worker/.test(a)) continue;

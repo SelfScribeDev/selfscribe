@@ -16,32 +16,33 @@ set font Courier Prime
 palette  note  #f59f00  dark #ffc94d
 
 # Every line of the script is 15px type in the page's font: one look, `script`, that each rule adds to.
-class script  { font: 15px/1.5 var(--doc-font, "Courier New", Courier, monospace) }
+class script  { font body mono  size 15px  line-height 1.5 }
 
 # ---- The title page: "Title:", "Credit:", "Author:", "Draft:", then === for a page break ----
-line   Title: _        -> div.script.tp-title   { margin-top: 1.2em; font-size: 1.6em; font-weight: 700; line-height: 1.3; text-align: center; text-transform: uppercase; letter-spacing: 0.08em }  as sp-title
-line   Credit: _       -> div.script.tp-line    { margin-top: 1.2em; text-align: center }  as sp-credit
-line   Author: _       -> div.script.tp-author  { text-align: center; font-weight: 700 }  as sp-author
-line   Draft: _        -> div.script.tp-draft   keep { margin-top: 2.4em; font-size: 13px; text-align: right; opacity: 0.6 }  as sp-draft
-line   ===             -> hr                    { margin: 2em 0; border: 0; border-top: 1px dashed color-mix(in srgb, currentColor 30%, transparent) }  as sp-break
+line   Title: _        -> div.script.tp-title   { above 1.2em  size 1.6em  bold  line-height 1.3  centre  caps  spaced }  as sp-title
+line   Credit: _       -> div.script.tp-line    { above 1.2em  centre }  as sp-credit
+line   Author: _       -> div.script.tp-author  { centre  bold }  as sp-author
+line   Draft: _        -> div.script.tp-draft   keep { above 2.4em  size 13px  right  muted }  as sp-draft
+line   ===             -> hr                    { margin 2em 0  border none  line above dashed ink 30% }  as sp-break
 
 # ---- The script: action, scene headings, character cues, parentheticals, transitions ----
 # Any line no other rule claims is action: a lone slot matches every line, with the lowest priority.
-line   _               -> div.script.action     { margin: 0; text-indent: 0; text-transform: none }  as sp-action
-class  scene  { margin-top: 1.2em; padding: 0.1em 0.5em; border-radius: 3px; font-weight: 700; text-transform: uppercase; background: color-mix(in srgb, currentColor 7%, transparent) }
+# `no-caps`: a speech keeps the case it is typed in.
+line   _               -> div.script.action     { margin 0  first-indent 0  no-caps }  as sp-action
+class  scene  { above 1.2em  pad 0.1em 0.5em  round 3px  tint  bold  caps }
 line   INT. _          -> div.script.scene      keep  as sp-scene
 line   EXT. _          -> div.script.scene      keep  as sp-scene-ext
 # "@NAME": a character cue. `nest` takes the indented lines under it as the speech.
-line   @_              -> div.script.character  nest { margin: 0.6em 18% 0 20%; text-indent: 24%; text-transform: uppercase }  as sp-character
-line   (_)             -> div.script.paren      keep { margin-left: 12%; text-indent: 0; font-style: italic; text-transform: none; opacity: 0.8 }  as sp-paren
-line   _ TO:           -> div.script.transition keep { margin-top: 0.6em; text-align: right; text-transform: uppercase }  as sp-transition
-line   >_<             -> div.script.centered   { text-align: center; letter-spacing: 0.1em }  as sp-centered
+line   @_              -> div.script.character  nest { margin 0.6em 18% 0 20%  first-indent 24%  caps }  as sp-character
+line   (_)             -> div.script.paren      keep { indent 12%  first-indent 0  italic  muted  no-caps }  as sp-paren
+line   _ TO:           -> div.script.transition keep { above 0.6em  right  caps }  as sp-transition
+line   >_<             -> div.script.centered   { centre  spaced 0.1em }  as sp-centered
 
 # ---- **bold**, *italic*, _underline_, [[notes]], and /* cut text */ that never prints ----
 inline **_**           -> strong
 inline *_*             -> em
 inline \__\_           -> u                     bound
-inline [[_]]           -> span.note             { padding: 0.1em 0.5em; border-radius: 4px; background: color-mix(in srgb, var(--note) 22%, transparent); font: 12px/1.4 var(--doc-font-ui) }  as sp-note
+inline [[_]]           -> span.note             { tint note 22%  round 4px  pad 0.1em 0.5em  font ui  size 12px  line-height 1.4 }  as sp-note
 block  /* ... */       -> hidden                verbatim
 ~~~
 Title: Lost Property

@@ -15,19 +15,18 @@ set heading-font IBM Plex Sans
 # ---- Colours, each with its shade for dark pages ----------------------------------------
 palette
   part    #1d4f91  dark #8ab8f5
-  partbg  color-mix(in srgb, var(--part) 10%, transparent)
 
 # ---- "> a line": the line under the title, in the page's own voice -----------------------
-line  > _       -> p.lede    { margin: -0.3em 0 0.9em; font-size: 1.15em; line-height: 1.5; opacity: 0.82 }  as lede
+line  > _       -> p.lede    { margin -0.3em 0 0.9em  large  line-height 1.5  opacity 0.82 }  as lede
 
 # ---- "facts a | b | c": the team at a glance, as tags in a row ---------------------------
-line  facts _   -> p.facts   split "|" span.fact  { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0 0 1.4em }  as facts
-class fact  { padding: 0.2em 0.75em; border-radius: 999px; background: var(--partbg); color: var(--part); font: 600 0.82em/1.6 var(--doc-font-ui) }
+line  facts _   -> p.facts   split "|" span.fact  { row  gap 0.4em  margin 0 0 1.4em }  as facts
+class fact  { pill  part  tint part 10%  pad 0.2em 0.75em  font ui  semibold  size 0.82em  line-height 1.6 }
 
 # ---- "{Orders database}" in a sentence: a part of the system, marked in blue ----------
 # Every block below names the same parts, so the blue names tie the text to the pictures.
 inline  {_}  -> span.part
-class part { font-family: var(--doc-font-ui); font-size: 0.9em; font-weight: 600; color: var(--part); background: var(--partbg); padding: 0.05em 0.4em; border-radius: 4px; white-space: nowrap }
+class part { part  tint part 10%  pad 0.05em 0.4em  round 4px  font ui  semibold  size 0.9em  nowrap }
 
 # ---- Fenced blocks, each drawn as one kind of picture ---------------------------------
 # In most of them, a first line that starts with "#" is a caption, ">" before a line lights it,

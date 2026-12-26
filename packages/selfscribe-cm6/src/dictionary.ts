@@ -121,7 +121,7 @@ const START: Entry[] = [
         text: doc(
           FENCE,
           'use markdown',
-          'line  // ! _  -> p.urgent  { color: crimson; font-weight: 600 }',
+          'line  // ! _  -> p.urgent  { crimson  semibold }',
           END,
           '# Weekly notes',
           '',
@@ -174,7 +174,7 @@ const CONCEPTS: Entry[] = [
     examples: [
       {
         title: 'A document with its own rules',
-        text: doc(FENCE, 'use markdown', 'word  NOTE:  -> strong.note  { color: steelblue }', END, '# A document', '', 'NOTE: the rules block above adds one word to Markdown.'),
+        text: doc(FENCE, 'use markdown', 'word  NOTE:  -> strong.note  { steelblue }', END, '# A document', '', 'NOTE: the rules block above adds one word to Markdown.'),
       },
       { title: 'A document with no rules block (Markdown)', text: doc('# Just Markdown', '', 'No rules block, so the built-in **Markdown** rules apply.') },
     ],
@@ -197,7 +197,7 @@ const CONCEPTS: Entry[] = [
     examples: [
       {
         title: 'Comments, a use line and two rules',
-        text: doc(FENCE, '# House style for meeting notes', 'use markdown', 'line  ? _   -> p.question  { color: #2f80ed }', 'word  DONE  -> strong.done  { color: seagreen }', END, '? Who owns the budget?', '', 'Budget review DONE'),
+        text: doc(FENCE, '# House style for meeting notes', 'use markdown', 'line  ? _   -> p.question  { #2f80ed }', 'word  DONE  -> strong.done  { seagreen }', END, '? Who owns the budget?', '', 'Budget review DONE'),
       },
     ],
     seeAlso: ['word-kernel-fence', 'word-kernel-comment', 'word-syntax-short-form', 'word-setting-rules'],
@@ -212,11 +212,11 @@ const CONCEPTS: Entry[] = [
     summary: 'A rule says where to look, what to look for, what it becomes and how it looks.',
     body: [
       'A rule is one line of the rules block: its kind, a pattern, an arrow `->`, and what it becomes. `line  # _  -> h1` means: a whole **line** that looks like `# something` becomes an `h1` heading.',
-      'After what it becomes come optional attributes (`href=_2`), options (`group ul`, `nest`), a `{ css }` style and a name (`as critical`). Long rules can be written in [[word-directive-rule|full form]] instead, one key per line. Both forms mean exactly the same.',
+      'After what it becomes come optional attributes (`href=_2`), options (`group ul`, `nest`), a `{ style }` in plain words (`{ bold crimson }`) and a name (`as critical`). Long rules can be written in [[word-directive-rule|full form]] instead, one key per line. Both forms mean exactly the same.',
       'The rules drive everything the editor does: highlighting, folding, the formatting toolbar, the slash menu and smart lists all come from the document\'s rules, not from a built-in grammar.',
       'A later rule with the same kind and pattern replaces an earlier one, including one that came from `use`. When two different rules could match at the same place, the [[word-pattern-longest|longest pattern wins]].',
     ],
-    syntax: 'KIND  PATTERN  ->  BECOMES [attr=value …] [options …] [{ css }] [as NAME]',
+    syntax: 'KIND  PATTERN  ->  BECOMES [attr=value …] [options …] [{ style }] [as NAME]',
     examples: [
       {
         title: 'Four kinds of rule',
@@ -224,8 +224,8 @@ const CONCEPTS: Entry[] = [
           FENCE,
           'inline  **_**             -> strong',
           'line    # _               -> h1',
-          'block   ::: tip ... :::   -> aside.tip  { border-left: 3px solid seagreen; padding-left: 0.8em }',
-          'word    TODO:             -> span.todo  { color: darkorange; font-weight: 600 }',
+          'block   ::: tip ... :::   -> aside.tip  { line left 3px seagreen  pad left 0.8em }',
+          'word    TODO:             -> span.todo  { darkorange  semibold }',
           END,
           '# Rules at work',
           'Some **strong** text. TODO: more.',
@@ -255,7 +255,7 @@ const CONCEPTS: Entry[] = [
     examples: [
       {
         title: 'A built-in rulebook plus a tweak',
-        text: doc(FENCE, 'use comments', 'line  // ! _  -> p.critical  { color: darkred; text-decoration: underline }', END, '// ! Critical, now dark red and underlined', '// ? A question, unchanged', '// - Done and struck through', 'TODO: the built-in keywords still work'),
+        text: doc(FENCE, 'use comments', 'line  // ! _  -> p.critical  { darkred  underline }', END, '// ! Critical, now dark red and underlined', '// ? A question, unchanged', '// - Done and struck through', 'TODO: the built-in keywords still work'),
       },
     ],
     seeAlso: ['word-directive-use', 'concept-library', 'word-directive-off'],
@@ -634,7 +634,7 @@ const EDITOR: Entry[] = [
     summary: 'The editor\'s settings, as `set` lines in an ordinary Selfscribe file.',
     body: [
       'Everything in Settings is written to `preferences.self`, a Selfscribe file with a rules block of `set KEY VALUE` lines. You can open it as text and edit it by hand. Comments and unknown lines are kept.',
-      'Keys: `theme`, `theme-light`, `theme-dark`, `document-themes` (on: the `set theme` of the open document colours the app), `collapse-blocks` (on: long code and plugin blocks fold in the middle), `collapse-lines` (how many lines make a block long), `rule-bar` (a strip over the editor with the marks and line rules of the document), `autocorrect` (corrections from snippets.self as you type), `vim` (Vim keys), `key-COMMAND` (new [[shortcuts|keys]] for a command, or `none`), `prose-font` (serif or sans), `ui-size`, `editor-size`, `preview-scale`, `line-height`, `measure`, `centered` (off: Write and Preview full width by default), `hybrid-full-width` (on: Hybrid uses the whole window), `source-full-width` (on: Source uses the whole window), `update-check` (look for new versions, on or off), `update-install` (`close`: a downloaded update installs when the app closes, or `ask`: only when you press Restart), `wrap` (word wrap on or off), `spellcheck` (underline misspelt words, on or off), `spell-language` (auto, en-GB or en-US: the English the right-click menu suggests spellings in), `context-menu` (app or system: which menu a right click opens), `context-menu-layout` (grouped or full), `context-menu-header` and `context-menu-quick` (on or off: the menu names what was clicked, and has Cut, Copy and Paste as buttons), `auto-pair` (brackets and quotes close as you type), `smart-typography` (curly quotes, dashes and the ellipsis as you type), `style-check` (hints on filler words, wordy phrases and very long sentences),`typewriter` (in focus mode), `typewriter-always` (the caret line in the middle all the time), `focus-dim`, `autosave`, `default-mode` (last, source, hybrid, write, preview or split), `motion` (system, reduced or full), `sidebar` (left or right), `reading-aids` (breadcrumbs, time left in the section and a progress line), `whole-preview` (draw the whole preview at once, for screen readers and find), `developer-tools` (the Developer panel), `outline-auto` (open the Outline for long documents), `author` (the name your comments are signed with), `paper` (A4 or Letter: the paper of documents that do not choose one), `page-layout` (scroll, pages or slides: how the preview lays out documents that do not say, see `set layout`), `device` (auto, desktop, tablet, phone, eink or eink-colour: the layout of the app itself), [[editor-daily-note|daily notes]] `daily-folder` (where they go, `daily` unless you say) and `daily-template` (`default`, or the file a new day starts from), [[editor-quick-capture|quick capture]] `capture-file` (the file lines go to, `inbox.self` unless you say), `capture-time` (on: each line ends with the date and time) and `capture-hotkey` (the desktop app\'s shortcut that works in every app, or `none`), `reminders` (on: a notification when a [[word-target-until|countdown]] reaches zero, see [[editor-reminders|reminders]]), `hybrid-syntax` (hidden or shown), `rules-block` (shown, collapsed, hidden in hybrid, or auto: a chip until you click into it), `ui-style` (default, minimal, soft, classic, compact or mono: the shape of the editor, with any theme), `app-icon` (theme, magenta, blue, teal, green, amber, red or graphite: the colour of the app’s own mark), `app-icon-tile` (off draws the mark without its tile), `illustrations` (off hides the small document characters shown where a place is empty), the fonts `font-ui`, `font-editor`, `font-prose` and `font-code` (`default`, a font from the gallery such as `literata` or `atkinson-hyperlegible`, or `custom:NAME` for a font installed on the computer), and the [[editor-view-options|view options]] `line-numbers`, `show-blank-lines`, `show-whitespace`, `show-line-endings` and `indent-guides` (on or off).',
+      'Keys: `theme`, `theme-light`, `theme-dark`, `document-themes` (on: the `set theme` of the open document colours the app), `collapse-blocks` (on: long code and plugin blocks fold in the middle), `collapse-lines` (how many lines make a block long), `rule-bar` (a strip over the editor with the marks and line rules of the document), `autocorrect` (corrections from snippets.self as you type), `vim` (Vim keys), `key-COMMAND` (new [[shortcuts|keys]] for a command, or `none`), `prose-font` (serif or sans), `ui-size`, `editor-size`, `preview-scale`, `line-height`, `measure`, `centered` (off: Write and Preview full width by default), `hybrid-full-width` (on: Hybrid uses the whole window), `source-full-width` (on: Source uses the whole window), `update-check` (look for new versions, on or off), `update-install` (`close`: a downloaded update installs when the app closes, or `ask`: only when you press Restart), `wrap` (word wrap on or off), `spellcheck` (underline misspelt words, on or off), `spell-language` (auto, en-GB or en-US: the English the right-click menu suggests spellings in), `context-menu` (app or system: which menu a right click opens), `context-menu-layout` (grouped or full), `context-menu-header` and `context-menu-quick` (on or off: the menu names what was clicked, and has Cut, Copy and Paste as buttons), `auto-pair` (brackets and quotes close as you type), `smart-typography` (curly quotes, dashes and the ellipsis as you type), `style-check` (hints on filler words, wordy phrases and very long sentences),`typewriter` (in focus mode), `typewriter-always` (the caret line in the middle all the time), `focus-dim`, `autosave`, `keep-new-documents` (on: unsaved new documents open again next time, as you left them), `disk-changes` (reload, ask or off: what happens when another program changes an open file), `default-mode` (last, source, hybrid, write, preview or split), `motion` (system, reduced or full), `sidebar` (left or right), `reading-aids` (breadcrumbs, time left in the section and a progress line), `whole-preview` (draw the whole preview at once, for screen readers and find), `developer-tools` (the Developer panel), `outline-auto` (open the Outline for long documents), `author` (the name your comments are signed with), `paper` (A4 or Letter: the paper of documents that do not choose one), `page-layout` (scroll, pages or slides: how the preview lays out documents that do not say, see `set layout`), `device` (auto, desktop, tablet, phone, eink or eink-colour: the layout of the app itself), [[editor-daily-note|daily notes]] `daily-folder` (where they go, `daily` unless you say) and `daily-template` (`default`, or the file a new day starts from), [[editor-quick-capture|quick capture]] `capture-file` (the file lines go to, `inbox.self` unless you say), `capture-time` (on: each line ends with the date and time) and `capture-hotkey` (the desktop app\'s shortcut that works in every app, or `none`), `reminders` (on: a notification when a [[word-target-until|countdown]] reaches zero, see [[editor-reminders|reminders]]), `hybrid-syntax` (hidden or shown), `rules-block` (shown, collapsed, hidden in hybrid, or auto: a chip until you click into it), `ui-style` (default, minimal, soft, classic, compact or mono: the shape of the editor, with any theme), `app-icon` (theme, magenta, blue, teal, green, amber, red or graphite: the colour of the app’s own mark), `app-icon-tile` (off draws the mark without its tile), `illustrations` (off hides the small document characters shown where a place is empty), the fonts `font-ui`, `font-editor`, `font-prose` and `font-code` (`default`, a font from the gallery such as `literata` or `atkinson-hyperlegible`, or `custom:NAME` for a font installed on the computer), and the [[editor-view-options|view options]] `line-numbers`, `show-blank-lines`, `show-whitespace`, `show-line-endings` and `indent-guides` (on or off).',
       'The toolbar and side rail layout are lines too: `set toolbar` (items per region, separated by `|`), `set toolbar-hide`, `set rail` and `set rail-hide` (**Customise toolbar…** in the ⋯ menu writes them). Other parts of the app keep their keys in the same file: `default-rulebook NAME` for new documents, and `plugin-NAME on|off` plus `plugin-NAME-KEY VALUE` for [[concept-plugin|plugins]].',
     ],
     examples: [
@@ -721,7 +721,7 @@ const EDITOR: Entry[] = [
         text: doc(
           FENCE,
           'use markdown',
-          'block  ::: tip ... :::  -> aside.tip  { border-left: 3px solid seagreen; padding-left: 0.8em }  as tip',
+          'block  ::: tip ... :::  -> aside.tip  { line left 3px seagreen  pad left 0.8em }  as tip',
           END,
           '# Setup',
           '',
@@ -1046,7 +1046,7 @@ const RULES_BLOCK: Entry[] = [
     ],
     syntax: '@scope NAME\n…\n@end',
     snippet: '@scope form',
-    examples: [{ title: 'A scoped region', text: doc(FENCE, 'scope loud', 'line  _  -> p  { font-weight: 700; text-transform: uppercase }', END, 'A normal line.', '@scope loud', 'This region shouts.', '@end', 'Back to normal.') }],
+    examples: [{ title: 'A scoped region', text: doc(FENCE, 'scope loud', 'line  _  -> p  { bold  caps }', END, 'A normal line.', '@scope loud', 'This region shouts.', '@end', 'Back to normal.') }],
     seeAlso: ['concept-scope', 'word-kernel-end', 'word-directive-scope'],
     spec: '01 §3, D6, D7',
     aliases: ['@scope', 'region'],
@@ -1060,7 +1060,7 @@ const RULES_BLOCK: Entry[] = [
     body: ['`@end` alone on a body line closes the innermost open `@scope` and returns to the enclosing rules. An `@end` with nothing open gives the warning `@end without @scope` and is dropped. Other lines that start with `@` are ordinary text.'],
     syntax: '@end',
     snippet: '@end',
-    examples: [{ title: 'Closing a region', text: doc(FENCE, 'scope quiet', 'line  _  -> p  { opacity: 0.6 }', END, '@scope quiet', 'Dimmed.', '@end', 'Full strength again.') }],
+    examples: [{ title: 'Closing a region', text: doc(FENCE, 'scope quiet', 'line  _  -> p  { opacity 0.6 }', END, '@scope quiet', 'Dimmed.', '@end', 'Full strength again.') }],
     seeAlso: ['word-kernel-scope', 'concept-scope'],
     spec: '01 §3, D6',
     aliases: ['@end'],
@@ -1105,15 +1105,15 @@ const RULES_BLOCK: Entry[] = [
     summary: 'A whole rule on one line: kind, pattern, `->`, what it becomes.',
     body: [
       'Columns are separated by spaces. The first word is its kind ([[word-where-inline|inline]], [[word-where-line|line]], [[word-where-block|block]], [[word-where-word|word]]). The pattern runs up to the first `->` that stands on its own. It may contain single spaces (`// ! _`).',
-      'After what it becomes, attributes (`href=_2`), bare slots (`_1`), options, one `{ css }` block and `as NAME` may come in any order.',
+      'After what it becomes, attributes (`href=_2`), bare slots (`_1`), options, one `{ style }` block and `as NAME` may come in any order.',
       'Mistakes are reported and the line is skipped: a missing `->`, nothing after it, an empty pattern. An unknown option is only a warning. The rule is kept without it.',
     ],
-    syntax: 'KIND  PATTERN  ->  BECOMES [attr=value …] [slot …] [options …] [{ css }] [as NAME]',
-    snippet: 'line  // ! _  -> p.critical  { color: crimson }  as critical',
+    syntax: 'KIND  PATTERN  ->  BECOMES [attr=value …] [slot …] [options …] [{ style }] [as NAME]',
+    snippet: 'line  // ! _  -> p.critical  { crimson }  as critical',
     examples: [
       {
         title: 'Everything on one line',
-        text: doc(FENCE, 'line  // ! _  -> p.critical  { color: crimson; font-weight: 600 }  as critical', 'inline  [_](_)  -> a href=_2', END, '// ! Ship on Friday, see [the plan](https://example.com).'),
+        text: doc(FENCE, 'line  // ! _  -> p.critical  { crimson  semibold }  as critical', 'inline  [_](_)  -> a href=_2', END, '// ! Ship on Friday, see [the plan](https://example.com).'),
       },
     ],
     seeAlso: ['word-directive-rule', 'word-syntax-arrow', 'word-syntax-attributes', 'word-syntax-style', 'concept-rule'],
@@ -1129,7 +1129,7 @@ const RULES_BLOCK: Entry[] = [
     body: ['The first `->` with spaces on both sides ends the pattern. Everything after it is the output: what it becomes, its attributes, options, style and name. To match a literal arrow in a pattern, write `\\->`.'],
     syntax: 'PATTERN  ->  BECOMES',
     snippet: 'inline  \\->  -> span.arrow',
-    examples: [{ title: 'An arrow in the pattern, escaped', text: doc(FENCE, 'word  \\->  -> span.arrow  { color: seagreen; font-weight: 700 }', END, 'parse -> render -> html') }],
+    examples: [{ title: 'An arrow in the pattern, escaped', text: doc(FENCE, 'word  \\->  -> span.arrow  { seagreen  bold }', END, 'parse -> render -> html') }],
     seeAlso: ['word-syntax-short-form', 'word-pattern-escape'],
     spec: '02 §1, D11',
     aliases: ['arrow', 'separator'],
@@ -1159,27 +1159,39 @@ const RULES_BLOCK: Entry[] = [
   },
   {
     id: 'word-syntax-style',
-    term: '{ css }',
+    term: '{ style }',
     kind: 'syntax',
     category: 'rules-block',
-    summary: 'Plain CSS for everything the rule produces.',
+    summary: 'How everything the rule produces looks, in plain words or CSS.',
     body: [
-      'A `{ … }` block after what the rule becomes holds ordinary CSS declarations. The rule gets a class of its own (its `as` name, or `self-rN` for rule N) and the document\'s one `<style>` block gets a line for it, with a comment saying which file and line it came from.',
-      'There are no shorthand tokens: it is just CSS. Anything that could fetch or escape is dropped with the warning `unsafe css dropped`: `url(`, `image(`, `image-set(`, `expression(`, `javascript:`, `@`, `\\`, `<`, `>`, `{` and `}`. No document can make the browser load something through its styles.',
-      'To use one colour in several rules, name it in a [[word-directive-palette|palette]] and write `var(--name)`. To give several rules one look, style a [[word-directive-class|class]].',
-      'In [[word-directive-rule|full form]] the same declarations go on a `style` line, without braces.',
+      'Write how it looks in braces after what the rule becomes: `{ bold crimson }`, `{ chip accent }`, `{ card }`, `{ label muted }`, `{ line below pad 0.4em 0 }`. These are style words: each stands for some CSS, so you never need to know CSS. A palette name or a colour on its own is the text colour; `on accent` puts it on a background, `tint accent` gives a faint one.',
+      'Text: `bold` `semibold` `medium` `light` `italic` `underline` `strike` `caps` `no-caps` `small-caps` `serif` `sans` `mono` `font ui`, sizes `tiny` `small` `large` `big` `huge` `size 1.3em`, `spaced` `tight` `snug` `airy`, `left` `centre` `right` `justify`, `nowrap` `tabular` `muted` `faint`, `raise 0.2em`.',
+      'Colour: a colour alone, `on C`, `background C`, `tint C 10%`, `C 40%` (faded), `A dark B` (light and dark pages), `on A to B` (a gradient), `ink` (the text colour: `border ink 20%`).',
+      'Space and lines: `pad 0.4em 1em`, `pad left 2em`, `margin 0 0 1em`, `margin right 0.4em`, `above 1em`, `below 1em`, `indent`, `hang`, `width 20em`, `max-width 34em`, `middle`, `border`, `border 2px dashed C`, `line below`, `line left 4px C`, `round`, `pill`, `circle`, `shadow`.',
+      'Layout: `row`, `row nowrap`, `column`, `grid`, `grid fit 12em`, `grid 3`, `grid 6em 1fr`, `columns 2`, `gap 1em`, `spread`, `pack middle`, `align middle`, `sit right`, `grow`, `inline`, `block`, `float right`, `tilt -2`, `no-bullets`, `keep-together`. Ready-made: `card`, `chip`, `label`, `callout`, each with an optional colour; words after them change them.',
+      'Anything else is CSS: write `property: value`, and separate it from words with `;`: `{ circle on accent; position: absolute; top: 0 }`. A word written later wins over an earlier one. An unknown word is a problem that says the closest word.',
+      'The rule gets a class of its own (its `as` name, or `self-rN` for rule N) and the document\'s one `<style>` block gets a line for it. Anything that could fetch or escape is dropped with the warning `unsafe css dropped`: `url(`, `image(`, `expression(`, `javascript:`, `@`, `\\`, `<`, `>`, `{` and `}`.',
+      'To use one colour in several rules, name it in a [[word-directive-palette|palette]] and write its name. To give several rules one look, style a [[word-directive-class|class]]. In [[word-directive-rule|full form]] the same goes on a `style` line, without braces.',
     ],
-    syntax: 'RULE  { property: value; property: value }',
-    snippet: 'line  // ~ _  -> p.note  { color: steelblue; font-style: italic }',
+    syntax: 'RULE  { word word …; property: value }',
+    snippet: 'line  // ~ _  -> p.note  { steelblue italic }',
     examples: [
       {
-        title: 'A styled callout',
-        text: doc(FENCE, 'line  !! _  -> p.callout  { background: #fff6e0; border-left: 4px solid darkorange; padding: 0.4em 0.8em; border-radius: 4px }', END, '!! Styles are plain CSS, scoped to the rule.'),
+        title: 'A callout in words',
+        text: doc(FENCE, 'line  !! _  -> p.callout  { callout darkorange round 4px }', END, '!! Style words: no CSS needed.'),
+      },
+      {
+        title: 'A chip and a label from a palette',
+        text: doc(FENCE, 'palette  accent  #0b6e8a  dark #6cc8e0', 'word  NEW  -> span  { chip accent bold }', 'line  ^ _  -> div  { label accent }', END, '^ Harbour notes', '', 'The ferry is NEW this week.'),
+      },
+      {
+        title: 'Words and CSS together',
+        text: doc(FENCE, 'line  * _  -> p  { card  tilt -1; outline: 2px dotted teal }', END, '* A card turned a little, with a dotted outline in CSS.'),
       },
     ],
-    seeAlso: ['word-key-style', 'word-modifier-as', 'word-attribute-style'],
-    spec: '02 §4, D41, D42',
-    aliases: ['css', 'style', 'braces', 'colour', 'color'],
+    seeAlso: ['word-key-style', 'word-directive-palette', 'word-directive-class', 'word-modifier-as'],
+    spec: '02 §4, §4.1, D41, D42, D275',
+    aliases: ['css', 'style', 'style words', 'braces', 'colour', 'color', 'bold', 'card', 'chip', 'pill'],
   },
 ];
 
@@ -1197,7 +1209,7 @@ const WHERE: Entry[] = [
       'Inline rules never cross a line break. Text is scanned once from left to right: the match that starts leftmost wins, and at the same start the [[word-pattern-longest|longest pattern]] wins. Matched content is scanned again, so inline rules nest: `**bold with *italic* inside**`.',
       'An inline pattern may have no slots at all (`(c)`). Its content is then empty unless the rule uses [[word-modifier-keep|keep]].',
     ],
-    syntax: 'inline  PATTERN  ->  BECOMES [attr=value …] [options …] [{ css }]',
+    syntax: 'inline  PATTERN  ->  BECOMES [attr=value …] [options …] [{ style }]',
     snippet: 'inline  **_**  -> strong',
     examples: [
       {
@@ -1220,12 +1232,12 @@ const WHERE: Entry[] = [
       'The line is matched after its indentation, with trailing spaces removed. Each space in the pattern matches exactly one space, and captured text is trimmed.',
       'Lines that no rule matches become paragraphs: consecutive plain lines merge into one `p`, and a blank line ends it.',
     ],
-    syntax: 'line  PATTERN  ->  BECOMES [attr=value …] [options …] [{ css }]',
+    syntax: 'line  PATTERN  ->  BECOMES [attr=value …] [options …] [{ style }]',
     snippet: 'line  # _  -> h1  fold 1',
     examples: [
       {
         title: 'Headings, a rule line and a coloured line',
-        text: doc(FENCE, 'line  # _     -> h1', 'line  ## _    -> h2', 'line  ---     -> hr', 'line  // ! _  -> p.urgent  { color: crimson }', END, '# A title', '## A section', 'Two plain lines', 'make one paragraph.', '---', '// ! An urgent line'),
+        text: doc(FENCE, 'line  # _     -> h1', 'line  ## _    -> h2', 'line  ---     -> hr', 'line  // ! _  -> p.urgent  { crimson }', END, '# A title', '## A section', 'Two plain lines', 'make one paragraph.', '---', '// ! An urgent line'),
       },
     ],
     seeAlso: ['word-where-block', 'word-modifier-group', 'word-modifier-nest', 'word-kernel-indentation'],
@@ -1244,7 +1256,7 @@ const WHERE: Entry[] = [
       'When the opening part has no slot, the one-line form also works: `<!-- note -->` or `$$ x^2 $$`. Slots in the opening line can only feed attributes (`lang=_1`). The body is the content.',
       'Any block can be given a size at the end of its opening line: ```` ``` mermaid maxwidth:800px ````, `width:50%`, `height:20em`, `align:center`. These words are not part of what the rules match, so the diagram is still a diagram. A length is a number with `px`, `em`, `rem`, `ch`, `%`, `vw`, `vh`, `cm`, `mm`, `in` or `pt` (a bare number is pixels), or `full`.',
     ],
-    syntax: 'block  OPEN ... CLOSE  ->  BECOMES [attr=value …] [options …] [{ css }]',
+    syntax: 'block  OPEN ... CLOSE  ->  BECOMES [attr=value …] [options …] [{ style }]',
     snippet: 'block  ``` _ ... ```  -> code lang=_1  verbatim',
     examples: [
       {
@@ -1252,7 +1264,7 @@ const WHERE: Entry[] = [
         text: doc(
           FENCE,
           'use markdown',
-          'block  ::: tip ... :::  -> aside.tip  { border-left: 3px solid seagreen; padding-left: 0.8em }',
+          'block  ::: tip ... :::  -> aside.tip  { line left 3px seagreen  pad left 0.8em }',
           END,
           BT + 'js',
           'const answer = 42;',
@@ -1281,16 +1293,16 @@ const WHERE: Entry[] = [
       'Add `_` to match a mark and one word: `word @_ -> span.mention` styles `@ana` and `@9:30`, `word #_` styles `#groceries`, `word _%` styles `50%`. A word is letters, digits and `_`, with `-`, `.`, `:` or `/` allowed between them, so a full stop or comma after it stays outside. A slotted word rule never starts inside a word, so `email@host` stays plain.',
       'As in inline rules, the mark is dropped and the word is the content. Add `keep` to show the mark too, or use the word in an attribute: `word #_ -> a.tag href="#_1" keep`. A word rule has one or two `_` (`#_/_`) and some fixed text. A longer fixed part wins, so `word @ana` beats `word @_`.',
     ],
-    syntax: 'word  TOKEN  ->  BECOMES [attr=value …] [{ css }]',
-    snippet: 'word  @_  -> span.mention  { color: teal }',
+    syntax: 'word  TOKEN  ->  BECOMES [attr=value …] [{ style }]',
+    snippet: 'word  @_  -> span.mention  { teal }',
     examples: [
       {
         title: 'Keywords that stand out',
-        text: doc(FENCE, 'word  TODO:   -> span.todo   { color: darkorange; font-weight: 600 }', 'word  FIXME:  -> span.fixme  { color: crimson; font-weight: 600 }', 'word  (c)     -> text', END, 'TODO: write the intro. FIXME: the date.', 'But notTODO: stays plain.'),
+        text: doc(FENCE, 'word  TODO:   -> span.todo   { darkorange  semibold }', 'word  FIXME:  -> span.fixme  { crimson  semibold }', 'word  (c)     -> text', END, 'TODO: write the intro. FIXME: the date.', 'But notTODO: stays plain.'),
       },
       {
         title: 'Mentions, tags and prices',
-        text: doc(FENCE, 'word  @_  -> span.mention  keep  { color: teal; font-weight: 600 }', 'word  #_  -> span.tag  keep  { color: slateblue }', 'word  $_  -> span.money  keep  { font-variant-numeric: tabular-nums }', END, 'Ask @ana about the 9:40 ferry, #harbour.', 'Tickets are $12.50, and email@host stays plain.'),
+        text: doc(FENCE, 'word  @_  -> span.mention  keep  { teal  semibold }', 'word  #_  -> span.tag  keep  { slateblue }', 'word  $_  -> span.money  keep  { tabular }', END, 'Ask @ana about the 9:40 ferry, #harbour.', 'Tickets are $12.50, and email@host stays plain.'),
       },
     ],
     seeAlso: ['word-where-inline', 'word-modifier-keep', 'howto-mention'],
@@ -1387,7 +1399,7 @@ const PATTERNS: Entry[] = [
     ],
     syntax: 'block  OPEN ... CLOSE  -> BECOMES',
     snippet: 'block  $$ ... $$  -> math  verbatim',
-    examples: [{ title: 'A block with a titled opener', text: doc(FENCE, 'use markdown', 'block  ::: note _ ... :::  -> section.note title=_1  { border: 1px solid steelblue; border-radius: 6px; padding: 0.4em 0.8em }', END, '::: note Remember', 'Blocks take **any** body.', ':::') }],
+    examples: [{ title: 'A block with a titled opener', text: doc(FENCE, 'use markdown', 'block  ::: note _ ... :::  -> section.note title=_1  { border steelblue  round 6px  pad 0.4em 0.8em }', END, '::: note Remember', 'Blocks take **any** body.', ':::') }],
     seeAlso: ['word-where-block'],
     spec: '02 §3, D26, D33',
     aliases: ['ellipsis', 'dots', 'body'],
@@ -1567,7 +1579,7 @@ const MODIFIERS: Entry[] = [
     ],
     syntax: 'RULE  keep',
     snippet: 'inline  #_;  -> span.tag  keep',
-    examples: [{ title: 'Styled but visible', text: doc(FENCE, 'inline  {_}  -> span.tag  keep  { color: steelblue; font-weight: 600 }', END, 'Filed under {travel} and {food}.') }],
+    examples: [{ title: 'Styled but visible', text: doc(FENCE, 'inline  {_}  -> span.tag  keep  { steelblue  semibold }', END, 'Filed under {travel} and {food}.') }],
     seeAlso: ['word-where-inline', 'word-where-word'],
     spec: '02 §4, D38',
     aliases: ['delimiters', 'visible'],
@@ -1649,8 +1661,8 @@ const MODIFIERS: Entry[] = [
       'A rule\'s style is for its own elements. If another rule writes the name as a class (`-> div.critical`), the styled rule\'s class becomes `self-rN` beside the name, and a note says so. To style every element with the class, write `class critical { … }`.',
     ],
     syntax: 'RULE  as NAME',
-    snippet: 'line  // ! _  -> p  { color: crimson }  as critical',
-    examples: [{ title: 'A named rule and its class', text: doc(FENCE, 'line  // ! _  -> p  { color: crimson; font-weight: 600 }  as critical', END, '// ! Rendered as <p class="critical">') }],
+    snippet: 'line  // ! _  -> p  { crimson }  as critical',
+    examples: [{ title: 'A named rule and its class', text: doc(FENCE, 'line  // ! _  -> p  { crimson  semibold }  as critical', END, '// ! Rendered as <p class="critical">') }],
     seeAlso: ['word-directive-off', 'word-directive-rule', 'word-syntax-style'],
     spec: '02 §4, D28',
     aliases: ['name', 'named rule'],
@@ -1690,7 +1702,7 @@ const DIRECTIVES: Entry[] = [
     ],
     syntax: 'scope NAME\n…rules…\nscope',
     snippet: 'scope form',
-    examples: [{ title: 'A scope for a glossary', text: doc(FENCE, 'use markdown', 'scope glossary', 'line  :: _  -> p  { margin-left: 1em; font-style: italic }', 'scope', END, ':: outside the scope this stays as typed.', '', '@scope glossary', ':: Slot, the part of a match that varies', '@end') }],
+    examples: [{ title: 'A scope for a glossary', text: doc(FENCE, 'use markdown', 'scope glossary', 'line  :: _  -> p  { indent 1em  italic }', 'scope', END, ':: outside the scope this stays as typed.', '', '@scope glossary', ':: Slot, the part of a match that varies', '@end') }],
     seeAlso: ['concept-scope', 'word-kernel-scope', 'word-kernel-end'],
     spec: '01 §2, D15, D37',
     aliases: ['region', 'named scope'],
@@ -1736,10 +1748,10 @@ const DIRECTIVES: Entry[] = [
     category: 'directives',
     summary: 'Names a colour once, with a version for dark pages if you like.',
     body: [
-      'To use one colour in several rules, name it once: `palette harbour #0b6e8a`. Rules then write `var(--harbour)`, so changing the colour means changing one line.',
+      'To use one colour in several rules, name it once: `palette harbour #0b6e8a`. Rules then write its name, `{ harbour }` or `{ on harbour }` (in CSS, `var(--harbour)`), so changing the colour means changing one line.',
       'Add `dark` and a second colour for dark pages: `palette harbour #0b6e8a dark #6cc8e0`. It is used in a dark theme, with `set style dark` and in dark exports. A dark page prints light, with the first colour.',
-      'An entry can use an earlier one. `color-mix()` makes a paler or deeper shade, and the shade follows the colour\'s dark version by itself: `tint color-mix(in srgb, var(--harbour) 15%, transparent)`. A gradient cannot take `dark`, so build it from palette colours.',
-      'Each hex or `rgb()` colour also gets `--on-NAME`, near-black or white, whichever reads better on each shade: `background: var(--harbour); color: var(--on-harbour)` keeps a badge readable on light and dark pages.',
+      'A paler shade needs no entry of its own: `harbour 15%` in a rule is the colour at 15%, and `tint harbour` a faint background of it; both follow the dark version by itself. `on harbour to sky` is a gradient.',
+      'Each hex or `rgb()` colour also gets a text colour that reads on it, near-black or white, for each shade: `{ on harbour }` uses it, so a badge stays readable on light and dark pages. In CSS it is `var(--on-harbour)`.',
       'Write one entry per `palette` line, or `palette` alone with the entries indented under it. A name starts with a lower-case letter, then lower-case letters, digits and `-`. A later entry with the same name replaces the whole earlier one, `dark` included, so one line after a `use` recolours a rulebook. The editor says when a replacement drops a dark shade, and when a rulebook used below your own entry replaces it.',
       'In the rules block, the swatch beside a colour opens a picker with **Add a shade for dark pages**. The swatch beside `var(--harbour)` changes the entry, so every rule follows. **Make a palette from repeated colours** in the command palette names the hex colours your rules repeat.',
     ],
@@ -1748,11 +1760,11 @@ const DIRECTIVES: Entry[] = [
     examples: [
       {
         title: 'One colour, light and dark',
-        text: doc(FENCE, 'use markdown', 'palette  harbour  #0b6e8a  dark #6cc8e0', 'word  NOTE:  -> strong  { color: var(--harbour) }', END, 'NOTE: the ferry leaves at six.'),
+        text: doc(FENCE, 'use markdown', 'palette  harbour  #0b6e8a  dark #6cc8e0', 'word  NOTE:  -> strong  { harbour }', END, 'NOTE: the ferry leaves at six.'),
       },
       {
         title: 'A tint and a gradient from one colour',
-        text: doc(FENCE, 'use markdown', 'palette', '  harbour  #0b6e8a  dark #6cc8e0', '  tint     color-mix(in srgb, var(--harbour) 15%, transparent)', '  band     linear-gradient(90deg, var(--tint), transparent)', 'line  > _  -> p  { background: var(--band); border-left: 3px solid var(--harbour); padding: 0.4em 0.8em }', END, '> A quote with a fading band behind it.'),
+        text: doc(FENCE, 'use markdown', 'palette  harbour  #0b6e8a  dark #6cc8e0', 'line  > _  -> p  { on harbour 15% to transparent  line left 3px harbour  pad 0.4em 0.8em }', 'word  NEW  -> span  { chip on harbour }', END, '> A quote with a fading band behind it.', '', 'A NEW timetable.'),
       },
     ],
     seeAlso: ['word-directive-class', 'word-syntax-style', 'word-directive-use'],
@@ -1767,21 +1779,21 @@ const DIRECTIVES: Entry[] = [
     summary: 'Styles every element with a class, so several rules can share one look.',
     body: [
       'Rules that should look alike share a class, styled once: `class badge { … }`. Each rule names the class in what it becomes (`-> span.badge`) and adds only what differs.',
-      'A rule\'s own CSS wins over the class:`word TODO -> span.badge { background: var(--rust) }`.',
+      'A rule\'s own style wins over the class: `word TODO -> span.badge { on rust }`.',
       'A class also styles what `group` and `split` make: the wrapper around a group, or the pieces of a split line.',
-      'To add a mark before or after each one, or style the elements inside it, follow the name with a pseudo or one element: `class crumb::after { content: "›" }`, `class card h3 { … }`, `class card > p:first-child { … }`. The pseudos are `::before`, `::after`, `::marker`, `:hover`, `:first-child`, `:last-child` and `:nth-child(2n+1)`.',
+      'To add a mark before or after each one, or style the elements inside it, follow the name with a pseudo or one element: `class crumb::after { text "›" }`, `class card h3 { … }`, `class card > p:first-child { … }`. The pseudos are `::before`, `::after`, `::marker`, `:hover`, `:first-child`, `:last-child` and `:nth-child(2n+1)`.',
       'A later `class` with the same name and the same ending replaces the earlier one. A name starts with a letter, then letters, digits, `-` and `_`. Names starting `self-`, `cm-`, `ed-` or `pg-` belong to Selfscribe and the editor, and are refused.',
     ],
-    syntax: 'class NAME[::after | :hover …] [[>] ELEMENT] { css }',
-    snippet: 'class badge  { padding: 0.15em 0.45em; border-radius: 5px }',
+    syntax: 'class NAME[::after | :hover …] [[>] ELEMENT] { style }',
+    snippet: 'class badge  { pad 0.15em 0.45em  round 5px }',
     examples: [
       {
         title: 'Two labels, one look',
-        text: doc(FENCE, 'use markdown', 'class badge  { padding: 0.15em 0.45em; border-radius: 5px; font-size: 0.8em; font-weight: 700; color: white; font-family: var(--doc-font-ui) }', 'word  TODO  -> span.badge  { background: #c2410c }', 'word  DONE  -> span.badge  { background: #0b6e8a }', END, 'TODO write the report. DONE book the ferry.'),
+        text: doc(FENCE, 'use markdown', 'class badge  { pad 0.15em 0.45em  round 5px  small  bold  font ui }', 'word  TODO  -> span.badge  { on #c2410c }', 'word  DONE  -> span.badge  { on #0b6e8a }', END, 'TODO write the report. DONE book the ferry.'),
       },
       {
         title: 'Breadcrumbs with a separator',
-        text: doc(FENCE, 'line  > _  -> nav.crumbs  split "/" span.crumb', 'class crumb::after  { content: " › "; opacity: 0.5 }', 'class crumb:last-child::after  { content: none }', END, '> Home / Ferries / Timetable'),
+        text: doc(FENCE, 'line  > _  -> nav.crumbs  split "/" span.crumb', 'class crumb::after  { text " › "  faint }', 'class crumb:last-child::after  { content: none }', END, '> Home / Ferries / Timetable'),
       },
     ],
     seeAlso: ['word-directive-palette', 'word-modifier-group', 'word-modifier-split'],
@@ -1831,12 +1843,12 @@ const DIRECTIVES: Entry[] = [
       '`rule [NAME]` starts a rule written as keyed lines: [[word-key-where|where]], [[word-key-match|match]] (or [[word-key-re|re]]), [[word-key-out|out]], [[word-key-style|style]], [[word-key-editor|editor]], [[word-key-doc|doc]], and the options as keys (`group ul`, `nest`, `input checkbox checked` …). The key lines are the indented lines that follow. A blank or unindented line ends the rule.',
       'It is the same rule as the one-line form, so the editor can convert between them. Only the full form has `re`, `editor` and `doc`. A rule without `where`, `match`/`re` or `out` is skipped as `incomplete rule`. An unknown key is a warning.',
     ],
-    syntax: 'rule NAME\n  where   KIND\n  match   PATTERN\n  out     BECOMES attr=value\n  style   css: declarations\n  editor  colour C, bold\n  doc     A description',
+    syntax: 'rule NAME\n  where   KIND\n  match   PATTERN\n  out     BECOMES attr=value\n  style   word word …\n  editor  colour C, bold\n  doc     A description',
     snippet: 'rule critical',
     examples: [
       {
         title: 'The spec\'s example rule',
-        text: doc(FENCE, 'rule critical', '  where   line', '  match   // ! _', '  out     p.critical', '  style   color: crimson; font-weight: 600', '  editor  colour crimson, icon "!"', '  doc     Critical item, shows red in source and preview', END, '// ! A critical item'),
+        text: doc(FENCE, 'rule critical', '  where   line', '  match   // ! _', '  out     p.critical', '  style   crimson  semibold', '  editor  colour crimson, icon "!"', '  doc     Critical item, shows red in source and preview', END, '// ! A critical item'),
       },
     ],
     seeAlso: ['word-syntax-short-form', 'word-key-where', 'word-key-editor', 'editor-rule-wizard'],
@@ -2034,7 +2046,7 @@ const SETTINGS: Entry[] = [
       'A look is one line in the rules block: `set style` and one or more look words. The words add up, so `set style paper numbered` is a printed sheet with numbered headings. The engine only stores the line (it is a [[word-setting-variable|variable]]). The editor, the site and `self render --standalone` draw it with one shared stylesheet.',
       '- Page: [[word-style-dark|dark]], [[word-style-light|light]], [[word-style-paper|paper]].\n- Width and spacing: [[word-style-wide|wide]], [[word-style-compact|compact]].\n- Type: [[word-style-serif|serif]], [[word-style-sans|sans]], [[word-style-mono|mono]], [[word-style-justified|justified]].\n- Structure: [[word-style-numbered|numbered]], [[word-style-dropcap|dropcap]], [[word-style-columns|columns]].\n- Looks: [[word-style-newspaper|newspaper]], [[word-style-academic|academic]] (and paper).\n- `none` switches off a look that came from an import.',
       'Of `dark`, `light` and `paper` only the last one written counts, and the same for `serif`, `sans` and `mono`. A word written with a look replaces that part of it: `newspaper sans` is a sans-serif newspaper.',
-      'A look set in a rulebook or a folder\'s `selfscribe.self` applies to every document that uses it. A document\'s own `set style` replaces it. A look never changes your rules\' own `{ css }`, only the page around them.',
+      'A look set in a rulebook or a folder\'s `selfscribe.self` applies to every document that uses it. A document\'s own `set style` replaces it. A look never changes your rules\' own `{ style }`, only the page around them.',
       'In the editor, **Look** in the status bar (and **Document looks** in Settings) shows each look on your document and writes the line for you. The preview shows everything. Hybrid mode shows the colours, type, width and heading numbers.',
     ],
     syntax: 'set style WORD WORD ...',
@@ -2053,7 +2065,7 @@ const SETTINGS: Entry[] = [
     body: [
       'A document can ask for its own typeface: `set font NAME` for the text, `set heading-font NAME` for headings and `set code-font NAME` for code and anything else set at one width. The text font is used inside the document\'s blocks too (boxes to fill in, tables, pictures of ideas), so a record is set in one face throughout. NAME is a font from the editor\'s gallery (by name or id, like `literata` or `Atkinson Hyperlegible Next`) or any font installed on the computer.',
       'Like [[word-setting-style|set style]] it is only a line the engine stores. The editor loads the font and uses it in hybrid mode and the preview. Where the font is not available (another computer, the CLI) the look\'s own font is used instead, and nothing is downloaded to find one.',
-      'In a rule\'s CSS, use the page\'s fonts rather than naming one: `var(--doc-font)` for the text, `var(--doc-font-heading)` for headings, `var(--doc-font-ui)` for labels and badges, and `var(--doc-font-mono)` for code. They work in the app, on the web and in every export.',
+      'In a rule\'s style, use the page\'s fonts rather than naming one: `{ font body }` for the text, `{ font heading }` for headings, `{ font ui }` for labels and badges, and `{ mono }` for code. They work in the app, on the web and in every export. In CSS they are `var(--doc-font)`, `var(--doc-font-heading)`, `var(--doc-font-ui)` and `var(--doc-font-mono)`.',
       'Your own reading font is an editor preference (**Settings › Text and fonts**, or **Choose fonts…** in the command palette). A document\'s `set font` wins inside that document.',
     ],
     syntax: 'set font NAME\nset heading-font NAME\nset code-font NAME',
@@ -2334,11 +2346,11 @@ const KEYS: Entry[] = [
     term: 'style',
     kind: 'key',
     category: 'rules-block',
-    summary: 'Full form: CSS declarations, without braces.',
-    body: ['The same declarations as a `{ css }` block in the short form. Several `style` lines are joined with `; `.'],
-    syntax: '  style  property: value; property: value',
-    snippet: '  style  color: crimson; font-weight: 600',
-    examples: [{ title: 'Two style lines', text: doc(FENCE, 'rule note', '  where  line', '  match  NB _', '  out    p.nb', '  style  color: steelblue', '  style  font-style: italic', END, 'NB this is a note') }],
+    summary: 'Full form: how it looks, in style words or CSS, without braces.',
+    body: ['The same as a `{ … }` block in the short form: [[word-syntax-style|style words]], CSS declarations, or both. Several `style` lines are joined with `; `.'],
+    syntax: '  style  word word …; property: value',
+    snippet: '  style  crimson semibold',
+    examples: [{ title: 'Two style lines', text: doc(FENCE, 'rule note', '  where  line', '  match  NB _', '  out    p.nb', '  style  steelblue', '  style  italic', END, 'NB this is a note') }],
     seeAlso: ['word-syntax-style', 'word-directive-rule'],
     spec: '02 §5, D20, D41',
     aliases: ['css'],
@@ -2366,7 +2378,7 @@ const KEYS: Entry[] = [
     body: ['A sentence explaining the rule, shown in the Inspector and the rule wizard. Several `doc` lines are joined with a space.'],
     syntax: '  doc  TEXT',
     snippet: '  doc  Critical item, shows red',
-    examples: [{ title: 'A documented rule', text: doc(FENCE, 'rule aside', '  where  line', '  match  ( _ )', '  out    p.aside', '  style  opacity: 0.7', '  doc    An aside: a quieter paragraph in brackets.', END, '( a quieter thought )') }],
+    examples: [{ title: 'A documented rule', text: doc(FENCE, 'rule aside', '  where  line', '  match  ( _ )', '  out    p.aside', '  style  muted', '  doc    An aside: a quieter paragraph in brackets.', END, '( a quieter thought )') }],
     seeAlso: ['word-directive-rule', 'editor-inspector'],
     spec: '02 §5, D20',
     aliases: ['description', 'documentation'],
@@ -2494,7 +2506,7 @@ const ELEMENT_TEXTS: Record<string, { body: string[]; snippet: string; example: 
     snippet: 'block  ::: aside ... :::  -> aside',
     example: {
       title: 'Quote, divider, aside',
-      text: doc(FENCE, 'line   > _                -> p  group blockquote', 'line   ---                -> hr', 'block  ::: aside ... :::  -> aside  { border-left: 3px solid gray; padding-left: 0.8em; color: gray }', END, '> To be read slowly.', '---', '::: aside', 'A remark on the side.', ':::'),
+      text: doc(FENCE, 'line   > _                -> p  group blockquote', 'line   ---                -> hr', 'block  ::: aside ... :::  -> aside  { gray  line left 3px gray  pad left 0.8em }', END, '> To be read slowly.', '---', '::: aside', 'A remark on the side.', ':::'),
     },
   },
   'word-target-lists': {
@@ -3304,7 +3316,9 @@ const PLUGIN_TEXT_LIST: PluginText[] = [
     body: [
       'A client plugin. In a `calc` block, a line that ends in `=` shows its result after the `=` (`rent 900 + bills 120 =` reads 1,020). Words before a number are its label and name it, so `rent` is 900 and `bills` 120 on the lines below. `name = sum` names a result too, and a name can be several words (`per person = total / 3`). Other lines stay as notes.',
       'Operators: `+ - * / ^`, brackets, `%` for percentages (`20% of 80`, `80 + 10%`) and for the remainder between two numbers (`10 % 3`). A currency sign before or after a number (`£12`, `12 €`) carries through the sums; two currencies never mix, and the line says so. Numbers are exact decimals, with thousands separators if you like. `sum =` and `avg =` add up the results above, back to a blank line. An unknown name or a broken sum gets a quiet note on its line.',
-      'Inside a sentence, `[calc 4 * £7.50]` shows £30, and hovering shows the sum. Nothing is written into the text.',
+      'A number in square brackets can be changed on the page: `price [£320,000] 200,000 to 450,000` is a box with a slider (`by 500` sets the step), and `[x] first home` a tick worth 1 or 0. A result that rests on one can be pulled left and right, and the number behind it follows: the first it rests on, or the one whose name ends in `*`. The new number is written into the block.',
+      'Inside a sentence, `[calc 4 * £7.50]` shows £30, and hovering shows the sum. Results are never written into the text.',
+      'A name made in one block works in the document\'s other blocks and sentences: `[calc per person * 12]`. `sum(bills.amount)` adds up a column of the table `bills` (also `avg`, `min`, `max`, `count`). `budget: left` is the number `left` of the document `budget`, live; write `"2026-budget": left` for a name with signs. Right-click a result to copy such a link.',
     ],
     rules: ['block  ``` calc ... ```  -> calc  verbatim', 'inline  [calc _]  -> calc kind=inline  verbatim'],
     exampleTitle: 'Sharing a flat',
@@ -4008,8 +4022,8 @@ const PLUGIN_TEXT_LIST: PluginText[] = [
   {
     name: 'poll',
     term: 'poll',
-    summary: 'A question with options drawn as bars of votes. Clicking an option adds a vote to the text.',
-    body: ['A client plugin. The first line is the question. Each option starts with `-`, and its votes follow as tally marks (`- Tea |||`) or a number (`- Tea (3)`). Each option shows as a bar with its count and share. Click one to add a vote: that line of the text changes, as one undo step, so the document stays the record. In a read-only view the bars show without buttons.'],
+    summary: 'A question with options drawn as bars of votes. Clicking an option casts your vote in the text.',
+    body: ['A client plugin. The first line is the question. Each option starts with `-`, and its votes follow as tally marks (`- Tea |||`) or a number (`- Tea (3)`). Each option shows as a bar with its count and share. Click one to vote: that line of the text changes, as one undo step, so the document stays the record. You have one vote: clicking another option moves it, and clicking yours again takes it back. A count of hands is typed into the text. In a read-only view the bars show without buttons.'],
     rules: ['block  ``` poll ... ```  -> poll  verbatim'],
     exampleTitle: 'Where to eat',
     example: [BT + 'poll', 'Where shall we eat on Friday?', '- The Thai place |||', '- Noodle bar (2)', '- Bring our own', BT],
@@ -4278,7 +4292,7 @@ const ATTR_TEXTS: AttrText[] = [
   { name: 'id', summary: 'An element id, for links to it.', body: 'An `id` makes a place other links can point to with `#id`.', rule: ['use markdown', 'line  ## _ (#_)  -> h2 id=_2'], body2: '## Getting there (#travel)\n\nJump to [the section](#travel).', spec: 'D43' },
   { name: 'cite', summary: 'The source of a quotation (a URL).', body: 'On `blockquote` or `q`. Checked like other URLs.', rule: 'block  [quote=_] ... [/quote]  -> blockquote cite=_1', body2: '[quote=https://example.com/speech]\nWe choose to go.\n[/quote]', spec: 'D43' },
   { name: 'summary', summary: 'An attribute on the element, as in the spec\'s spoiler rule.', body: 'The spec\'s `details` example keeps the caption in a `summary=_1` attribute. It is an ordinary attribute: browsers show a visible caption only for a `summary` element, which a rule of its own can make (see [[word-target-interactive]]).', rule: 'block  ::: spoiler _ ... :::  -> details summary=_1', body2: '::: spoiler The ending\nThey all lived.\n:::', spec: '02 §1' },
-  { name: 'style', summary: 'Inline CSS on one element.', body: 'Checked like `{ css }` blocks: a value that could fetch or escape drops the whole attribute (`unsafe style attribute dropped`). Use quotes and slot references: `style="color: _1"`.', rule: 'inline  [color=_]_[/color]  -> span style="color: _1"', body2: 'Some [color=crimson]red[/color] and [color=seagreen]green[/color].', spec: 'D23, D42' },
+  { name: 'style', summary: 'Inline CSS on one element.', body: 'Checked like the CSS in `{ }` blocks: a value that could fetch or escape drops the whole attribute (`unsafe style attribute dropped`). Use quotes and slot references: `style="color: _1"`.', rule: 'inline  [color=_]_[/color]  -> span style="color: _1"', body2: 'Some [color=crimson]red[/color] and [color=seagreen]green[/color].', spec: 'D23, D42' },
   { name: 'target', summary: 'Where a link opens.', body: 'For example `target="_blank"` (quoted, so the underscore is not a slot).', rule: 'inline  [_](_)  -> a href=_2 target="_blank" rel=noopener', body2: 'Opens [in a new tab](https://example.com).', spec: 'D43' },
   { name: 'rel', summary: 'How a link relates to the page it opens.', body: 'Commonly `rel=noopener` or `rel=nofollow`.', rule: 'inline  [_](_)  -> a href=_2 rel=nofollow', body2: 'A [sponsored link](https://example.com).', spec: 'D43' },
   { name: 'datetime', summary: 'A machine-readable date on `time`.', body: 'Lets tools read the date while people read the text.', rule: 'inline  @_@  -> time datetime=_1 _1', body2: 'Due @2026-09-30@.', spec: 'D43' },
@@ -4492,13 +4506,13 @@ const HOWTO: Entry[] = [
   ], ['word-setting-style', 'word-setting-font', 'howto-restyle'], ['theme', 'style', 'look', 'fonts', 'columns', 'dark page']),
   howto('restyle', 'Change how one kind of text looks', 'Put the caret on it, open the Inspector, press Change how it looks…', [
     'Put the caret on the text (a heading, a bold word, a line your rules make) and open the **Inspector** in the side panel. **Change how it looks…** opens a designer: colours, weight, spacing, borders, with ready-made styles to start from.',
-    'It writes CSS into the rule, in braces. If the rule came from a rulebook, it is first copied into your document, so the rulebook stays as it was. The Inspector warns when colours are hard to read on light or dark pages.',
+    'It writes style words into the rule, in braces (`{ crimson bold }`). If the rule came from a rulebook, it is first copied into your document, so the rulebook stays as it was. The Inspector warns when colours are hard to read on light or dark pages.',
   ], ['editor-inspector', 'editor-rule-wizard'], ['colour', 'color', 'bold', 'style', 'css', 'restyle']),
   howto('own-mark', 'Make a mark of my own', 'Add one rule to the rules block. A rule says where to look, what to look for, what it becomes and how it looks.', [
     'Say you want lines starting `!!` to be red warnings. Add a line to the rules block:',
-    '`line  !! _  -> p.warn  { color: crimson; font-weight: 700 }`',
-    '`line` looks at whole lines, `!! _` is the pattern (`_` is any text), `p.warn` is what it becomes (a paragraph with the class warn), and the braces hold its CSS. **Tools › New rule…** builds a rule for you from an example of your text.',
-  ], ['concept-rule', 'editor-rule-wizard', 'word-syntax-short-form'], ['rule', 'syntax', 'custom', 'mark', 'invent'], [{ title: 'A warning line', text: doc(FENCE, 'use markdown', 'line  !! _  -> p.warn  { color: crimson; font-weight: 700 }', END, '# Ferry notes', '', '!! The last boat leaves at nine.') }]),
+    '`line  !! _  -> p.warn  { crimson  bold }`',
+    '`line` looks at whole lines, `!! _` is the pattern (`_` is any text), `p.warn` is what it becomes (a paragraph with the class warn), and the braces say how it looks, in plain words. **Tools › New rule…** builds a rule for you from an example of your text.',
+  ], ['concept-rule', 'editor-rule-wizard', 'word-syntax-short-form'], ['rule', 'syntax', 'custom', 'mark', 'invent'], [{ title: 'A warning line', text: doc(FENCE, 'use markdown', 'line  !! _  -> p.warn  { crimson  bold }', END, '# Ferry notes', '', '!! The last boat leaves at nine.') }]),
   howto('checklist', 'Make a checklist', 'With Markdown: - [ ] for a box, - [x] for a ticked one.', [
     'Write `- [ ] Pack the tent` for a box and `- [x] Book the ferry` for a ticked one. Click a box in Preview or Hybrid mode to tick it: the text changes with it.',
     'For a list you can sort, filter and count, use a data table with a `done:toggle` column instead.',
@@ -4601,10 +4615,10 @@ const HOWTO: Entry[] = [
         'use markdown',
         'block  ::: properties ... :::  -> details.properties  summary=Properties  open=open',
         'line   _:: _  -> div.prop  data-key=_1  group div.props',
-        'class  properties  { padding: 0.5em 0.9em; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 10px }',
-        'class  props  { display: grid; grid-template-columns: max-content 1fr; column-gap: 1.5em }',
+        'class  properties  { pad 0.5em 0.9em  border  round 10px }',
+        'class  props  { grid  gap 0 1.5em; grid-template-columns: max-content 1fr }',
         'class  prop  { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid }',
-        'class  prop::before  { content: attr(data-key); opacity: 0.6 }',
+        'class  prop::before  { text attr(data-key)  opacity 0.6 }',
         END,
         '::: properties',
         'status:: draft',
@@ -4626,10 +4640,10 @@ const HOWTO: Entry[] = [
   howto('mention', 'Style @mentions, #tags or times', 'A word rule with `_` styles a mark and the word after it: `word @_ -> span.mention`.', [
     'Add a word rule to the rules block with the mark and `_`. The `_` takes one word, and `keep` shows the mark as well. `@ana`, `@9:30`, `#groceries`, `$12` and `v1.2` all work this way.',
     'A comma or full stop after the word stays outside it, and the rule never starts inside a word, so an email address stays plain. To make a tag a link, use the word in an attribute: `word #_ -> a.tag href="#_1" keep`.',
-  ], ['word-where-word', 'word-modifier-keep'], ['mention', 'tag', 'hashtag', 'at', 'time', 'price', 'money', 'version', 'word rule'], [{ title: 'Mentions and tags', text: doc(FENCE, 'word  @_  -> span.mention  keep  { color: teal; font-weight: 600 }', 'word  #_  -> span.tag  keep  { color: slateblue }', 'word  @_:_  -> span.time  keep  { font-variant-numeric: tabular-nums }', END, 'Meet @ana at @9:40, by the ferry. #harbour') }]),
+  ], ['word-where-word', 'word-modifier-keep'], ['mention', 'tag', 'hashtag', 'at', 'time', 'price', 'money', 'version', 'word rule'], [{ title: 'Mentions and tags', text: doc(FENCE, 'word  @_  -> span.mention  keep  { teal  semibold }', 'word  #_  -> span.tag  keep  { slateblue }', 'word  @_:_  -> span.time  keep  { tabular }', END, 'Meet @ana at @9:40, by the ferry. #harbour') }]),
   howto('fix-rule', 'Find out why a rule does nothing', 'The status bar and the line of the rule say what is wrong. The Inspector says which rule won.', [
     'A number in the status bar counts problems. Click it for the list. A pattern that can never match, or a rule another one always beats, is marked on its line with the reason and often a fix.',
-    'Put the caret on the text and open the **Inspector**: **Where it comes from** says which rule made it and which rules it won over. Inline patterns need something you type at both ends (`==_==`, not `_!`), and the CSS of a rule goes to its `as` name when it has one.',
+    'Put the caret on the text and open the **Inspector**: **Where it comes from** says which rule made it and which rules it won over. Inline patterns need something you type at both ends (`==_==`, not `_!`), and the style of a rule goes to its `as` name when it has one.',
   ], ['editor-inspector', 'concept-rule'], ['broken', 'not working', 'problem', 'diagnostic', 'debug', 'why']),
   howto('together', 'Write in one document with other people', 'File › Share this document live… gives you a code. Others join with it and type alongside you.', [
     'In the open document, choose **File › Share this document live…** and a bar at the bottom shows a code. Send it to the others, and they choose **File › Join a live document…** and paste it. Each person sees the others type, and where their carets are.',
@@ -4670,6 +4684,22 @@ const HOWTO: Entry[] = [
     'Tables linked by a choice (`who:choice(from people.name)`) follow each other too: pick a person and their visits are marked in every view of the visits; pick a visit and its person is marked.',
     'Note: zoom with **Fit**, **Weeks** and **Days**; **Today** goes to today. Every drag writes the dates back into the table, one undo step each.',
   ], ['howto-map', 'howto-table'], ['plan', 'planning', 'gantt', 'timeline', 'schedule', 'dependencies', 'after', 'depends', 'project', 'roadmap', 'who', 'people', 'team', 'coordinate', 'itinerary', 'trip', 'route', 'when']),
+  howto('drag-number', 'Try other numbers', 'Rest the pointer on a number, a date or a time and drag the grip under it.', [
+    'Rest the pointer on a number, a date or a time in the text. Drag the small grip that shows under it, right for more and left for less. Sums, tables and charts made from it change along, best seen in **Split**.',
+    'Hold **Shift** for bigger steps. **Esc** puts the number back, and undo takes the whole drag back at once.',
+  ], ['mode-split', 'howto-table'], ['drag', 'slider', 'scrub', 'number', 'date', 'what if', 'budget']),
+  howto('watch-page', 'See what my marks do', 'View › Watch the text become the page moves each word from the text to its place.', [
+    '**View › Watch the text become the page** shows each word travel from its place in the text to its place on the page, and each mark fold away. Drag the slider to stop on the way, and press **Esc** to close it.',
+  ], ['mode-hybrid', 'mode-preview'], ['animation', 'morph', 'slider', 'explain', 'show']),
+  howto('screenshot-file', 'Send a document as a screenshot', 'View › Screenshots carry this document hides the whole text in the page, in colours a step apart.', [
+    'Turn on **View › Screenshots carry this document** and take a screenshot of the page. Paste or drop it into Selfscribe, or use **File › Open the document in a screenshot…**, and the document opens.',
+    'The picture carries everything in the text, hidden lines and rules too, so send it only to people who may read all of it. The status bar shows while it is on.',
+    'Send the picture as a file. Many chat apps turn pictures into JPEGs, and then a short document may survive and a long one does not. A long one can take several screenshots: scroll a little between them.',
+  ], ['howto-picture', 'howto-export'], ['screenshot', 'picture', 'image', 'png', 'jpeg', 'hidden', 'embed', 'send', 'share', 'watermark']),
+  howto('rules-font', 'Colour my marks in another program', 'File › Export › A font from its rules (.ttf)… makes a font that knows your rules.', [
+    'Open **File › Export › A font from its rules (.ttf)…**, choose the letters and how the marks show, and save it. Install the font and choose it in the other program: your marks are coloured there as you type.',
+    'It works in programs that draw colour fonts, such as web browsers. Others show the same letters in one colour. A font sees one line at a time, so what is written between two fences stays ordinary text.',
+  ], ['concept-rule', 'word-setting-font'], ['font', 'ttf', 'typeface', 'colour font', 'install', 'highlight', 'textarea']),
 ];
 
 export const DICTIONARY: readonly Entry[] = [

@@ -43,6 +43,9 @@ importers:
       selfscribe-cm6:
         specifier: workspace:*
         version: link:../../packages/selfscribe-cm6
+      selfscribe-font:
+        specifier: workspace:*
+        version: link:../../packages/selfscribe-font
       selfscribe-plugins:
         specifier: workspace:*
         version: link:../../packages/selfscribe-plugins
@@ -148,6 +151,21 @@ importers:
       vite:
         specifier: ^5.4.0
         version: 5.4.21
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(happy-dom@15.11.7)
+
+  packages/selfscribe-font:
+    devDependencies:
+      selfscribe:
+        specifier: workspace:*
+        version: link:../selfscribe
+      selfscribe-cm6:
+        specifier: workspace:*
+        version: link:../selfscribe-cm6
+      typescript:
+        specifier: ^5.6.0
+        version: 5.9.3
       vitest:
         specifier: ^2.1.0
         version: 2.1.9(happy-dom@15.11.7)

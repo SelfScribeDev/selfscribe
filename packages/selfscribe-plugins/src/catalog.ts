@@ -803,7 +803,7 @@ export const meter: PluginInfo = entry({
 export const calc: PluginInfo = entry({
   name: "calc",
   title: "Calculator notes",
-  summary: "Sums in plain lines: end a line with = and its result shows after it, with names, percentages and currencies.",
+  summary: "Sums in plain lines: end a line with = and its result shows after it, with names, percentages, currencies and sliders.",
   category: "math",
   icon: "calculator",
   rules: ["block  ``` calc ... ```  -> calc  verbatim", "inline  [calc _]  -> calc kind=inline  verbatim"],
@@ -935,7 +935,7 @@ export const until: PluginInfo = entry({
 export const poll: PluginInfo = entry({
   name: "poll",
   title: "Poll",
-  summary: "A question with options as bars of votes; clicking an option adds a vote to the text.",
+  summary: "A question with options as bars of votes; clicking an option casts your one vote in the text.",
   category: "data",
   icon: "vote",
   rules: ["block  ``` poll ... ```  -> poll  verbatim"],

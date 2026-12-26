@@ -20,39 +20,41 @@ palette
   agreed  #2f7d3a  dark #69db7c
 
 # ---- "when a · b · c" under the title: the meeting's details as chips ------------------
-line   when _          -> div.when      split "·" span.mm-chip { display: flex; flex-wrap: wrap; gap: 0.4em; margin: -0.4em 0 1.6em }  as mm-when
-class mm-chip  { font: 600 0.78em/1 var(--doc-font-ui); padding: 0.55em 0.85em; border-radius: 999px; background: color-mix(in srgb, currentColor 7%, transparent) }
+line   when _          -> div.when      split "·" span.mm-chip { row  gap 0.4em  margin -0.4em 0 1.6em }  as mm-when
+class mm-chip  { pill  tint  pad 0.55em 0.85em  font ui  semibold  size 0.78em  line-height 1 }
 
 # ---- "::: outcome" ... ":::": the box at the top, what was decided and who does what ---
-block  ::: outcome ... :::  -> aside.mm-outcome  { margin: 0 0 2.2em; padding: 0.4em 1.4em 0.8em; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--agreed) 30%, transparent); background: color-mix(in srgb, var(--agreed) 6%, transparent) }  as mm-outcome
-class mm-outcome h3  { margin: 1em 0 0.4em; font: 700 0.72em/1 var(--doc-font-ui); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.65 }
+block  ::: outcome ... :::  -> aside.mm-outcome  { pad 0.4em 1.4em 0.8em  round 16px  border agreed 30%  tint agreed 6%  below 2.2em }  as mm-outcome
+class mm-outcome h3  { label  spaced 0.14em  muted  margin 1em 0 0.4em }
 
 # ---- "=> …" anywhere: a decision, with a tick, in green ------------------------------
-line   => _            -> div.decision  { display: flex; gap: 0.6em; margin: 0.35em 0; font-weight: 600; color: var(--agreed) }  as mm-decision
-class decision::before  { content: "✓"; font-weight: 800 }
+# Two columns: one as wide as the tick, the rest for the words, which wrap under themselves.
+line   => _            -> div.decision  { grid auto 1fr  gap 0.6em  margin 0.35em 0  semibold  agreed }  as mm-decision
+class decision::before  { text "✓"  heavy }
 
 # ---- "[ ] task -> <owner> (by …)": an action item you can tick -------------------------
-line   [ ] _ \-> _     -> div.action    _1 _2  input=checkbox  { display: flex; align-items: baseline; gap: 0.6em; padding: 0.45em 0; border-bottom: 1px solid color-mix(in srgb, currentColor 9%, transparent) }  as mm-action
-inline <_>             -> span.owner    { font: 600 0.78em/1.6 var(--doc-font-ui); padding: 0.1em 0.65em; border-radius: 999px; background: color-mix(in srgb, currentColor 8%, transparent); white-space: nowrap; margin-left: auto }  as mm-owner
-inline (by _)          -> span.by       { font: 0.78em/1.6 var(--doc-font-ui); opacity: 0.6; white-space: nowrap }  as mm-by
-class by::before  { content: "by " }
+# The row keeps to one line (the task wraps inside it); indent auto pushes the owner right.
+line   [ ] _ \-> _     -> div.action    _1 _2  input=checkbox  { row nowrap  align baseline  gap 0.6em  pad 0.45em 0  line below }  as mm-action
+inline <_>             -> span.owner    { chip  tint 8%  font ui  semibold  size 0.78em  line-height 1.6  nowrap  indent auto }  as mm-owner
+inline (by _)          -> span.by       { font ui  size 0.78em  line-height 1.6  muted  nowrap }  as mm-by
+class by::before  { text "by " }
 
 # ---- The conversation: these rules work only between "@scope chat" and "@end" ----------
 # Any "Name: message" line is a bubble. The word rules give each name its colour, and the
 # note-taker's own lines ("Me:") sit on the right, like your side of a chat.
-class bubble  { margin: 0.4em 20% 0.4em 0; padding: 0.55em 0.95em 0.6em; border-radius: 4px 16px 16px 16px; background: color-mix(in srgb, currentColor 5%, transparent); border: 1px solid color-mix(in srgb, currentColor 10%, transparent) }
-class who     { display: block; font: 700 0.74em/1.7 var(--doc-font-ui) }
+class bubble  { margin 0.4em 20% 0.4em 0  pad 0.55em 0.95em 0.6em  round 4px 16px 16px 16px  tint 5%  border }
+class who     { block  font ui  bold  tiny  line-height 1.7 }
 scope chat
 line   _: _            -> div.bubble        _1 _2  as mm-bubble
 # "Me:" is longer than "_:", so it wins for the note-taker's lines.
-line   Me: _           -> div.bubble.me     { margin: 0.4em 0 0.4em 20%; border-radius: 16px 4px 16px 16px; background: color-mix(in srgb, var(--me) 16%, transparent); border-color: color-mix(in srgb, var(--me) 28%, transparent) }  as mm-me
-word   Maya            -> b.who             { color: var(--maya) }  as mm-maya
-word   Jonas           -> b.who             { color: var(--jonas) }  as mm-jonas
-word   Aiko            -> b.who             { color: var(--aiko) }  as mm-aiko
+line   Me: _           -> div.bubble.me     { margin 0.4em 0 0.4em 20%  round 16px 4px 16px 16px  tint me 16%  border me 28% }  as mm-me
+word   Maya            -> b.who             { maya }  as mm-maya
+word   Jonas           -> b.who             { jonas }  as mm-jonas
+word   Aiko            -> b.who             { aiko }  as mm-aiko
 # "[10:02]": the time, set small on the right of the bubble.
-inline [_]             -> time              { float: right; margin-left: 1em; font: 0.72em/1.9 var(--doc-font-mono); opacity: 0.55 }  as mm-time
+inline [_]             -> time              { float right  indent 1em  mono  tiny  line-height 1.9  faint }  as mm-time
 # "-- Topic --": a divider between topics.
-line   -- _ --         -> div.divider       { text-align: center; font: 600 0.72em/1 var(--doc-font-ui); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.55; margin: 1.6em 0 0.8em }  as mm-divider
+line   -- _ --         -> div.divider       { label  semibold  spaced 0.14em  faint  centre  margin 1.6em 0 0.8em }  as mm-divider
 scope
 ~~~
 # Launch sync

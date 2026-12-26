@@ -3,5 +3,6 @@ packages:
   - "packages/selfscribe-cm6"
   - "packages/selfscribe-plugins"
   - "packages/selfscribe-embed"
+  - "packages/selfscribe-font"
   - "packages/selfscribe-fs"
   - "apps/site"

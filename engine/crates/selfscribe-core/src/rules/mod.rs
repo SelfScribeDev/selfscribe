@@ -14,6 +14,7 @@ pub mod fmt;
 pub mod kernel;
 pub mod lex;
 pub mod pattern;
+pub mod style_words;
 
 /// Where a rule matches (02 §2).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -294,8 +295,11 @@ pub struct Rule {
     /// Slot numbers that form the content, in order (D22). Computed by the compiler.
     pub content: Vec<u8>,
     pub modifiers: Modifiers,
-    /// Safe CSS declarations, trimmed (D41, D42).
+    /// Safe CSS declarations, trimmed (D41, D42), with style words expanded (D275).
     pub style: Vec<String>,
+    /// The `{ }` block's parts as written: declarations and style words (D275). What the
+    /// formatter writes back, so converting a rule keeps its words.
+    pub style_src: Vec<String>,
     /// The style class if the rule has a `{ }` block (D41).
     pub style_class: Option<String>,
     /// `as NAME` / `rule NAME`.
@@ -359,8 +363,10 @@ pub struct ClassStyle {
     /// What follows `.NAME` in the selector (D130 addendum): pseudos and one descendant or
     /// child element, as emitted (`::after`, ` h3`, ` > p:first-child`); empty for the class.
     pub selector: String,
-    /// Safe declarations, trimmed (D42).
+    /// Safe declarations, trimmed (D42), with style words expanded (D275).
     pub style: Vec<String>,
+    /// The parts as written (D275).
+    pub style_src: Vec<String>,
     pub origin: Origin,
 }
 

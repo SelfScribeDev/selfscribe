@@ -9,7 +9,7 @@ with an example to try.
 ## A rule
 
 ```
-WHERE  PATTERN  -> BECOMES  [attributes] [options] [{ css }] [as NAME]
+WHERE  PATTERN  -> BECOMES  [attributes] [options] [{ style }] [as NAME]
 ```
 
 | Where | Matches |
@@ -56,14 +56,43 @@ The longer pattern wins, then the later rule. `_` counts nothing, so `word @ana`
 | `key SHORTCUT` | Applies the rule from the keyboard while you write. |
 | `as NAME` | Names the rule, for `off NAME` and the Inspector. |
 
+## Style words
+
+The braces after a rule, or after `class NAME`, say how it looks in plain words:
+`{ crimson bold }`, `{ chip harbour }`. Later words win over earlier ones. For what no word
+says, write CSS after a `;`: `{ card; position: sticky; top: 0 }`.
+
+| Words | Say |
+|---|---|
+| `crimson`, `#c2410c`, `harbour`, `harbour 40%`, `#333 dark #eee` | The colour of the text: a CSS colour, a palette name, faded, or with a colour for dark pages. `ink` is the text colour itself (`line below ink 30%`). |
+| `on C`, `on C to C`, `background C`, `tint C 10%` | A background with a text colour that reads on it, a gradient, a plain one, a faint one. |
+| `bold` `semibold` `medium` `light` `italic` `underline` `strike` `caps` `no-caps` `small-caps` | Weight, slant, lines through and under, capitals. |
+| `serif` `sans` `mono`, `font ui` `font heading` `font body`, `font body mono` | The typeface, or the page's own faces (from `set font`), with a stock face where none is set. |
+| `tiny` `small` `large` `big` `huge`, `size 1.2em` | The size of the text. |
+| `spaced` `tight`, `snug` `airy`, `line-height 1.5` | Space between letters and between lines. |
+| `left` `centre` `right` `justify`, `nowrap`, `tabular` | Alignment, one line, figures that line up. |
+| `muted` `faint`, `opacity 0.6` | Quieter text. |
+| `pad 0.4em 1em`, `margin 1em 0`, `above 1em`, `below 1em`, `indent` | Space inside, around, above, below and on the left. |
+| `pad left 1em`, `margin right 2em`, `hang 1.5em` | Space on one side, and a hanging indent. |
+| `width 20em`, `max-width 34em`, `height 3em`, `min-height 2em`, `middle` | Sizes, and a box in the middle. |
+| `border`, `border 2px dashed C`, `line below`, `line left 4px C` | Lines around and on one side. |
+| `round`, `round 8px`, `pill`, `circle`, `shadow` | Corners and a soft shadow. |
+| `row`, `row nowrap`, `column`, `grid`, `grid fit 10em`, `grid 3`, `grid 6em 1fr`, `columns 2` | Side by side, stacked, in a grid, text in columns. |
+| `gap 1em`, `spread`, `pack right`, `align middle`, `sit right`, `grow` | Space between, where the row's things go, how they line up, where one of them sits, sharing the row. |
+| `inline` `block` `hide`, `float right`, `clip`, `scroll` | How the box sits, and what overflows. |
+| `raise`, `raise -0.1em`, `tilt -2` | A little above the line (below it with less than 0), turned by degrees. |
+| `no-bullets`, `bullet "→ "`, `keep-together`, `new-page` | Lists, and where pages break. |
+| `text "›"`, `text counter(step)`, `text attr(data-key)` | What `::before` or `::after` shows. |
+| `card C`, `chip C`, `label C`, `callout C` | Ready-made looks, each with an optional colour. Words after them change them. |
+
 ## Lines of the rules block
 
 | Line | Does |
 |---|---|
 | `use NAME`, `use ./file.self` | Borrows a rulebook's rules, right there. |
 | `off PATTERN`, `off NAME` | Switches off an earlier rule. |
-| `palette NAME COLOUR [dark COLOUR]` | Names a colour. Rules use it as `var(--NAME)`. `palette` alone takes indented entries. |
-| `class NAME { css }` | Styles every element with that class. A rule's own CSS wins over it. |
+| `palette NAME COLOUR [dark COLOUR]` | Names a colour. Rules use it by its name, `{ NAME }`, and CSS as `var(--NAME)`. `palette` alone takes indented entries. |
+| `class NAME { style }` | Styles every element with that class. A rule's own style wins over it. |
 | `set KEY VALUE` | A setting, below, or a value the `var` plugin shows. |
 | `scope NAME` … `scope` | Rules that apply only between `@scope NAME` and `@end` in the text. |
 | `rewrite block PATTERN -> PLUGIN` | A short notation for a plugin's language, with indented `line` shortcuts. |
@@ -87,7 +116,8 @@ The longer pattern wins, then the later rule. `_` counts nothing, so `word @ana`
 | `set blanklines keep` | Blank lines make space. |
 | `set rules hide` | The rules block starts folded. |
 | `set project off` | Leaves out the folder's rules. |
-| `set currency £` | Money columns show the sign. |
+| `set currency £` | Money columns show the sign; `with rate` and `without tips` name the columns the guess gets wrong. |
+| `set dates weekday` | Dates show their day (`Tue 14 Jul 2026`); `iso` keeps them as written; `for due` in that column only. |
 | `set holidays NAME` | A table of days that working days skip. |
 | `set merge NAME` | The rows of a mail merge. |
 
@@ -117,18 +147,20 @@ Your own settings are `set` lines in `preferences.self`. **Settings** writes the
 | | Palette entry | Class |
 |---|---|---|
 | Name | A lower-case letter, then lower-case letters, digits and `-`. | A letter, then letters, digits, `-` and `_`. |
-| Value | A CSS colour or value. It may use earlier entries. | CSS declarations. |
+| Value | A CSS colour or value. It may use earlier entries. | Style words, CSS declarations, or both. |
 | `dark` | A colour for dark pages. Not for gradients. | None. |
 | Same name again | The later entry replaces the whole earlier one. | The later class replaces the earlier one. |
 
-Both come in with `use`, like rules. Each hex colour also gets `--on-NAME`, a text colour that
-reads on it.
+Both come in with `use`, like rules. Each hex colour also gets a text colour that reads on it:
+`{ on NAME }` uses it, and CSS as `var(--on-NAME)`.
 
 ## The page's colours and fonts
 
 Rules may read the page's tokens: `--doc-bg`, `--doc-fg`, `--doc-muted`, `--doc-heading`,
 `--doc-link`, `--doc-accent`, `--doc-border`, `--doc-code-bg`, `--doc-mark-bg`, `--doc-font`,
 `--doc-font-heading`, `--doc-font-ui` for labels and badges, and `--doc-font-mono` for code.
+In style words a colour token is its name without the dashes, `{ doc-muted }` or
+`{ line below doc-border }`, and the faces are `font body`, `font heading`, `font ui` and `mono`.
 
 From weakest to strongest, the page is styled by the built-in page, the look and page settings,
 classes, rules, the folder's `selfscribe.css`, then the document's style block.

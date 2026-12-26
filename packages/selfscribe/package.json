@@ -11,7 +11,10 @@
     ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
     "./node": { "types": "./dist/node.d.ts", "default": "./dist/node.js" },
     "./worker": { "types": "./dist/worker.d.ts", "default": "./dist/worker.js" },
+    "./inline": { "types": "./dist/inline.d.ts", "default": "./dist/inline.js" },
     "./client": { "types": "./dist/client/index.d.ts", "default": "./dist/client/index.js" },
+    "./morph": { "types": "./dist/client/morph.d.ts", "default": "./dist/client/morph.js" },
+    "./paper": { "types": "./dist/client/paper.d.ts", "default": "./dist/client/paper.js" },
     "./styles": { "types": "./dist/styles.d.ts", "default": "./dist/styles.js" },
     "./tutorials": { "types": "./dist/tutorials/index.d.ts", "default": "./dist/tutorials/index.js" },
     "./wasm/selfscribe_wasm_bg.wasm": "./wasm/selfscribe_wasm_bg.wasm"

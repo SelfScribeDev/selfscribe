@@ -34,23 +34,25 @@ palette
   cream  #fffdf7  dark #1f1b16
 
 # ---- "::: certificate" ... ":::": the framed page, centred -------------------------------
-block  ::: certificate ... :::  -> section.certificate { text-align: center; padding: 3em clamp(1.2em, 5vw, 3.2em) 2.6em; margin: 0 auto 2.4em; max-width: 50em; color: var(--ink); background: var(--cream); border: 3px double var(--gold); outline: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); outline-offset: -16px; box-shadow: 0 24px 50px -34px rgb(0 0 0 / 0.5) }  as ct-certificate
+# The double gold border has a fainter outline drawn inside it; outlines are CSS, after the words.
+block  ::: certificate ... :::  -> section.certificate { centre  ink  background cream  border 3px double gold  shadow black  max-width 50em  pad 3em clamp(1.2em, 5vw, 3.2em) 2.6em  margin 0 auto 2.4em; outline: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); outline-offset: -16px }  as ct-certificate
 # A class styles the heading inside the frame only.
-class  certificate h1       { margin: 0.2em 0 0; font-size: clamp(1.7em, 4.5vw, 2.5em); font-weight: 600; letter-spacing: 0.01em; color: var(--ink) }
+class  certificate h1       { ink  semibold  size clamp(1.7em, 4.5vw, 2.5em)  spaced 0.01em  margin 0.2em 0 0 }
 
 # ---- Lines inside the frame, each by the word it starts with ------------------------------
-line   kicker _             -> p.kicker     { margin: 0; font: 700 0.72em/1 var(--doc-font-ui); letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold) }  as ct-kicker
-line   to _                 -> p.to         { margin: 2em 0 0.1em; font-style: italic; font-size: 1.1em; opacity: 0.8 }  as ct-to
-line   == _ ==              -> p.name       { margin: 0.05em 0 0.15em; font: italic 500 clamp(2.2em, 6vw, 3.1em)/1.15 var(--doc-font-heading); color: var(--ink) }  as ct-name
+line   kicker _             -> p.kicker     { label gold  spaced 0.3em  margin 0 }  as ct-kicker
+line   to _                 -> p.to         { italic  size 1.1em  muted  margin 2em 0 0.1em }  as ct-to
+line   == _ ==              -> p.name       { ink  font heading  italic  medium  size clamp(2.2em, 6vw, 3.1em)  line-height 1.15  margin 0.05em 0 0.15em }  as ct-name
 # "~ ❦ ~" alone on a line: an ornament between two short gold rules.
-line   ~ _ ~                -> p.flourish   { display: flex; align-items: center; justify-content: center; gap: 0.8em; margin: 0.3em 0 0.9em; color: var(--gold); font-size: 1.3em }  as ct-flourish
-class  flourish::before     { content: ""; width: 4em; border-top: 1px solid var(--gold) }
-class  flourish::after      { content: ""; width: 4em; border-top: 1px solid var(--gold) }
-line   for _                -> p.for        { max-width: 30em; margin: 0 auto; font-size: 1.2em; line-height: 1.55 }  as ct-for
+line   ~ _ ~                -> p.flourish   { row  pack middle  gap 0.8em  gold  size 1.3em  margin 0.3em 0 0.9em }  as ct-flourish
+class  flourish::before     { text ""  width 4em  line above gold }
+class  flourish::after      { text ""  width 4em  line above gold }
+line   for _                -> p.for        { size 1.2em  line-height 1.55  max-width 30em  margin 0 auto }  as ct-for
 # "signs A | seal | B": a signature line each side of a round gold seal.
-line   signs _              -> div.signs    split "|" span  { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 1.2em 3em; margin: 2.4em 0 0; font-size: 0.95em }  as ct-signs
-class  signs > span         { min-width: 13em; padding-top: 0.4em; border-top: 1px solid color-mix(in srgb, var(--ink) 45%, transparent) }
-class  signs > span:nth-child(2)  { display: grid; place-items: center; min-width: 0; width: 6.4em; height: 6.4em; padding: 0; border: 2px solid var(--gold); border-radius: 50%; outline: 1px solid var(--gold); outline-offset: 3px; font: 700 0.62em/1.3 var(--doc-font-ui); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold) }
+line   signs _              -> div.signs    split "|" span  { row  pack middle  align bottom  gap 1.2em 3em  size 0.95em  margin 2.4em 0 0 }  as ct-signs
+class  signs > span         { min-width 13em  pad 0.4em 0 0  line above ink 45% }
+# The seal: a one-cell grid holding its words in the middle of a gold circle.
+class  signs > span:nth-child(2)  { grid 1  width 6.4em  height 6.4em  min-width 0  pad 0  circle  border 2px gold  label gold  size 0.62em  spaced 0.14em; place-items: center; outline: 1px solid var(--gold); outline-offset: 3px }
 ~~~
 ::: certificate
 kicker The Old Mill Cookery School · Ludlow

@@ -22,30 +22,32 @@ palette
 
 # ---- "RFC 014" and "meta a | b | c" around the title: the number and a row of pills ----
 # keep leaves the word "RFC" on the page; the meta line is cut at each "|" into pills.
-line   RFC _         -> div.rfc-no   keep { font: 700 0.75em/1 var(--doc-font-mono); letter-spacing: 0.14em; color: var(--link); margin-bottom: -2.6em }  as rfc-no
-line   meta _        -> div.rfc-meta split "|" span.rfc-pill  { display: flex; flex-wrap: wrap; gap: 0.45em; margin: 0 0 1.4em; font: 0.8em/1.5 var(--doc-font-ui) }  as rfc-meta
-class rfc-pill  { padding: 0.2em 0.75em; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); background: color-mix(in srgb, currentColor 5%, transparent) }
+line   RFC _         -> div.rfc-no   keep { link  mono  bold  tiny  line-height 1  spaced 0.14em  below -2.6em }  as rfc-no
+line   meta _        -> div.rfc-meta split "|" span.rfc-pill  { row  gap 0.45em  font ui  size 0.8em  line-height 1.5  margin 0 0 1.4em }  as rfc-meta
+class rfc-pill  { pill  border  tint 5%  pad 0.2em 0.75em }
 # "Summary: …" under the pills: the whole proposal in one larger sentence.
-line   Summary: _    -> p.rfc-summary { font-size: 1.14em; line-height: 1.5; opacity: 0.85 }  as rfc-summary
+line   Summary: _    -> p.rfc-summary { large  line-height 1.5  opacity 0.85 }  as rfc-summary
 
 # ---- "::: decision", "::: risk", "::: context" ... ":::": a tinted callout box -------
 # The three share the class callout, which reads its colour from --tone. Each rule only sets --tone.
-class callout  { margin: 1.2em 0; padding: 0.8em 1.1em; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent); background: color-mix(in srgb, var(--tone) 8%, transparent) }
+class callout  { tint var(--tone) 8%  border var(--tone) 35%  round 10px  pad 0.8em 1.1em  margin 1.2em 0 }
 block  ::: decision ... :::  -> aside.callout  { --tone: var(--good) }  as rfc-decision
 block  ::: risk ... :::      -> aside.callout  { --tone: var(--risk) }  as rfc-risk
-block  ::: context ... :::   -> aside.callout  { --tone: var(--link); border-width: 0 0 0 4px }  as rfc-context
+# The context box has only a thick line on its left.
+block  ::: context ... :::   -> aside.callout  { border none  line left 4px link 35%; --tone: var(--link) }  as rfc-context
 # "! Word" on its own line: the small capital heading at the top of a callout.
-line   ! _                   -> div.callout-title { font: 700 0.75em/1.2 var(--doc-font-ui); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.4em; opacity: 0.8 }  as rfc-callout-title
+line   ! _                   -> div.callout-title { label  line-height 1.2  spaced 0.1em  muted  below 0.4em }  as rfc-callout-title
 
 # ---- TODO, OPEN and DONE anywhere in the text: a review badge, one shape in three colours
-class badge  { font: 700 0.7em/1 var(--doc-font-ui); padding: 0.25em 0.5em; border-radius: 4px; vertical-align: 0.15em }
-word   TODO          -> span.badge  { background: var(--risk); color: var(--on-risk) }  as kw-todo
-word   OPEN          -> span.badge  { background: var(--review); color: var(--on-review) }  as kw-open
-word   DONE          -> span.badge  { background: var(--good); color: var(--on-good) }  as kw-done
+# The badge sits a little above the baseline: `raise` lifts it.
+class badge  { font ui  bold  size 0.7em  line-height 1  pad 0.25em 0.5em  round  raise }
+word   TODO          -> span.badge  { on risk }  as kw-todo
+word   OPEN          -> span.badge  { on review }  as kw-open
+word   DONE          -> span.badge  { on good }  as kw-done
 
 # ---- "@Name@" and "~figure~" in a sentence: a person, and a number worth checking -----
-inline @_@           -> span.mention   { font-weight: 600; color: var(--link) }  as rfc-mention
-inline ~_~           -> span.metric    { font: 600 0.92em var(--doc-font-mono); padding: 0 0.3em; border-radius: 4px; background: color-mix(in srgb, var(--review) 12%, transparent) }  as rfc-metric
+inline @_@           -> span.mention   { semibold  link }  as rfc-mention
+inline ~_~           -> span.metric    { mono  semibold  size 0.92em  tint review  pad 0 0.3em  round 4px }  as rfc-metric
 
 # ---- Fenced blocks drawn by plugins: write the diagram as text, see it drawn ----------
 # verbatim hands the lines to the plugin untouched, so no rule of this page changes them.
@@ -55,7 +57,7 @@ block  ``` csv ... ```       -> csv       verbatim
 # A toc block lists the headings of the page, and follows them as you add or rename one.
 block  ``` toc ... ```       -> toc       verbatim
 # "Figure N. text" on the line after a diagram: a small centred caption.
-line   Figure _              -> div.caption keep { text-align: center; font: 0.82em/1.4 var(--doc-font-ui); opacity: 0.65; margin: -0.4em 0 1.6em }  as rfc-caption
+line   Figure _              -> div.caption keep { centre  font ui  size 0.82em  line-height 1.4  muted  margin -0.4em 0 1.6em }  as rfc-caption
 ~~~
 RFC 014
 # Offline sync for Field Notes

@@ -1,7 +1,7 @@
 ~~~ selfscribe
 # Academic: LaTeX-style commands for papers and notes. Use it with:  use academic
 # Lesson: Write a paper in LaTeX commands, each one a rule.
-# You learn: a command with braces as an inline rule, \begin and \end as a block rule, labels drawn by CSS, a slot written into an attribute, a line rule that hides comments, maths and TikZ through plugins, a look for the whole page.
+# You learn: a command with braces as an inline rule, \begin and \end as a block rule, labels drawn by the style, a slot written into an attribute, a line rule that hides comments, maths and TikZ through plugins, a look for the whole page.
 # Try this: change `theorem` in the palette to #c92a2a, and the theorem's bar turns red.
 # summary: Type \section, \emph and \begin{theorem} as you would in LaTeX, and read a typeset paper with real formulas.
 # category: syntax
@@ -17,9 +17,9 @@ palette
 
 # ---- \title{…}, \author{…} and \date{…} on their own lines: the centred head of the paper -
 # Two backslashes in a pattern stand for one backslash in the text.
-line   \\title{_}                              -> header.ac-title   { font: 650 1.95em/1.18 var(--doc-font-heading, Georgia, serif); text-align: center; text-wrap: balance; margin: 0.4em 0 0.5em }  as ac-title
-line   \\author{_}                             -> div.ac-author     { text-align: center; font-size: 1.08em }  as ac-author
-line   \\date{_}                               -> div.ac-date       { text-align: center; font-size: 0.95em; opacity: 0.7; margin: 0.15em 0 2em }  as ac-date
+line   \\title{_}                              -> header.ac-title   { font heading  semibold  size 1.95em  line-height 1.18  centre  balanced  margin 0.4em 0 0.5em }  as ac-title
+line   \\author{_}                             -> div.ac-author     { centre  size 1.08em }  as ac-author
+line   \\date{_}                               -> div.ac-date       { centre  size 0.95em  muted  margin 0.15em 0 2em }  as ac-date
 
 # ---- \section{…} and \subsection{…}: numbered headings you can fold in the editor -----
 line   \\section{_}                            -> h2                fold 2
@@ -30,35 +30,38 @@ inline \\emph{_}                               -> em
 inline \\textbf{_}                             -> strong
 # verbatim: the text inside is shown as typed, so a command in it stays a command.
 inline \\texttt{_}                             -> code              verbatim
-inline \\cite{_}                               -> cite.ac-ref       { font-style: normal; color: var(--cite) }  as ac-cite
-class ac-ref::before  { content: "[" }
-class ac-ref::after   { content: "]" }
+inline \\cite{_}                               -> cite.ac-ref       { upright  cite }  as ac-cite
+class ac-ref::before  { text "[" }
+class ac-ref::after   { text "]" }
 
 # ---- \begin{…} and \end{…} lines around text: the abstract, a theorem, a proof, lists ----
-# The words Abstract, Theorem and Proof, and the square that ends a proof, come from the CSS.
-block  \\begin{abstract} ... \\end{abstract}   -> div.ac-abstract   { margin: 0 7% 2em; font-size: 0.92em }  as ac-abstract
-class ac-abstract::before  { content: "Abstract"; display: block; text-align: center; font-weight: 700; margin-bottom: 0.35em }
-block  \\begin{theorem} ... \\end{theorem}     -> div.ac-theorem    { margin: 1.3em 0 0.6em; padding: 0.8em 1.15em; border-left: 3px solid var(--theorem); border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--theorem) 8%, transparent); font-style: italic }  as ac-theorem
-class ac-theorem::before  { content: "Theorem."; font-style: normal; font-weight: 700; margin-right: 0.45em }
+# The words Abstract, Theorem and Proof, and the square that ends a proof, are drawn with text "…".
+block  \\begin{abstract} ... \\end{abstract}   -> div.ac-abstract   { margin 0 7% 2em  size 0.92em }  as ac-abstract
+class ac-abstract::before  { text "Abstract"  block  centre  bold  below 0.35em }
+block  \\begin{theorem} ... \\end{theorem}     -> div.ac-theorem    { callout theorem  pad 0.8em 1.15em  round 0 8px 8px 0  italic  margin 1.3em 0 0.6em }  as ac-theorem
+class ac-theorem::before  { text "Theorem."  upright  bold  margin right 0.45em }
+# The first paragraph runs on after the label, on the same line.
 class ac-theorem > p:first-child  { display: inline }
-block  \\begin{proof} ... \\end{proof}         -> div.ac-proof      { margin: 0.6em 0 1.4em }  as ac-proof
-class ac-proof::before  { content: "Proof."; font-style: italic; margin-right: 0.45em }
-class ac-proof::after   { content: "∎"; float: right; margin-left: 1em }
+block  \\begin{proof} ... \\end{proof}         -> div.ac-proof      { margin 0.6em 0 1.4em }  as ac-proof
+class ac-proof::before  { text "Proof."  italic  margin right 0.45em }
+class ac-proof::after   { text "∎"  float right  indent 1em }
 class ac-proof > p:first-child  { display: inline }
 block  \\begin{itemize} ... \\end{itemize}     -> ul
 block  \\begin{enumerate} ... \\end{enumerate} -> ol
 line   \\item _                                -> li
 
 # ---- A figure: a TikZ picture with a caption under it ----------------------------------
-block  \\begin{figure} ... \\end{figure}       -> figure.ac-figure  { margin: 1.6em 0; text-align: center }  as ac-figure
+block  \\begin{figure} ... \\end{figure}       -> figure.ac-figure  { margin 1.6em 0  centre }  as ac-figure
 block  \\begin{tikzpicture} ... \\end{tikzpicture}  -> tikz          verbatim
-line   \\caption{_}                            -> figcaption        { max-width: 34em; margin: 0.6em auto 0; font-size: 0.9em; text-align: center; opacity: 0.85 }  as ac-caption
+line   \\caption{_}                            -> figcaption        { max-width 34em  margin 0.6em auto 0  size 0.9em  centre  opacity 0.85 }  as ac-caption
 
 # ---- The references: \bibitem{key} and the entry; the key in brackets before it --------
 block  \\begin{thebibliography} ... \\end{thebibliography}  -> section.ac-refs  as ac-refs
-class ac-refs::before  { content: "References"; display: block; font: 650 1.28em/1.3 var(--doc-font-heading, inherit); margin: 1.8em 0 0.7em }
-line   \\bibitem{_} _                          -> p.ac-bib          data-key=_1  _2  { padding-left: 4.4em; text-indent: -4.4em; font-size: 0.92em; text-align: start }  as ac-bib
-class ac-bib::before  { content: "[" attr(data-key) "]"; display: inline-block; width: 4.4em; text-indent: 0; color: var(--cite) }
+class ac-refs::before  { text "References"  block  font heading  semibold  size 1.28em  line-height 1.3  margin 1.8em 0 0.7em }
+# A hanging indent: the first line starts 4.4em left of the rest, where the key sits.
+line   \\bibitem{_} _                          -> p.ac-bib          data-key=_1  _2  { hang 4.4em  size 0.92em  left }  as ac-bib
+# The key comes from the data-key attribute: `text attr(data-key)` shows it.
+class ac-bib::before  { inline  width 4.4em  first-indent 0  cite  text "[" attr(data-key) "]" }
 
 # ---- A line starting with a percent sign: a note to yourself that never prints -------
 line   % _                                     -> hidden
@@ -123,7 +126,7 @@ Of $2^n - 1$, $2^n$ and $2^n + 1$, one is a multiple of three. It is never $2^n$
 \begin{itemize}
 \item Every command is a rule in the rules block. A \texttt{\section} line becomes a numbered heading, and \texttt{\emph} or \texttt{\cite} in a sentence becomes emphasis or a reference.
 \item A \texttt{\begin} line and its \texttt{\end} line make a box: the abstract, the theorem, the proof, the figure.
-\item The words Abstract, Theorem and Proof, and the square that ends the proof, are drawn by the rules' CSS. You never type them.
+\item The words Abstract, Theorem and Proof, and the square that ends the proof, come from the rules: \texttt{text "Proof."} in the braces writes the word. You never type them.
 \item Maths between dollar signs goes to the maths plugin, and the \texttt{tikzpicture} to the TikZ plugin. The line \texttt{set style academic} gives the page its serif type and its numbered sections.
 \end{itemize}
 

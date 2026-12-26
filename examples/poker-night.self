@@ -15,7 +15,7 @@ palette
   felt  #17694a  dark #5fd39a
 
 # ---- "~ Friday game · 13 November 2026": the line above the title ---------------------
-line   ~ _                -> div.kicker  { font: 700 0.72em/1 var(--doc-font-ui); letter-spacing: 0.2em; text-transform: uppercase; color: var(--felt); margin-bottom: -2.4em }  as pk-kicker
+line   ~ _                -> div.kicker  { label felt  spaced 0.2em  line-height 1  below -2.4em }  as pk-kicker
 
 # ---- "```cards" … "```": the lines inside are dealt as playing cards ---------------------
 # verbatim: the plugin reads the lines as written, so no other rule touches them.

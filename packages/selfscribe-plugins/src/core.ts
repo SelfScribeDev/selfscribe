@@ -95,6 +95,7 @@ export { parseCalc, calcValue } from "./client/view/calc.js";
 export * as viewEdits from "./client/view/edits.js";export { formatSetting, parseSetting, readPlugin, settingKey } from "./settings.js";
 export { parseLayout, sectionOf, type Layout, type LayoutCell } from "./client/layout-parse.js";
 export { scopeCss, scopeSelector, type ScopedCss } from "./client/css-scope.js";
+export { calcChanged, calcReader, docsIn, linkedNumbers, linkKey, provideCalcDocs, type CalcDoc, type CalcFrozen, type CalcHost } from "./client/calc-doc.js";
 export { FIELDS_ATTR, fillFields, fillText, setFields } from "./client/fields.js";
 export * as secretFormat from "./client/secret-format.js";
 export { forgetAll as forgetSecretKeys, forgetKey as forgetSecretKey, rememberedKey as rememberedSecretKey } from "./client/secret-keys.js";

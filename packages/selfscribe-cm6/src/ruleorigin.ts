@@ -69,7 +69,8 @@ export function plainRuleName(rule: Pick<Rule, 'name' | 'classes' | 'target'>): 
 
 /** A pattern short enough for a chip. */
 export function shortPattern(pattern: string, max = 24): string {
-  const p = pattern.trim().replace(/\s+/g, ' ');
+  // As it is typed: `\ ` is a space and `\*` a star, which only a rule has to escape.
+  const p = pattern.trim().replace(/\\([^\w\\]|_)/g, '$1').replace(/\s+/g, ' ');
   return p.length > max ? `${p.slice(0, max - 1)}…` : p;
 }
 

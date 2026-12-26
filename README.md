@@ -27,7 +27,7 @@ engine, the JavaScript packages, the rulebooks and examples, the help docs and t
 - **Download** Selfscribe for Windows, macOS, Linux or Android from
   [selfscribe.dev](https://selfscribe.dev/download.html). The installers are on this
   repository's [Releases](https://github.com/SelfScribeDev/selfscribe/releases/latest) page.
-- **Use it in the browser** at [selfscriber.app](https://selfscriber.app). It works offline once
+- **Use it in the browser** at [app.selfscribe.dev](https://app.selfscribe.dev). It works offline once
   opened.
 
 Installed desktop apps update themselves from the latest release here. The app's own source is
@@ -43,6 +43,7 @@ not in this repository.
 | [`packages/selfscribe-plugins`](packages/selfscribe-plugins) | The plugin catalog: charts, diagrams, maths, music, data views and more |
 | [`packages/selfscribe-cm6`](packages/selfscribe-cm6) | Selfscribe for CodeMirror 6: highlighting that follows each document's rules, live preview, help text |
 | [`packages/selfscribe-embed`](packages/selfscribe-embed) | Selfscribe on any web page from one script tag: TikZ pictures, flow diagrams, any block, whole documents |
+| [`packages/selfscribe-font`](packages/selfscribe-font) | A document's rules compiled into a colour font, which any program that draws colour fonts can use |
 | [`packages/selfscribe-fs`](packages/selfscribe-fs) | Folders, workbooks (`.zip`, `.gz`) and stores for hosts that open and save files |
 | [`templates/`](templates/) | The built-in rulebooks (`use markdown`, `data`, `form`…) and `styles.css` |
 | [`examples/`](examples/) | The example documents and rulebooks the app offers |

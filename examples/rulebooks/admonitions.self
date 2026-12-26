@@ -21,8 +21,8 @@ palette
 # ---- "::: kind", the text, then ":::" on its own line: a box in that kind's colour -------
 # The class holds the look every box shares. Each rule only says which colour --kind is,
 # and which symbol --icon is.
-class adm  { margin: 1.1em 0; padding: 0.85em 1.15em; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--kind) 26%, transparent); border-left: 4px solid var(--kind); background: color-mix(in srgb, var(--kind) 8%, transparent) }
-class adm > p:last-child  { margin-bottom: 0 }
+class adm  { tint var(--kind) 8%  border var(--kind) 26%  line left 4px var(--kind)  round 12px  pad 0.85em 1.15em  margin 1.1em 0 }
+class adm > p:last-child  { below 0 }
 block  ::: note ... :::     -> aside.adm  { --kind: var(--note); --icon: "✎" }     as adm-note
 block  ::: tip ... :::      -> aside.adm  { --kind: var(--tip); --icon: "✓" }      as adm-tip
 block  ::: info ... :::     -> aside.adm  { --kind: var(--info); --icon: "i" }     as adm-info
@@ -30,8 +30,11 @@ block  ::: warning ... :::  -> aside.adm  { --kind: var(--warning); --icon: "!" 
 block  ::: danger ... :::   -> aside.adm  { --kind: var(--danger); --icon: "✕" }   as adm-danger
 
 # ---- "!! Title" on its own line: the box's title, in its colour, after its symbol -------
-class adm-head  { display: flex; align-items: center; gap: 0.6em; margin-bottom: 0.35em; font: 700 0.8em/1.3 var(--doc-font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--kind) }
-class adm-head::before  { content: var(--icon); display: inline-grid; place-items: center; flex: none; width: 1.7em; height: 1.7em; border-radius: 50%; background: color-mix(in srgb, var(--kind) 18%, transparent); font-size: 0.95em; letter-spacing: 0; text-transform: none }
+# Two columns: the symbol, and the title beside it, wrapping under itself when it is long.
+class adm-head  { grid auto 1fr  gap 0.6em  align middle  below 0.35em  label var(--kind)  size 0.8em  spaced }
+# The symbol shows --icon in a disc, in the box's own letters (not capitals). Centring it
+# in the disc is CSS, after the words.
+class adm-head::before  { width 1.7em  height 1.7em  circle  tint var(--kind) 18%  size 0.95em  spaced 0  text var(--icon)  no-caps; display: inline-grid; place-items: center }
 line   !! _                 -> div.adm-head  as adm-title
 ~~~
 # Bleed a radiator

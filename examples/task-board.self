@@ -22,9 +22,9 @@ palette
   ink   #3b5bdb  dark #91a7ff
 
 # ---- "sprint a · b · c" under the title: the sprint's dates and goal, cut into chips ----
-line   sprint _      -> div.kb-sprint     split "·" span.kb-chip  { display: flex; flex-wrap: wrap; gap: 0.45em; margin: -0.5em 0 1.6em }  as kb-sprint
-class kb-chip  { font: 600 0.8em/1 var(--doc-font-ui); padding: 0.55em 0.9em; border-radius: 999px; background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink) }
-class kb-chip:first-child  { background: var(--ink); color: var(--doc-bg, #fff) }
+line   sprint _      -> div.kb-sprint     split "·" span.kb-chip  { row  gap 0.45em  margin -0.5em 0 1.6em }  as kb-sprint
+class kb-chip  { ink  tint ink 10%  pill  pad 0.55em 0.9em  font ui  semibold  size 0.8em  line-height 1 }
+class kb-chip:first-child  { on ink }
 ~~~
 # Sprint 14 · Folio reading app
 

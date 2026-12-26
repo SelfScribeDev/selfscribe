@@ -22,15 +22,17 @@ palette
   pin     #e03131  dark #ff6b6b
 
 # ---- "note …" under the title: a quiet line ----------------------------------------------
-line   note _  -> p.nb-note-line  { margin: -0.5em 0 1.4em; font: 600 0.9em/1.4 var(--doc-font-ui); color: var(--leaf) }  as nb-line
+line   note _  -> p.nb-note-line  { leaf  font ui  semibold  size 0.9em  line-height 1.4  margin -0.5em 0 1.4em }  as nb-line
 
 # ---- "+++" ... "+++": a note pinned to the board; notes next to each other share one board --
-block  +++ ... +++  -> div.nb-note  group div.nb-board  { position: relative; padding: 1.1em 1.2em 0.4em; border-radius: 3px; background: var(--paper); box-shadow: 0 8px 18px rgba(40, 25, 10, 0.22); transform: rotate(-1.2deg) }  as nb-note
-class nb-board  { display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: 1.6em 1.4em; margin: 0 0 2.4em; padding: 2em 1.6em 1.6em; border-radius: 14px; background: var(--cork) }
-class nb-note:nth-child(2n)  { transform: rotate(1.3deg); background: var(--sticky) }
-class nb-note:nth-child(3n)  { transform: rotate(-0.4deg); background: var(--mint) }
-class nb-note::before  { content: ""; position: absolute; top: -8px; left: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: var(--pin); box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.25), 0 3px 4px rgba(0, 0, 0, 0.35) }
-class nb-note h3  { margin: 0.2em 0 0.5em; font-size: 1.05em; color: var(--leaf) }
+# `tilt` turns a note a few degrees; every second and third note leans its own way.
+block  +++ ... +++  -> div.nb-note  group div.nb-board  { background paper  pad 1.1em 1.2em 0.4em  round 3px  shadow  tilt -1.2; position: relative }  as nb-note
+class nb-board  { background cork  round 14px  pad 2em 1.6em 1.6em  grid fit 15em  gap 1.6em 1.4em  below 2.4em }
+class nb-note:nth-child(2n)  { background sticky  tilt 1.3 }
+class nb-note:nth-child(3n)  { background mint  tilt -0.4 }
+# The pin: a red dot placed over the top edge, with a shine and a shadow drawn in CSS.
+class nb-note::before  { text ""  width 16px  height 16px  circle  background pin; position: absolute; top: -8px; left: calc(50% - 8px); box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.25), 0 3px 4px rgba(0, 0, 0, 0.35) }
+class nb-note h3  { leaf  size 1.05em  margin 0.2em 0 0.5em }
 
 # ---- Inside a sentence: marks around a few words make a small picture ------------------
 # "((2027-01-17 Wassail))": how long until that date, counted from the reader's day.
@@ -88,7 +90,7 @@ A green trowel with a red handle. It is on the hook inside the shed door.
 
 ## Vote: the shared bed next spring
 
-Click what you would like to grow. Your vote is one more `|` on that line.
+Click what you would like to grow. Your vote is one more `|` on that line; click another to change your mind.
 
 ```poll
 What shall we grow in the shared bed?

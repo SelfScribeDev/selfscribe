@@ -53,7 +53,7 @@ so it can reach them. Your documents are the same files in both.
 
 ## Can a document run code?
 
-No. Rules describe patterns and CSS, never programs. Charts, diagrams and data views come from
+No. Rules describe patterns and how things look, never programs. Charts, diagrams and data views come from
 plugins that are part of the app. A button in a document runs an action from the folder's
 `actions/`, whose steps are text you can read, and the app asks before the first run.
 

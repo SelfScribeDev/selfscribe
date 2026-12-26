@@ -50,13 +50,13 @@ word  eggs  -> mark
 ```
 
 A rule says where to look (`word`), what to look for (`eggs`) and what it becomes (`mark`).
-CSS in braces says how it looks. A `line` rule takes a whole line, and `_` stands for the text
-that varies:
+Plain words in braces say how it looks. A `line` rule takes a whole line, and `_` stands for
+the text that varies:
 
 ```demo
 ~~~ selfscribe
 use markdown
-line  !! _  -> p  { color: crimson; font-weight: 700 }
+line  !! _  -> p  { crimson  bold }
 ~~~
 !! The shop closes at six.
 
@@ -65,15 +65,15 @@ Bring a bag.
 
 ## Name your colours
 
-Write a colour once in a **palette**, with a shade for dark pages, and use it anywhere as
-`var(--name)`:
+Write a colour once in a **palette**, with a shade for dark pages, and use it anywhere by its
+name:
 
 ```demo
 ~~~ selfscribe
 use markdown
 palette  alert  #c92a2a  dark #ff8787
-line  !! _  -> p  { color: var(--alert); font-weight: 700 }
-word  SOLD  -> strong  { color: var(--alert) }
+line  !! _  -> p  { alert  bold }
+word  SOLD  -> strong  { alert }
 ~~~
 !! The ferry is full.
 

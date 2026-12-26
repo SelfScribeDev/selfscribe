@@ -17,7 +17,7 @@ set title Habit tracker
 set style sans
 
 # ---- "lead ..." on its own line: a larger, quieter opening line --------------------------
-line   lead _      -> p.lead { font-size: 1.12em; opacity: 0.75; max-width: 34em; margin-top: -0.4em }  as ht-lead
+line   lead _      -> p.lead { size 1.12em  muted  max-width 34em  above -0.4em }  as ht-lead
 
 # ---- "```habit" ... "```": a streak log, one line a day with the date and what you did ----
 block  ``` habit ... ```  -> habit  verbatim

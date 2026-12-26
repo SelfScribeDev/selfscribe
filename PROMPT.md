@@ -53,26 +53,39 @@ starts a comment.
   `nest` makes more-indented lines children, `fold N` / `fold` makes a foldable section,
   `split "|" td` splits a line into cells, `verbatim` stops further rules inside, `keep`
   keeps the delimiters, `bound` refuses matches inside words, `input=checkbox [checked]`.
-- **Style:** `{ color: …; background: …; }` is plain CSS for that rule's elements. No
-  `url(`, no `@import`. `as NAME` names the rule (for `off NAME` and the Inspector).
-- **Colours:** name each colour once in a `palette` and use it as `var(--name)`. Add `dark`
-  and a second colour for dark pages. A paler or deeper shade is its own entry, made with
-  `color-mix()`; it follows the dark version by itself. A gradient cannot take `dark`, so build
-  it from palette colours.
+- **Style:** `{ … }` says how the rule's elements look, in **style words**:
+  `{ bold accent }`, `{ chip warm }`, `{ card }`, `{ label faint }`, `{ line below pad 0.4em 0 }`.
+  Prefer words; write CSS (`prop: value`, parts separated by `;`) only for what no word says,
+  such as positions, counters or transforms: `{ circle on warm; position: absolute }`.
+  `as NAME` names the rule (for `off NAME` and the Inspector).
+
+  | Say | With |
+  |---|---|
+  | text | `bold` `semibold` `medium` `light` `italic` `underline` `strike` `caps` `no-caps` `small-caps` `serif` `sans` `mono` `font ui` |
+  | size | `tiny` `small` `large` `big` `huge` `size 1.3em`, `spaced` `tight`, `snug` `airy` |
+  | place | `left` `centre` `right` `justify`, `nowrap` `balanced` `tabular`, `muted` `faint`, `raise 0.2em` (lift a badge) |
+  | colour | a palette name or colour on its own (text), `on C` (background, text that reads on it), `tint C`, `C 40%` (faded), `A dark B`, `on A to B` (gradient), `ink` (the text colour: `border ink 20%`) |
+  | space | `pad 0.4em 1em`, `pad left 2em`, `margin 0 0 1em`, `margin right 0.4em`, `above 1em`, `below 1em`, `indent`, `hang 1.5em`, `gap 1em`, `width 20em`, `max-width 34em`, `middle` |
+  | lines | `border`, `border 2px dashed C`, `line below`, `line left 4px C`, `round`, `round 8px`, `pill`, `circle`, `shadow` |
+  | layout | `row`, `row nowrap`, `column`, `grid`, `grid fit 12em`, `grid 3`, `grid 6em 1fr`, `columns 2`, `spread`, `pack middle`, `align middle`, `sit right`, `grow`, `inline`, `block`, `float right`, `tilt -2`, `no-bullets`, `keep-together` |
+  | ready-made | `card [C]`, `chip [C]`, `label [C]`, `callout [C]` (later words change them: `card pad 2em`) |
+  | `::before`/`::after` | `text "›"`, `text attr(data-n)` |
+
+- **Colours:** name each colour once in a `palette` and use the name in words (`{ warm }`,
+  `{ on warm }`) or as `var(--name)` in CSS. Add `dark` and a second colour for dark pages.
 
   ```
   palette
     accent  #6741d9  dark #b197fc
     alert   #c92a2a  dark #ff8787
-    soft    color-mix(in srgb, var(--accent) 12%, transparent)
-  word  NOTE:  -> strong  { color: var(--accent); background: var(--soft) }
+  word  NOTE:  -> strong  { accent tint accent }
   ```
-- **Shared looks:** `class NAME { css }` styles every element with that class. Rules that
+- **Shared looks:** `class NAME { … }` styles every element with that class. Rules that
   should look alike share a class in their target and add only what differs:
-  `class kw { font-weight: 700 }`, `word IF -> span.kw { color: var(--accent) }`,
+  `class kw { bold }`, `word IF -> span.kw { crimson }`,
   `word UNLESS -> span.kw`. A `group` wrapper or `split` cells are styled the same way.
-  The name may take a pseudo and one element inside: `class crumb::after { content: "›" }`,
-  `class card h3 { margin: 0 }`, `class card > p:first-child { … }` (pseudos: `::before`
+  The name may take a pseudo and one element inside: `class crumb::after { text " › " faint }`,
+  `class card h3 { margin 0 }`, `class card > p:first-child { … }` (pseudos: `::before`
   `::after` `::marker` `:hover` `:first-child` `:last-child` `:nth-child()`).
 - **Other lines:** `use NAME` imports a rulebook (see below), `set title TEXT` sets the
   title, `off PATTERN` switches an imported rule off.
@@ -84,8 +97,8 @@ The quickest way to give the whole page a look is one line, before writing any C
   (numbered headings), `dropcap`, `columns` (two columns). Words add up:
   `set style paper numbered`.
 - `set font NAME` and `set heading-font NAME` choose typefaces (`Literata`, `Inter`, or any
-  installed font). In a rule's CSS, use the page's fonts instead of naming one:
-  `var(--doc-font-ui)` for labels and badges, `var(--doc-font-mono)` for code.
+  installed font). In a rule, use the page's fonts instead of naming one:
+  `font ui` for labels and badges, `mono` for code.
 - `set theme NAME` colours the whole app in one of its themes (`sepia`, `nord`, `cyber-dark`)
   while the document is open. Use it only when asked; `set style` is the page's look.
 - `set layout pages` reads like a book; `set layout slides` makes a deck (a new slide at each
@@ -100,7 +113,7 @@ The quickest way to give the whole page a look is one line, before writing any C
   `// - done`) and `TODO:` / `FIXME:` / `NOTE:` words.
 
 A `group` wrapper is styled with a class: with `group div.chat` on the message rules, add
-`class chat  { display: flex; flex-direction: column; gap: 0.4em }`.
+`class chat  { column }`.
 
 <!-- part: markdown -->
 ## Rulebook: `use markdown`
@@ -340,11 +353,11 @@ Markdown. For example:
 
 ````text
 palette  ana  #1c7ed6  dark #74c0fc
-line   Ana: _       -> div.msg.ana   group div.chat  { background: color-mix(in srgb, var(--ana) 14%, transparent); border-radius: 14px; padding: 0.4em 0.8em }  as ana
+line   Ana: _       -> div.msg.ana   group div.chat  { tint ana 14% round 14px pad 0.4em 0.8em }  as ana
 line   INGREDIENT _ -> li.ing        group ul.ingredients
-inline {_}          -> span.item     { font-weight: 600 }
-word   MUST         -> span.must     { color: #c92a2a; font-weight: 800 }
-word   @_           -> span.who      keep  { color: #1c7ed6 }
+inline {_}          -> span.item     { semibold }
+word   MUST         -> span.must     { #c92a2a heavy }
+word   @_           -> span.who      keep  { ana }
 line   :: _ :: _    -> h2.branch     id=_1 _2  fold 2
 inline [[_]]        -> a.jump        href="#_1" _1
 ````

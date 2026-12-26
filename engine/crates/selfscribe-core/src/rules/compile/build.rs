@@ -45,7 +45,10 @@ struct Draft {
     attrs: Vec<(String, AttrValue)>,
     bare: Vec<u8>,
     modifiers: Modifiers,
+    /// The `{ }` block's parts as written (D41, D275).
     style: Option<Vec<String>>,
+    /// Where the first `{ }` or `style` key is.
+    style_pos: Option<Pos>,
     name: Option<String>,
     editor: EditorHints,
     doc: Option<String>,
@@ -69,6 +72,7 @@ impl Draft {
             bare: Vec::new(),
             modifiers: Modifiers::default(),
             style: None,
+            style_pos: None,
             name: None,
             editor: EditorHints::default(),
             doc: None,
@@ -267,8 +271,10 @@ fn attr(d: &mut Draft, name: &str, value: &str, slot: char, available: &[u8], po
     d.attrs.push((name.to_string(), v));
 }
 
-/// CSS declarations from a `{ }` block or a `style` key (D41, D42).
+/// CSS declarations and style words from a `{ }` block or a `style` key (D41, D42, D275),
+/// kept as written; `finish` expands the words.
 fn css(d: &mut Draft, text: &str, pos: Pos, ld: &mut Vec<LDiag>) {
+    d.style_pos.get_or_insert(pos);
     let style = d.style.get_or_insert_with(Vec::new);
     for decl in safety::split_css_decls(text) {
         if safety::css_decl_safe(&decl) {
@@ -592,6 +598,7 @@ impl Compiler<'_, '_> {
         let content =
             if d.bare.is_empty() { content_default(d.where_, &d.available(), &d.attrs) } else { d.bare };
         let style_class = d.style.as_ref().map(|_| d.name.clone().unwrap_or_else(|| format!("self-r{id}")));
+        let style_pos = d.style_pos;
         let (tkind, target_warning) = self.resolve_target(&d.target);
         if let Some(n) = &d.name {
             let mut dup = false;
@@ -618,7 +625,9 @@ impl Compiler<'_, '_> {
             attrs: d.attrs,
             content,
             modifiers: d.modifiers,
-            style: d.style.unwrap_or_default(),
+            // Expanded once the palette is complete (`finish`, D275).
+            style: Vec::new(),
+            style_src: d.style.unwrap_or_default(),
             style_class,
             name: d.name,
             scope: fr.scope,
@@ -633,7 +642,12 @@ impl Compiler<'_, '_> {
             #[cfg(feature = "re")]
             regex: d.regex,
         });
-        self.info.push(RuleInfo { pos, file: fr.file.clone(), target_warning });
+        self.info.push(RuleInfo {
+            pos,
+            file: fr.file.clone(),
+            target_warning,
+            style_pos: style_pos.unwrap_or(pos),
+        });
         self.declare(fr.scope, id);
         id
     }

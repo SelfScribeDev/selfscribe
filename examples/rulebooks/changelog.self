@@ -18,22 +18,25 @@ palette
   breaking  #d9480f  dark #ffa94d
 
 # ---- "## 2.1.0 [3 Mar 2026]": a release, with its date as a pill ------------------------
-line   ## _          -> h2.release      fold 2  { font-variant-numeric: tabular-nums }  as cl-release
-inline [_]           -> span.date       { font: 500 0.5em/1 var(--doc-font-ui); vertical-align: 0.35em; margin-left: 0.7em; padding: 0.45em 0.8em; border-radius: 999px; background: color-mix(in srgb, currentColor 8%, transparent) }  as cl-date
+line   ## _          -> h2.release      fold 2  { tabular }  as cl-release
+# `raise` lifts the pill to the middle of the heading's letters.
+inline [_]           -> span.date       { font ui  medium  size 0.5em  line-height 1  margin left 0.7em  pad 0.45em 0.8em  pill  tint 8%  raise 0.35em }  as cl-date
 
 # ---- "+ ", "- ", "~ " or "! " at the start of a line: one change, coloured and labelled --
 # The class is the look every change shares; each rule only sets --kind and --label.
+# The label is set lowercase in small capitals, so every letter is a small capital, and
+# placed in the line's left padding with CSS after the words.
 # group: neighbouring change lines are gathered into one cl-changes box.
-class change  { position: relative; padding: 0.5em 0.9em 0.5em 6.4em; border-left: 3px solid var(--kind); background: color-mix(in srgb, var(--kind) 8%, transparent) }
-class change::before  { content: var(--label); position: absolute; left: 0.9em; top: 0.5em; font-weight: 700; font-variant-caps: all-small-caps; letter-spacing: 0.06em; color: var(--kind) }
-class cl-changes  { display: flex; flex-direction: column; gap: 2px; margin: 0 0 1.4em; border-radius: 10px; overflow: hidden; font: 0.93em/1.5 var(--doc-font-ui) }
+class change  { pad 0.5em 0.9em 0.5em 6.4em  line left 3px var(--kind)  tint var(--kind) 8%; position: relative }
+class change::before  { bold  lowercase  small-caps  spaced 0.06em  colour var(--kind)  text var(--label); position: absolute; left: 0.9em; top: 0.5em }
+class cl-changes  { column  gap 2px  margin 0 0 1.4em  round 10px  clip  font ui  size 0.93em  line-height 1.5 }
 line   + _           -> div.change  group div.cl-changes  { --kind: var(--added); --label: "Added" }  as cl-added
 line   - _           -> div.change  group div.cl-changes  { --kind: var(--removed); --label: "Removed" }  as cl-removed
 line   ~ _           -> div.change  group div.cl-changes  { --kind: var(--changed); --label: "Changed" }  as cl-changed
-line   ! _           -> div.change  group div.cl-changes  { --kind: var(--breaking); --label: "Breaking"; font-weight: 600 }  as cl-breaking
+line   ! _           -> div.change  group div.cl-changes  { semibold; --kind: var(--breaking); --label: "Breaking" }  as cl-breaking
 
 # ---- "(search)" at the start of a change: the part of the app it touches, as a small tag -
-inline (_)           -> span.area       { font: 600 0.72em/1 var(--doc-font-ui); text-transform: uppercase; letter-spacing: 0.08em; padding: 0.3em 0.5em; margin-right: 0.3em; border-radius: 4px; background: color-mix(in srgb, currentColor 9%, transparent) }  as cl-area
+inline (_)           -> span.area       { label  semibold  line-height 1  spaced  pad 0.3em 0.5em  margin 0 0.3em 0 0  round 4px  tint 9% }  as cl-area
 ~~~
 # Quire changelog
 

@@ -17,14 +17,14 @@ set style sans
 palette  brand  #5b3fd1  dark #b4a5ff
 
 # ---- "**words**": bold, in the deck's colour, so a slide's key words stand out ----------------
-inline **_**    -> strong.key  { color: var(--brand) }  as key
+inline **_**    -> strong.key  { brand }  as key
 # ---- "big 94%" on its own line: one huge number for a slide ------------------------------------
-line   big _    -> div.big     { font-size: 4.2em; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin: 0 0 0.15em; color: var(--brand) }  as big-number
+line   big _    -> div.big     { brand  size 4.2em  heavy  spaced -0.04em  line-height 1  margin 0 0 0.15em }  as big-number
 # ---- "by …" under the title: the speaker, in a quieter line -----------------------------------
 line   by _     -> p.byline    as byline
 # ---- ">> …" a quote in large type, and "-- …" who said it -------------------------------------
-line   >> _     -> div.quote   { font-size: 1.55em; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; max-width: 24em }  as quote
-line   -- _     -> div.who     { margin-top: 1em; font-size: 0.85em; opacity: 0.7 }  as who
+line   >> _     -> div.quote   { size 1.55em  semibold  line-height 1.25  spaced -0.01em  max-width 24em }  as quote
+line   -- _     -> div.who     { small  muted  above 1em }  as who
 
 # ---- ```chart … ```: a chart drawn from a few lines of CSV ------------------------------------
 block  ``` chart ... ```  -> chart  verbatim

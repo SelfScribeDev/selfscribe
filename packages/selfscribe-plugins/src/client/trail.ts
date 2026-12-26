@@ -305,7 +305,7 @@ export function drawTrail(doc: Document, element: Element, trail: Trail): void {
     }
     return span;
   };
-  const list = h(doc, "div", { class: `selfp-trail-list${messages ? " is-lanes" : ""}`, role: "list", style: `grid-template-columns:${railWidth}px auto${" auto".repeat(columns)}` });
+  const list = h(doc, "div", { class: `selfp-trail-list${messages ? " is-lanes" : ""}`, role: "list", style: `--trail-rail:${railWidth}px;grid-template-columns:${railWidth}px auto${" auto".repeat(columns)}` });
   if (messages) {
     const head = h(doc, "div", { class: "selfp-trail-lanes", "aria-hidden": "true" });
     for (const name of trail.lanes) head.appendChild(h(doc, "span", { style: `width:${laneWidth}px` }, name));
@@ -324,7 +324,7 @@ export function drawTrail(doc: Document, element: Element, trail: Trail): void {
   if (trail.across && !messages) {
     // Both drawings are made; the stylesheet shows the one the block's width suits.
     element.replaceChildren(h(doc, "div", { class: "selfp-trail-wrap is-across" }, list, acrossOf(doc, trail, said, label)));
-  } else element.replaceChildren(list);
+  } else element.replaceChildren(columns && !messages ? h(doc, "div", { class: "selfp-trail-wrap is-down" }, list) : list);
   if (trail.problems.length) {
     const first = trail.problems[0] as { line: number; message: string };
     element.appendChild(h(doc, "p", { class: "selfp-trail-problem", role: "note" }, `Line ${first.line}: ${first.message}.${trail.problems.length > 1 ? ` (${trail.problems.length - 1} more)` : ""}`));

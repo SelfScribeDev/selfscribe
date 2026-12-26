@@ -24,6 +24,7 @@ pub fn rule(id: u32, where_: &str, target: &str, file: &str, line: u32) -> Rule 
         content: Vec::new(),
         modifiers: Modifiers::default(),
         style: Vec::new(),
+        style_src: Vec::new(),
         style_class: None,
         name: None,
         scope: 0,
@@ -51,6 +52,7 @@ pub fn styled(id: u32, file: &str, line: u32, class: Option<&str>, decls: &[&str
     r.style_class = Some(class.map_or_else(|| format!("self-r{id}"), str::to_string));
     r.name = class.map(str::to_string);
     r.style = decls.iter().map(|d| (*d).to_string()).collect();
+    r.style_src = r.style.clone();
     r
 }
 

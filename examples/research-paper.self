@@ -19,14 +19,14 @@ line    Authors: _        -> div.authors
 line    From: _           -> div.from
 line    Abstract: _       -> div.abstract
 line    Keywords: _       -> div.keywords
-class preprint  { text-align: center; font: 600 0.72em/1.4 var(--doc-font-ui); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.6; margin-bottom: 0.4em }
-class preprint::before { content: "Preprint · " }
-class authors   { text-align: center; font-size: 1.08em; margin-bottom: 0.3em }
-class from      { text-align: center; font-size: 0.84em; font-style: italic; opacity: 0.7; margin-bottom: 1.6em }
-class abstract  { font-size: 0.93em; line-height: 1.55; padding: 1em 1.3em; border-radius: 4px; background: color-mix(in srgb, currentColor 4.5%, transparent); border-top: 2px solid color-mix(in srgb, currentColor 55%, transparent) }
-class abstract::before { content: "Abstract"; display: block; font: 700 0.76em/1 var(--doc-font-ui); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.6em }
-class keywords  { font-size: 0.84em; padding: 0.6em 1.5em 1.4em }
-class keywords::before { content: "Keywords  "; font-weight: 700 }
+class preprint  { label  semibold  line-height 1.4  muted  centre  below 0.4em }
+class preprint::before { text "Preprint · " }
+class authors   { centre  size 1.08em  below 0.3em }
+class from      { centre  small  italic  muted  below 1.6em }
+class abstract  { size 0.93em  line-height 1.55  pad 1em 1.3em  round 4px  tint 4.5%  line above 2px ink 55% }
+class abstract::before { text "Abstract"  block  label  spaced 0.14em  below 0.6em }
+class keywords  { small  pad 0.6em 1.5em 1.4em }
+class keywords::before { text "Keywords  "  bold }
 
 # ---- Citations: "[@key]" cites a source, numbered in the order it is first cited --------
 # The sources are a ```sources block, one a line: "[key]" and then the reference as it reads.

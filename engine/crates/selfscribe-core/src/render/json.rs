@@ -82,6 +82,8 @@ fn push_class(out: &mut String, c: &ClassStyle) {
     }
     out.push_str(",\"style\":");
     push_list(out, &c.style, |out, d| push_str(out, d));
+    out.push_str(",\"written\":");
+    push_list(out, &c.style_src, |out, d| push_str(out, d));
     out.push_str(",\"origin\":");
     push_origin(out, &c.origin);
     out.push('}');
@@ -347,6 +349,9 @@ fn push_rule(out: &mut String, r: &Rule, table: &RuleTable) {
             push_str(out, class);
             out.push_str(",\"decls\":");
             push_strings(out, &r.style);
+            // As written: style words and declarations (D275).
+            out.push_str(",\"written\":");
+            push_strings(out, &r.style_src);
             out.push('}');
         }
         None => out.push_str("null"),
@@ -457,7 +462,7 @@ mod tests {
             "\"content\":[1],\"modifiers\":{\"verbatim\":false,\"keep\":false,\"bound\":false,\"nest\":false,",
             "\"group\":\"ul.t\",\"split\":{\"sep\":\"|\",\"target\":\"td\"},\"fold\":0,",
             "\"input\":{\"kind\":\"checkbox\",\"checked\":true},\"url\":false},",
-            "\"style\":{\"class\":\"self-r1\",\"decls\":[\"color: red\"]},\"name\":null,\"scope\":null,",
+            "\"style\":{\"class\":\"self-r1\",\"decls\":[\"color: red\"],\"written\":[\"color: red\"]},\"name\":null,\"scope\":null,",
             "\"origin\":{\"file\":\"doc.self\",\"line\":2,\"col\":1,\"level\":\"document\"},",
             "\"overridden_by\":null,\"disabled_at\":null,",
             "\"editor\":{\"colour\":null,\"icon\":null,\"bold\":false,\"italic\":false,\"hide\":false,\"key\":null},\"doc\":null},",

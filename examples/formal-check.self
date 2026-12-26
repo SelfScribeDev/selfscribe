@@ -18,27 +18,29 @@ block  ``` lint ... ```   -> lint   verbatim
 block  ``` style ... ```  -> style  verbatim
 
 # ---- The head: "title …" and "subtitle …", centred -------------------------------------------
-line   title _          -> div.fc-title     { text-align: center; font: 600 1.75em/1.2 var(--doc-font); letter-spacing: 0.16em; text-transform: uppercase }  as fc-title
-line   subtitle _       -> div.fc-subtitle  { margin: 0.5em 0 2em; padding-bottom: 1.4em; border-bottom: 1px solid var(--rule); text-align: center; font-style: italic; opacity: 0.75 }  as fc-subtitle
+line   title _          -> div.fc-title     { centre  font body  semibold  size 1.75em  snug  spaced 0.16em  caps }  as fc-title
+line   subtitle _       -> div.fc-subtitle  { centre  italic  muted  margin 0.5em 0 2em  pad 0 0 1.4em  line below }  as fc-subtitle
 
 # ---- "key Label | value": a line of the schedule, label on the left -------------------------
-line   key _            -> div.fc-key       split "|" span  group div.fc-schedule  { display: grid; grid-template-columns: 7.5em 1fr; gap: 1em; padding: 0.45em 0; border-bottom: 1px solid var(--rule) }  as fc-key
-class  fc-schedule  { margin: 1.2em 0 0.4em; border-top: 2px solid currentColor }
-class  fc-key > span:first-child  { font-variant: small-caps; letter-spacing: 0.06em; opacity: 0.7 }
+line   key _            -> div.fc-key       split "|" span  group div.fc-schedule  { grid 7.5em 1fr  pad 0.45em 0  line below }  as fc-key
+class  fc-schedule  { margin 1.2em 0 0.4em  line above 2px ink }
+class  fc-key > span:first-child  { small-caps  spaced 0.06em  muted }
 
 # ---- "§ text" is a clause, "§§ text" a sub-clause; the style block numbers them --------------
-line   § _              -> div.clause       { position: relative; margin: 0.55em 0; padding-left: 2.8em }  as fc-clause
-line   §§ _             -> div.subclause    { position: relative; margin: 0.3em 0; padding-left: 4.6em; font-size: 0.97em }  as fc-subclause
+# The number sits in the padding on the left; the style block places it there.
+line   § _              -> div.clause       { margin 0.55em 0  pad left 2.8em; position: relative }  as fc-clause
+line   §§ _             -> div.subclause    { margin 0.3em 0  size 0.97em  pad left 4.6em; position: relative }  as fc-subclause
 
 # ---- ("Tenant") defines a term, [Tenant] refers to it; both in small capitals ----------------
-inline ("_")            -> dfn.term         keep  { font-style: normal; font-weight: 700; font-variant: small-caps; letter-spacing: 0.04em }  as fc-define
-inline [_]              -> span.term        bound  { font-variant: small-caps; letter-spacing: 0.04em; border-bottom: 1px dotted currentColor }  as fc-term
+inline ("_")            -> dfn.term         keep  { upright  bold  small-caps  spaced 0.04em }  as fc-define
+inline [_]              -> span.term        bound  { small-caps  spaced 0.04em  line below dotted ink }  as fc-term
 
 # ---- "sign Name | role": a box to sign in; the boxes sit side by side ------------------------
-line   sign _           -> div.fc-sign      split "|" span  group div.fc-signs  { display: flex; flex-direction: column; padding-top: 3.4em }  as fc-sign
-class  fc-signs  { display: grid; grid-template-columns: repeat(auto-fit, minmax(12em, 1fr)); gap: 0 3em; margin: 2.4em 0 1.6em }
-class  fc-sign > span:first-child  { padding-top: 0.4em; border-top: 1px solid currentColor; font-weight: 600 }
-class  fc-sign > span:last-child  { font-variant: small-caps; letter-spacing: 0.05em; opacity: 0.7 }
+# Each box grows to share the row, and drops under the other below 12em.
+line   sign _           -> div.fc-sign      split "|" span  group div.fc-signs  { column  gap 0  grow  width 12em  pad 3.4em 0 0 }  as fc-sign
+class  fc-signs  { row  gap 0 3em  margin 2.4em 0 1.6em }
+class  fc-sign > span:first-child  { semibold  pad 0.4em 0 0  line above ink }
+class  fc-sign > span:last-child  { small-caps  spaced 0.05em  muted }
 
 # ---- SHALL, MUST, SHOULD, MAY, IF, UNLESS, AND, OR, NOT: coloured wherever they appear -------
 # The obligation words follow RFC 2119; each colour has its shade for dark pages.
@@ -49,14 +51,13 @@ palette
   allow    #2f7d3a  dark #69db7c
   cond     #1864ab  dark #74c0fc
   logic    #6741d9  dark #b197fc
-  rule     color-mix(in srgb, currentColor 18%, transparent)
 # Each kind is a class; its words only name it, so UNLESS and PROVIDED THAT are blue like IF.
-class  must-not  { color: var(--forbid); font-weight: 800 }
-class  must      { color: var(--duty); font-weight: 800 }
-class  should    { color: var(--advice); font-weight: 700 }
-class  may       { color: var(--allow); font-weight: 700 }
-class  cond      { color: var(--cond); font-weight: 800; letter-spacing: 0.02em }
-class  logic     { color: var(--logic); font-weight: 800 }
+class  must-not  { forbid  heavy }
+class  must      { duty  heavy }
+class  should    { advice  bold }
+class  may       { allow  bold }
+class  cond      { cond  heavy  spaced 0.02em }
+class  logic     { logic  heavy }
 word   SHALL NOT        -> span.must-not
 word   MUST NOT         -> span.must-not
 word   SHALL            -> span.must
@@ -71,7 +72,7 @@ word   OR               -> span.logic
 word   NOT              -> span.logic
 
 # ---- "::: notes … :::": notes for the reader of this example, set apart from the agreement ---
-block  ::: notes ... :::  -> aside.notes    { margin-top: 3em; padding: 1.2em 1.4em 0.4em; border-radius: 10px; background: color-mix(in srgb, currentColor 5%, transparent) }  as fc-notes
+block  ::: notes ... :::  -> aside.notes    { above 3em  pad 1.2em 1.4em 0.4em  round 10px  tint 5% }  as fc-notes
 ~~~
 title Tenancy agreement
 subtitle An assured shorthold tenancy · draft for comment, 2 February 2026

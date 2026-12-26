@@ -9,14 +9,13 @@ set title MediaWiki
 
 # ---- Colours, each with its shade for dark pages -------------------------------------
 palette
-  rule   color-mix(in srgb, currentColor 18%, transparent)
   plant  #c8f0c0  dark #24452a
 
 # ---- = Title =, == Section == and so on: more = signs, a smaller heading -----------------
 # Headings take the page's text font, and the title and sections a line under them, as
 # encyclopedias do.
 class wk-head   { --doc-font-heading: var(--doc-font, var(--font-prose, Georgia, serif)) }
-class wk-ruled  { padding-bottom: 0.15em; border-bottom: 1px solid var(--rule) }
+class wk-ruled  { pad 0 0 0.15em  line below }
 line   = _ =              -> h1.wk-head.wk-ruled  fold 1
 line   == _ ==            -> h2.wk-head.wk-ruled  fold 2
 line   === _ ===          -> h3.wk-head           fold 3
@@ -35,8 +34,8 @@ line   * _                -> li              group ul   nest
 line   # _                -> li              group ol   nest
 
 # ---- "; term" then ": meaning": a definition list -------------------------------------
-line   ; _                -> dt              group dl   { font-weight: 700; margin-top: 0.4em }  as wk-dt
-line   : _                -> dd              group dl   { margin-left: 1.6em }  as wk-dd
+line   ; _                -> dt              group dl   { bold  above 0.4em }  as wk-dt
+line   : _                -> dd              group dl   { indent 1.6em }  as wk-dd
 
 # ---- Links: [[Page]], [[Page|words to show]] and [https://address words] ----------------
 # Inline rules match the leftmost start first: a [[plain]] link and a [[piped|link]] later on
@@ -46,11 +45,11 @@ inline [[_]]              -> a.wikilink      href=_1  _1
 inline [https://_ _]      -> a.external      href="https://_1"  _2
 
 # ---- <ref>…</ref> a reference mark, {{…}} a template note, both in square brackets ------
-class wk-note  { font-size: 0.7em; line-height: 1 }
-class wk-note::before  { content: "[" }
-class wk-note::after   { content: "]" }
+class wk-note  { size 0.7em  line-height 1 }
+class wk-note::before  { text "[" }
+class wk-note::after   { text "]" }
 inline <ref>_</ref>       -> sup.wk-note     as wk-ref
-inline {{_}}              -> sup.wk-note     { font-style: italic }  as wk-template
+inline {{_}}              -> sup.wk-note     { italic }  as wk-template
 
 # ---- Words that print nothing: __TOC__ and __NOTOC__ only tell a wiki what to do ---------
 word   \_\_TOC\_\_        -> hidden
@@ -62,12 +61,13 @@ block  <nowiki> ... </nowiki>   -> span        verbatim
 # ---- A table: {| opens it, |} closes it, |- starts a row, ! header cells, | cells --------
 # Cells on one line are split at !! or ||. A table that opens with class="infobox" has a
 # longer pattern, so it wins and floats to the right with its caption on a coloured band.
-block  {| _ ... |}        -> table.wikitable { border-collapse: collapse; margin: 1em 0 }  as wk-table
-block  {| class="infobox" ... |}  -> table.infobox  { float: right; width: 17em; margin: 0.3em 0 1em 1.5em; border: 1px solid var(--rule); border-collapse: collapse; font-size: 0.85em; line-height: 1.45; background: color-mix(in srgb, currentColor 3%, transparent) }  as wk-infobox
-class infobox td  { border: 0; padding: 0.3em 0.7em; vertical-align: top; background: none }
-class infobox td:first-child  { font-weight: 600; white-space: nowrap }
-class infobox caption  { caption-side: top; padding: 0.45em 0.7em; border: 1px solid var(--rule); border-bottom: 0; background: var(--plant); font-size: 1.15em; font-weight: 700; text-align: center }
-line   |+ _               -> caption         { font-weight: 700 }  as wk-caption
+block  {| _ ... |}        -> table.wikitable { margin 1em 0; border-collapse: collapse }  as wk-table
+block  {| class="infobox" ... |}  -> table.infobox  { float right  width 17em  margin 0.3em 0 1em 1.5em  border  tint 3%  small  line-height 1.45; border-collapse: collapse }  as wk-infobox
+class infobox td  { border none  background transparent  pad 0.3em 0.7em; vertical-align: top }
+class infobox td:first-child  { semibold  nowrap }
+# The caption is a band on top of the box: lines on three sides, none under it.
+class infobox caption  { on plant  large  bold  centre  pad 0.45em 0.7em  line above left right; caption-side: top }
+line   |+ _               -> caption         { bold }  as wk-caption
 line   |-                 -> hidden
 line   ! _                -> tr              split "!!" th
 line   | _                -> tr              split "||" td
@@ -137,8 +137,8 @@ See also [https://example.com/ginkgo the old tree register] for ginkgos near you
 == How it's made ==
 * Every mark on this page is a rule in the rules block. Equals signs around a line make a heading, and runs of quotes make ''italic'' and '''bold'''.
 * A line's first character makes a list item, a definition or a table row. Cells on one line are split at two bars.
-* The infobox is a table that starts with ''class="infobox"''. Its rule is longer than the one for every other table, so it wins, and its CSS floats it to the right.
-* The brackets around a reference and around ''citation needed'' come from the CSS, and the word ''NOTOC'' with two underscores on each side prints nothing.
+* The infobox is a table that starts with ''class="infobox"''. Its rule is longer than the one for every other table, so it wins, and ''float right'' in its braces puts it on the right.
+* The brackets around a reference and around ''citation needed'' come from the rules, not the text, and the word ''NOTOC'' with two underscores on each side prints nothing.
 
 To show the marks themselves, put them between nowiki lines:
 <nowiki>

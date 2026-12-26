@@ -16,22 +16,20 @@ set heading-font Manrope
 # ---- Colours, each with its shade for dark pages ----------------------------------------
 palette
   crust   #9a5b13  dark #f5c97a
-  tint    color-mix(in srgb, var(--crust) 10%, transparent)
-  edge    color-mix(in srgb, currentColor 12%, transparent)
-  card    color-mix(in srgb, currentColor 2.5%, transparent)
 
 # ---- "> a line": the line under the title, in the page's own voice -----------------------
-line  > _       -> p.lede    { margin: -0.3em 0 1.2em; font-size: 1.15em; line-height: 1.5; opacity: 0.82 }  as lede
+line  > _       -> p.lede    { large  line-height 1.5  opacity 0.82  margin -0.3em 0 1.2em }  as lede
 
 # ---- "::: grid" ... ":::": the pictures inside sit side by side, each on a card ----------
 # The first picture spans the whole row; the others take half of it each.
 # ":nth-child(n)" is every picture; it is there so the card's margin wins over a picture's own.
-block  ::: grid ... :::  -> div.grid  { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1em; margin: 0 0 2.4em }  as grid
-class grid > div:nth-child(n)  { margin: 0; padding: 1em 1.2em 0.6em; border: 1px solid var(--edge); border-radius: 14px; background: var(--card) }
+block  ::: grid ... :::  -> div.grid  { grid 2  gap 1.1em  below 2.4em }  as grid
+class grid > div:nth-child(n)  { margin 0  pad 1em 1.2em 0.6em  border  round 14px  tint 2.5% }
+# Spanning every column is CSS: from the first column line to the last.
 class grid > div:first-child  { grid-column: 1 / -1 }
 
 # ---- "--- kind ---": a line that starts the catalogue, small and spaced ---------------------
-line  --- _ ---  -> p.kicker  { margin: 2.6em 0 0.2em; font: 700 0.78em/1.4 var(--doc-font-ui); letter-spacing: 0.14em; text-transform: uppercase; color: var(--crust) }  as kicker
+line  --- _ ---  -> p.kicker  { label crust  spaced 0.14em  margin 2.6em 0 0.2em }  as kicker
 
 # Every rule below has the same shape: "```name" ... "```" becomes the picture called name.
 # verbatim hands the lines to the plugin as they are, so no other rule of the page changes them.

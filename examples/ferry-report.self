@@ -21,23 +21,22 @@ set footer {page}
 palette
   ink    #1f3a5f  dark #9cc3f0
   warm   #c0503a  dark #ff9a80
-  tint   color-mix(in srgb, var(--ink) 7%, transparent)
 
 # ---- The cover: "+++ cover … +++" holds a kicker, "= Title", "> a line" and "fig" figures --
-block  +++ cover ... +++    -> section.cover  { padding-top: 2.4em }  as cover
-line   kicker _             -> div.kicker     { font: 700 0.68em/1.4 var(--doc-font-ui); letter-spacing: 0.18em; text-transform: uppercase; color: var(--warm) }  as kicker
-line   = _                  -> div.title      { margin: 0.35em 0 0.4em; font: 600 2.7em/1 var(--doc-font-heading); letter-spacing: -0.02em; color: var(--ink) }  as title
-line   > _                  -> div.sub        { max-width: 22em; font-size: 1.02em; line-height: 1.45; opacity: 0.8 }  as sub
+block  +++ cover ... +++    -> section.cover  { pad 2.4em 0 0 }  as cover
+line   kicker _             -> div.kicker     { label warm  size 0.68em  spaced 0.18em }  as kicker
+line   = _                  -> div.title      { margin 0.35em 0 0.4em  font heading  semibold  size 2.7em  line-height 1  tight  ink }  as title
+line   > _                  -> div.sub        { max-width 22em  size 1.02em  line-height 1.45  muted }  as sub
 # "fig 412,000 | visits": split cuts it in two; group gathers the figures in a row of three.
 line   fig _                -> div.fig        split "|" span  group div.figs  as fig
-class  figs  { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; margin-top: 5.5em; padding-top: 0.9em; border-top: 3px solid var(--ink) }
-class  fig > span:first-child  { display: block; font: 600 1.55em/1 var(--doc-font-heading); color: var(--ink) }
-class  fig > span:last-child  { display: block; margin-top: 0.35em; font: 0.7em/1.3 var(--doc-font-ui); opacity: 0.75 }
+class  figs  { grid 3  gap 0.5em  above 3em  pad 0.9em 0 0  line above 3px ink }
+class  fig > span:first-child  { block  font heading  semibold  size 1.3em  line-height 1  ink }
+class  fig > span:last-child  { block  above 0.35em  font ui  size 0.7em  line-height 1.3  muted }
 
 # ---- "::: summary … :::": a box for the things to remember -----------------------------------
-block  ::: summary ... :::  -> aside.summary  { margin: 1em 0 1.4em; padding: 0.8em 1em; border-radius: 8px; border-left: 4px solid var(--ink); background: var(--tint) }  as summary
+block  ::: summary ... :::  -> aside.summary  { callout ink  pad 0.8em 1em  round 8px  margin 1em 0 1.4em }  as summary
 # ---- "caption: …" under a figure: a small, quiet line ----------------------------------------
-line   caption: _           -> div.caption    { margin: 0.3em 0 1.2em; font-size: 0.82em; opacity: 0.72 }  as caption
+line   caption: _           -> div.caption    { margin 0.3em 0 1.2em  size 0.82em  muted }  as caption
 
 # ---- ```chart … ```: a chart drawn from a few lines of CSV ------------------------------------
 block  ``` chart ... ```    -> chart  verbatim

@@ -61,6 +61,22 @@ describe('rules-block contexts', () => {
     expect(labels('line x _ -> p { font-weight: ')).toEqual(['300', '500', '600', '700', '900', '400', 'bold', 'normal']);
     expect(labels('  editor ', true)).toEqual(['colour', 'icon', 'bold', 'italic', 'hide']);
   });
+
+  it('offers style words in braces, and what the word before takes (D275)', () => {
+    expect(labels('line x _ -> p { ')).toEqual(expect.arrayContaining(['bold', 'italic', 'pill', 'card', 'chip', 'on', 'line below'.split(' ')[0]!]));
+    expect(ctx('line x _ -> p { bold line ')).toEqual({ kind: 'css-prop', from: 26, prev: 'line' });
+    // The sides come first after `line`, the faces after `font`.
+    expect(labels('line x _ -> p { bold line ').slice(0, 5)).toEqual(['above', 'below', 'left', 'right', 'around']);
+    expect(labels('class c { font ').slice(0, 3)).toEqual(['ui', 'heading', 'body']);
+    // After `on`, colours.
+    expect(labels('line x _ -> p { on ')).toEqual(expect.arrayContaining(['crimson', 'steelblue']));
+    // A style word's card says what it gives.
+    const w = wordAt('line x _ -> p { chip accent }', 17, false)?.word;
+    expect(w).toMatchObject({ word: 'chip', kind: 'style' });
+    expect(w?.example).toContain('border-radius: 999px');
+    // CSS still has its own card.
+    expect(wordAt('line x _ -> p { font-weight: 600 }', 17, false)?.word.kind).toBe('css');
+  });
 });
 
 describe('hover words', () => {

@@ -16,31 +16,32 @@ palette
   removed   #cf222e  dark #ff7b72
   changed   #0969da  dark #74a7ff
   breaking  #bc4c00  dark #ffa657
-  hair      color-mix(in srgb, currentColor 11%, transparent)
 
 # ---- "## 2.4.0 [30 Oct 2026]": a release heading that folds, with its date as a pill ----
-line   ## _           -> h2.release     fold 2  { font-variant-numeric: tabular-nums }  as cl-release
-inline [_]            -> span.date      { font: 500 0.46em/1 var(--doc-font-ui); vertical-align: 0.4em; margin-left: 0.7em; padding: 0.5em 0.85em; border-radius: 999px; background: var(--hair); letter-spacing: 0 }  as cl-date
+line   ## _           -> h2.release     fold 2  { tabular }  as cl-release
+# The pills sit a little above the heading's baseline: `raise` lifts them.
+inline [_]            -> span.date      { pill  tint 11%  pad 0.5em 0.85em  indent 0.7em  font ui  medium  size 0.46em  line-height 1  spaced 0  raise 0.4em }  as cl-date
 # The word LATEST anywhere becomes a green badge.
-word   LATEST         -> span.latest    { font: 700 0.4em/1 var(--doc-font-ui); vertical-align: 0.55em; margin-left: 0.5em; padding: 0.5em 0.75em; border-radius: 999px; background: var(--added); color: var(--on-added); letter-spacing: 0.12em }  as cl-latest
+word   LATEST         -> span.latest    { on added  label  size 0.4em  line-height 1  pill  pad 0.5em 0.75em  indent 0.5em  raise 0.55em }  as cl-latest
 
 # ---- "+ text", "- text", "~ text", "! text": one change per line, coloured by kind -------
 # All of them, and the "> codename" line, share `group div.cl-card`: a run of them is one
 # card, with the codename as its header. One look, `change`, is shared: each rule only
 # says its colour (--kind) and its sign (--sign), which is drawn in the margin.
-class cl-card  { margin: 0 0 2.2em; border-radius: 14px; overflow: hidden; border: 1px solid var(--hair); font-family: var(--doc-font-ui); font-size: 0.93em; line-height: 1.5 }
-class change  { position: relative; padding: 0.6em 1em 0.6em 2.7em; border-top: 1px solid var(--hair); box-shadow: inset 3px 0 0 var(--kind); background: color-mix(in srgb, var(--kind) 5%, transparent) }
-class change::before  { content: var(--sign); position: absolute; left: 1.05em; top: 0.55em; font: 700 1.05em/1.4 var(--doc-font-mono); color: var(--kind) }
-line   > _            -> div.codename   group div.cl-card  { padding: 0.8em 1em; font-style: italic; background: var(--hair) }  as cl-codename
+class cl-card  { border  round 14px  clip  font ui  size 0.93em  line-height 1.5  margin 0 0 2.2em }
+class change  { pad 0.6em 1em 0.6em 2.7em  line above  line left 3px var(--kind)  tint var(--kind) 5%; position: relative }
+# `text var(--sign)` shows the sign; placing it in the margin is CSS, after the words.
+class change::before  { colour var(--kind)  mono  bold  size 1.05em  line-height 1.4  text var(--sign); position: absolute; left: 1.05em; top: 0.55em }
+line   > _            -> div.codename   group div.cl-card  { italic  tint 11%  pad 0.8em 1em }  as cl-codename
 line   + _            -> div.change     group div.cl-card  { --kind: var(--added); --sign: "+" }  as cl-added
 line   - _            -> div.change     group div.cl-card  { --kind: var(--removed); --sign: "−" }  as cl-removed
 line   ~ _            -> div.change     group div.cl-card  { --kind: var(--changed); --sign: "~" }  as cl-changed
-line   ! _            -> div.change     group div.cl-card  { --kind: var(--breaking); --sign: "!"; font-weight: 600 }  as cl-breaking
+line   ! _            -> div.change     group div.cl-card  { semibold; --kind: var(--breaking); --sign: "!" }  as cl-breaking
 
 # ---- Inside a change: "(sync)" is an area tag, "(#412)" a link to the issue -------------
 # The issue rule is longer, so it wins over the area rule for "(#412)".
-inline (_)            -> span.area      { font: 700 0.72em/1 var(--doc-font-ui); text-transform: uppercase; letter-spacing: 0.08em; padding: 0.3em 0.55em; margin-right: 0.2em; border-radius: 4px; background: var(--hair); vertical-align: 0.12em }  as cl-area
-inline (#_)           -> a.issue        href="https://example.com/larder/issues/_1"  keep  { font-weight: 600; text-decoration: none; white-space: nowrap }  as cl-issue
+inline (_)            -> span.area      { label  spaced  line-height 1  tint 11%  pad 0.3em 0.55em  round 4px  margin right 0.2em  raise 0.12em }  as cl-area
+inline (#_)           -> a.issue        href="https://example.com/larder/issues/_1"  keep  { semibold  no-underline  nowrap }  as cl-issue
 ~~~
 # Larder release notes
 

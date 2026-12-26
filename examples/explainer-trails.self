@@ -15,14 +15,13 @@ set heading-font Lora
 # ---- Colours, each with its shade for dark pages ----------------------------------------
 palette
   clay    #b4532a  dark #fdba8c
-  tint    color-mix(in srgb, var(--clay) 11%, transparent)
 
 # ---- "> a line": the line under the title, in the rescue's own voice ---------------------
-line  > _       -> p.lede    { margin: -0.3em 0 0.9em; font-size: 1.12em; line-height: 1.5; opacity: 0.82 }  as lede
+line  > _       -> p.lede    { large  line-height 1.5  opacity 0.82  margin -0.3em 0 0.9em }  as lede
 
 # ---- "facts a | b | c": the rescue at a glance, as tags in a row -------------------------
-line  facts _   -> p.facts   split "|" span.fact  { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0 0 1.6em }  as facts
-class fact  { padding: 0.2em 0.75em; border-radius: 999px; background: var(--tint); color: var(--clay); font: 600 0.8em/1.6 var(--doc-font-ui) }
+line  facts _   -> p.facts   split "|" span.fact  { row  gap 0.4em  margin 0 0 1.6em }  as facts
+class fact  { chip clay  pad 0.2em 0.75em  font ui  semibold  size 0.8em  line-height 1.6 }
 
 # ---- ```trail ... ```: one step a line; "|" starts a side column; indent for a branch ----
 block  ``` trail ... ```  -> trail  verbatim

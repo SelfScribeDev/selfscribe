@@ -10,6 +10,7 @@ import { findRulesBlock, rulesBlock, inRulesBody } from './rulesblock.js';
 import { getCore, resultField } from './state.js';
 import { ATTRIBUTES, BUILTIN_TEMPLATES, CELL_TARGETS, COMMON_COLOURS, CSS, DIRECTIVES, ELEMENTS, GROUP_TARGETS, HINTS, KEYS, MODIFIERS, NAMED_COLOURS, PLUGINS, RESERVED, SETTINGS, SETTING_VALUES, WHERE, type Word, describeTargetWord, isColourProperty, isNamedColour, lookup, KIND_WORDS } from './vocab.js';
 import { CSS_PROPERTIES } from './css-guide.js';
+import { STYLE_WORD_LIST, type StyleWord, styleWord, takesColour, valuesAfter } from './style-words.js';
 import { entry } from './dictionary.js';
 import { plainMessage } from './plain.js';
 import { suggestDark } from './colour.js';
@@ -18,7 +19,7 @@ import { onColour } from './palette.js';
 
 /** What the word at a position of a rules-block line is. `from` is the word's start in the line. */
 export type RulesContext =
-  | { kind: 'directive' | 'key' | 'setting' | 'use' | 'off' | 'scope' | 'where' | 'target' | 'after-target' | 'attr' | 'group-target' | 'split-target' | 'input-kind' | 'hint' | 'css-prop' | 'pattern' | 'name'; from: number }
+  | { kind: 'directive' | 'key' | 'setting' | 'use' | 'off' | 'scope' | 'where' | 'target' | 'after-target' | 'attr' | 'group-target' | 'split-target' | 'input-kind' | 'hint' | 'css-prop' | 'pattern' | 'name'; from: number; prev?: string }
   | { kind: 'setting-value'; setting: string; from: number }
   | { kind: 'css-value'; prop: string; from: number }
   | { kind: 'palette-ref'; from: number }
@@ -43,8 +44,11 @@ function cssContext(decls: string, base: number): RulesContext {
   const colon = seg.indexOf(':');
   const segStart = base + decls.length - seg.length;
   if (colon < 0) {
+    // No colon yet: style words (D275), or a CSS property about to get one. The word before
+    // says what may come next (`line ` → a side, `on ` → a colour).
     const word = /[\w-]*$/.exec(seg)?.[0] ?? '';
-    return { kind: 'css-prop', from: segStart + seg.length - word.length };
+    const prev = seg.slice(0, seg.length - word.length).trim().split(/[\s,]+/).pop() ?? '';
+    return prev ? { kind: 'css-prop', from: segStart + seg.length - word.length, prev } : { kind: 'css-prop', from: segStart + seg.length - word.length };
   }
   const prop = seg.slice(0, colon).trim();
   const value = seg.slice(colon + 1);
@@ -272,24 +276,27 @@ function colourOptions(): WordCompletion[] {
  * The palette's names (D129): as `var(--name)` for a value, or as `--name)` after a typed
  * `var(`. Each shows its colour.
  */
-function paletteOptions(state: EditorState | null, as: 'var' | 'name'): WordCompletion[] {
+function paletteOptions(state: EditorState | null, as: 'var' | 'name' | 'bare'): WordCompletion[] {
   if (!state) return [];
   const colours = paletteColours(state);
   const palette = state.field(resultField, false)?.palette ?? [];
   const names = new Set(palette.map((e) => e.name));
+  // `bare`: the name alone, as style words write it (D275).
+  const text = (name: string) => (as === 'var' ? `var(--${name})` : as === 'bare' ? name : `--${name}`);
   const opt = (name: string, colour: string, detail: string, boost: number): WordCompletion => ({
-    label: as === 'var' ? `var(--${name})` : `--${name}`,
+    label: text(name),
     type: 'self-colour',
     colour,
     detail,
     boost,
-    apply: as === 'var' ? `var(--${name})` : `--${name})`,
+    apply: as === 'name' ? `--${name})` : text(name),
   });
   return palette.flatMap((e) => {
     const own = opt(e.name, colours.get(e.name) ?? e.value, e.dark ? `${e.value} · ${e.dark} on dark` : e.value, 12);
     // `--on-NAME`: readable text on the colour, written by the engine for hex and rgb colours.
+    // Style words pick it themselves (`on NAME`).
     const on = onColour(e.value);
-    return on && !names.has(`on-${e.name}`) ? [own, opt(`on-${e.name}`, on, `text on ${e.name}`, 6)] : [own];
+    return on && as !== 'bare' && !names.has(`on-${e.name}`) ? [own, opt(`on-${e.name}`, on, `text on ${e.name}`, 6)] : [own];
   });
 }
 
@@ -307,6 +314,37 @@ function cssPropOptions(): WordCompletion[] {
       startCompletion(view);
     },
   }));
+}
+
+/** A style word as a hover card and completion word (D275). */
+export function styleWordCard(s: StyleWord, as = s.word): Word {
+  return { word: as, kind: 'style', doc: s.doc, spec: '02 §4.1', example: `{ ${s.example} }   gives   ${s.css}`, topic: 'word-syntax-style' };
+}
+
+/**
+ * What to offer in braces before a colon (D275): the values the previous word takes (a side
+ * after `line`, palette colours after `on`), then the style words, then CSS properties for
+ * whoever writes CSS.
+ */
+function styleWordOptions(state: EditorState | null, prev: string): WordCompletion[] {
+  const values = valuesAfter(prev).map((v, i) => ({ label: v, type: 'self-value', detail: prev, boost: 20 - i / 100 }));
+  const ink: WordCompletion = { label: 'ink', type: 'self-colour', detail: 'the text colour', boost: 14 };
+  const colours = takesColour(prev)
+    ? [...paletteOptions(state, 'bare').map((o) => ({ ...o, boost: 15 })), ink, ...colourOptions().map((o) => ({ ...o, boost: (o.boost ?? 0) + 5 }))]
+    : paletteOptions(state, 'bare').map((o) => ({ ...o, detail: `${o.detail} · text colour`, boost: 2 }));
+  const words: WordCompletion[] = STYLE_WORD_LIST.map((s) => {
+    const card = styleWordCard(s);
+    // A word that takes a value opens the values it takes (`line ` → the sides, `on ` → colours).
+    const apply = s.takes
+      ? (view: EditorView, _c: Completion, from: number, to: number) => {
+          const insert = `${s.word} `;
+          view.dispatch({ changes: { from, to, insert }, selection: { anchor: from + insert.length }, userEvent: 'input.complete' });
+          startCompletion(view);
+        }
+      : s.word;
+    return { label: s.word, type: 'self-style', detail: s.takes && !s.takes.endsWith('?') ? `${s.group} · takes a value` : s.group, word: card, info: () => docNode(card), boost: 5, apply };
+  });
+  return [...values, ...colours, ...words, ...cssPropOptions().map((o) => ({ ...o, boost: -1 }))];
 }
 
 /** Values worth trying for a property: the guide's (with what they look like), then the rest. */
@@ -363,7 +401,7 @@ export function completionsFor(ctx: RulesContext, state: EditorState | null, opt
     case 'hint':
       return fromWords(HINTS);
     case 'css-prop':
-      return cssPropOptions();
+      return styleWordOptions(state, ctx.prev ?? '');
     case 'css-value':
       if (isColourProperty(ctx.prop)) {
         // A colour value of the guide that is also a named colour is offered once, as the colour.
@@ -396,7 +434,9 @@ export function rulesCompletionSource(opts: AssistOptions = {}) {
     if (!ctx) return null;
     const typed = line.text.slice(ctx.from, col);
     // Only open by itself once something is typed (or right after a completed word).
-    if (!cc.explicit && typed === '' && !['setting-value', 'css-value', 'palette-ref', 'palette-value', 'target', 'group-target', 'split-target', 'input-kind'].includes(ctx.kind)) return null;
+    // After a style word that takes a value (`line `, `on `), its values are offered at once.
+    const valueNext = ctx.kind === 'css-prop' && !!ctx.prev && (valuesAfter(ctx.prev).length > 0 || takesColour(ctx.prev));
+    if (!cc.explicit && typed === '' && !valueNext && !['setting-value', 'css-value', 'palette-ref', 'palette-value', 'target', 'group-target', 'split-target', 'input-kind'].includes(ctx.kind)) return null;
     if (!cc.explicit && typed === '' && ctx.kind !== 'palette-ref' && !/\s$/.test(line.text.slice(0, col))) return null;
     let options = completionsFor(ctx, state, opts);
     if (ctx.kind === 'use' && opts.useNames) {
@@ -488,7 +528,13 @@ export function wordAt(text: string, col: number, fullForm: boolean, plugins: re
       };
       break;
     }
-    case 'css-prop':
+    case 'css-prop': {
+      // A style word has its own card (D275); anything else is CSS.
+      const s = styleWord(token);
+      const topic = fullForm ? 'word-key-style' : 'word-syntax-style';
+      word = s ? { ...styleWordCard(s, token), topic } : { ...entryWord(topic, token), kind: 'css' };
+      break;
+    }
     case 'css-value':
       word = { ...entryWord(fullForm ? 'word-key-style' : 'word-syntax-style', token), kind: 'css' };
       break;

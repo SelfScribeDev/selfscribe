@@ -35,22 +35,22 @@ inline {{_}}                 -> var
 # ---- Colours, each with its shade for dark pages ---------------------------------------
 palette
   brand  #2f5d50  dark #8fd1bd
-  rule   color-mix(in srgb, var(--brand) 35%, transparent)
 
 # ---- The letterhead: "from Sender", then "details a | b | c" -----------------------------
-line   from _         -> div.lt-from     { font: 700 1.45em/1.1 var(--doc-font-heading); color: var(--brand); letter-spacing: -0.01em }  as lt-from
-line   details _      -> div.lt-details  split "|" span.lt-detail  { display: flex; flex-wrap: wrap; gap: 0.1em 1.1em; margin: 0.35em 0 2.6em; padding-bottom: 0.8em; border-bottom: 2px solid var(--rule); font: 0.78em/1.5 var(--doc-font-ui); opacity: 0.85 }  as lt-details
+line   from _         -> div.lt-from     { brand  font heading  bold  size 1.45em  line-height 1.1  tight }  as lt-from
+# The rule under the letterhead is the brand colour faded to 35%.
+line   details _      -> div.lt-details  split "|" span.lt-detail  { row  gap 0.1em 1.1em  margin 0.35em 0 2.6em  pad 0 0 0.8em  line below 2px brand 35%  font ui  size 0.78em  line-height 1.5  opacity 0.85 }  as lt-details
 
 # ---- "::: to … :::" the address; "date …", "ref …" and "Re: …" under it --------------------
-block  ::: to ... :::  -> address.lt-to  { font-style: normal; line-height: 1.45; margin: 0 0 1.6em }  as lt-to
-line   date _         -> p.lt-date       { text-align: right; margin: 0 0 1.4em }  as lt-date
-line   ref _          -> p.lt-ref        { margin: 0 0 0.2em; font: 0.82em var(--doc-font-ui); opacity: 0.7 }  as lt-ref
-line   Re: _          -> p.lt-subject    { margin: 0.4em 0 1.2em; font: 700 1em/1.4 var(--doc-font-heading) }  as lt-subject
+block  ::: to ... :::  -> address.lt-to  { upright  line-height 1.45  below 1.6em }  as lt-to
+line   date _         -> p.lt-date       { right  margin 0 0 1.4em }  as lt-date
+line   ref _          -> p.lt-ref        { font ui  size 0.82em  muted  margin 0 0 0.2em }  as lt-ref
+line   Re: _          -> p.lt-subject    { font heading  bold  line-height 1.4  margin 0.4em 0 1.2em }  as lt-subject
 
 # ---- The sign-off: "signed Name" leaves room for a pen signature above the name ----------
-line   signed _       -> p.lt-signed     { margin: 3.4em 0 0; padding-top: 0.3em; max-width: 16em; border-top: 1px solid var(--rule); font-weight: 600 }  as lt-signed
-line   role _         -> p.lt-role       { margin: 0; font-size: 0.9em; opacity: 0.75 }  as lt-role
-line   enc _          -> p.lt-enc        { margin-top: 2.4em; font-size: 0.85em; opacity: 0.75 }  as lt-enc
+line   signed _       -> p.lt-signed     { semibold  max-width 16em  margin 3.4em 0 0  pad 0.3em 0 0  line above brand 35% }  as lt-signed
+line   role _         -> p.lt-role       { size 0.9em  muted  margin 0 }  as lt-role
+line   enc _          -> p.lt-enc        { small  muted  above 2.4em }  as lt-enc
 ~~~
 from Ashcombe Housing Co-operative
 details 14 Vale Road, Bristol BS3 4QT | 0117 496 0832 | office@ashcombe.example | Office open Mon–Thu, 10:00–15:00

@@ -9,7 +9,7 @@ set title Org
 
 # ---- #+TITLE: and #+SUBTITLE: at the top; any other line starting "# " never prints ---
 line   #+TITLE: _        -> h1
-line   #+SUBTITLE: _     -> p.org-subtitle  { margin: -0.4em 0 1.6em; font-size: 1.05em; opacity: 0.7 }  as org-subtitle
+line   #+SUBTITLE: _     -> p.org-subtitle  { margin -0.4em 0 1.6em  size 1.05em  muted }  as org-subtitle
 line   # _               -> hidden
 
 # ---- Headlines: one star, two stars, three stars, each folding what is under it --------
@@ -25,18 +25,20 @@ palette
   late   #c92a2a  dark #ff8787
 
 # ---- TODO and DONE anywhere: a state badge; [#A] a priority; [2/3] a count; :tag: on the right
-class org-state  { font: 700 0.6em/1 var(--doc-font-mono); padding: 0.32em 0.5em; border-radius: 4px; vertical-align: 0.22em; letter-spacing: 0.04em; color: var(--on-todo) }
-word   TODO              -> span.org-state  { background: var(--todo) }  as org-todo
-word   DONE              -> span.org-state  { background: var(--done); color: var(--on-done) }  as org-done
-inline [#_]              -> span.org-prio   keep { font: 700 0.6em/1 var(--doc-font-mono); vertical-align: 0.22em; padding: 0.3em 0.4em; border-radius: 4px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); opacity: 0.75 }  as org-prio
-inline [_#/_#]           -> span.org-count  keep { font: 600 0.6em/1 var(--doc-font-mono); vertical-align: 0.22em; color: var(--stamp) }  as org-count
-inline :_:               -> span.org-tag    bound { float: right; font: 500 0.55em/1 var(--doc-font-mono); padding: 0.5em 0.65em; margin-top: 0.35em; border-radius: 999px; background: color-mix(in srgb, currentColor 9%, transparent) }  as org-tag
+# The badges sit a little above the line: `raise` lifts them. `on todo` is a background in
+# that colour with text that reads on it.
+class org-state  { font mono  bold  size 0.6em  line-height 1  pad 0.32em 0.5em  round 4px  spaced 0.04em  raise 0.22em }
+word   TODO              -> span.org-state  { on todo }  as org-todo
+word   DONE              -> span.org-state  { on done }  as org-done
+inline [#_]              -> span.org-prio   keep { font mono  bold  size 0.6em  line-height 1  pad 0.3em 0.4em  round 4px  border ink 30%  muted  raise 0.22em }  as org-prio
+inline [_#/_#]           -> span.org-count  keep { stamp  font mono  semibold  size 0.6em  line-height 1  raise 0.22em }  as org-count
+inline :_:               -> span.org-tag    bound { float right  font mono  medium  size 0.55em  line-height 1  pad 0.5em 0.65em  above 0.35em  pill  tint 9% }  as org-tag
 
 # ---- Dates in angle brackets, and the SCHEDULED: and DEADLINE: lines under a headline ---
-inline <_>               -> time.org-ts     keep { color: var(--stamp) }  as org-ts
-class org-plan  { margin: -0.3em 0 0.7em; font: 0.8em/1.6 var(--doc-font-mono) }
-line   SCHEDULED: _      -> div.org-plan    keep { opacity: 0.8 }  as org-scheduled
-line   DEADLINE: _       -> div.org-plan    keep { color: var(--late) }  as org-deadline
+inline <_>               -> time.org-ts     keep { stamp }  as org-ts
+class org-plan  { margin -0.3em 0 0.7em  font mono  size 0.8em  line-height 1.6 }
+line   SCHEDULED: _      -> div.org-plan    keep { muted }  as org-scheduled
+line   DEADLINE: _       -> div.org-plan    keep { late }  as org-deadline
 
 # ---- A :PROPERTIES: drawer down to :END: keeps notes for Org itself; it never prints -----
 block  :PROPERTIES: ... :END:  -> hidden    verbatim
@@ -55,9 +57,9 @@ inline [[_][_]]          -> a               href=_1  _2
 inline [[_]]             -> a               href=_1  _1
 
 # ---- Lists: "- [ ] " a box to tick, "- [X] " a ticked one, "- " a point, "1. " a step ----
-class org-box  { list-style: none; margin-left: -1.2em }
+class org-box  { no-bullets  indent -1.2em }
 line   - [ ] _           -> li.org-box      group ul  nest  input=checkbox  as org-box
-line   - [X] _           -> li.org-box      group ul  nest  input=checkbox checked  { opacity: 0.6; text-decoration: line-through }  as org-box-done
+line   - [X] _           -> li.org-box      group ul  nest  input=checkbox checked  { muted  strike }  as org-box-done
 line   - _               -> li              group ul  nest
 line   _#. _             -> li              group ol  nest
 

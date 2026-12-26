@@ -16,7 +16,7 @@ export interface Assets {
 }
 
 /** Where the app lives. Releases and the source: tools/release.json (release.ts). */
-export const APP_URL = 'https://selfscriber.app';
+export const APP_URL = 'https://app.selfscribe.dev';
 export { RELEASES_REPO, RELEASES_URL, SOURCE_URL } from './release.ts';
 
 /**
@@ -162,7 +162,7 @@ function footer(page: PageDef): string {
     '<footer class="footer">' +
     `<p>${src}Drawn by Selfscribe itself when the site was built. The examples run the same engine in your browser.</p>` +
     '<p class="footer-row">' +
-    `<span><a href="${SOURCE_URL ?? `${RELEASES_URL}/releases`}">GitHub</a> · <a href="${APP_URL}">selfscriber.app</a> · <a href="download.html">Download</a> · <a href="donate.html">Donate</a></span>` +
+    `<span><a href="${SOURCE_URL ?? `${RELEASES_URL}/releases`}">GitHub</a> · <a href="${APP_URL}">Web app</a> · <a href="download.html">Download</a> · <a href="donate.html">Donate</a></span>` +
     `<span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="licensing.html">Licences</a></span>` +
     '</p>' +
     '</footer>'

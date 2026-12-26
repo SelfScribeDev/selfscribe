@@ -38,16 +38,30 @@ export function setupThemeToggle(): void {
   media()?.addEventListener('change', sync);
 }
 
+/** A menu of the top bar's sections and Download, for a page with no page list. */
+function quickMenu(): HTMLElement {
+  const nav = document.createElement('nav');
+  nav.className = 'quick-menu';
+  nav.id = 'site-menu';
+  nav.setAttribute('aria-label', 'Sections');
+  for (const a of Array.from(document.querySelectorAll<HTMLAnchorElement>('.topnav a, .topbar .top-link'))) {
+    const link = a.cloneNode(true) as HTMLAnchorElement;
+    // Without the top bar's classes, which a narrow screen hides.
+    link.removeAttribute('data-fold');
+    link.removeAttribute('class');
+    nav.append(link);
+  }
+  document.body.append(nav);
+  return nav;
+}
+
 /** The page list as a menu on narrow screens: the top bar's button opens and closes it. */
 export function setupMenu(): void {
   const button = document.getElementById('menu-toggle');
-  const menu = document.getElementById('site-menu');
   if (!button) return;
-  if (!menu) {
-    // Pages without a page list (the front page, the playground) send the button to the guide.
-    button.addEventListener('click', () => location.assign('guide-getting-started.html'));
-    return;
-  }
+  // Pages without a page list (the front page, the playground, the gallery) get a short menu of
+  // the sections: the top bar's own links, which fold away on a narrow screen.
+  const menu = document.getElementById('site-menu') ?? quickMenu();
   const set = (open: boolean): void => {
     document.body.classList.toggle('menu-open', open);
     button.setAttribute('aria-expanded', String(open));
@@ -56,6 +70,13 @@ export function setupMenu(): void {
   menu.addEventListener('click', (e) => {
     if ((e.target as Element | null)?.closest('a')) set(false);
   });
+  // A click outside the short menu closes it (the page list covers the page, so it needs none).
+  if (menu.classList.contains('quick-menu')) {
+    document.addEventListener('click', (e) => {
+      const t = e.target as Node | null;
+      if (document.body.classList.contains('menu-open') && t && !menu.contains(t) && !button.contains(t)) set(false);
+    });
+  }
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && document.body.classList.contains('menu-open')) {
       set(false);

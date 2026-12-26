@@ -19,41 +19,40 @@ set lang en-GB
 # ---- Colours, each with its shade for dark pages -----------------------------------------
 palette
   accent  #b4462b  dark #f2a183
-  quiet   color-mix(in srgb, currentColor 64%, transparent)
-  rule    color-mix(in srgb, currentColor 14%, transparent)
-  tint    color-mix(in srgb, var(--accent) 11%, transparent)
 
 # ---- The header: "= Name", "> what you do", "contact a | b | c" ---------------------------
-line   = _            -> div.cv-name      { font: 400 3.5em/0.95 var(--doc-font-heading); letter-spacing: -0.01em }  as cv-name
-line   > _            -> div.cv-role      { margin: 0.55em 0 1.2em; max-width: 34em; font-size: 1.06em; line-height: 1.45; color: var(--quiet) }  as cv-role
-line   contact _      -> div.cv-contact   split "|" span.cv-item  { display: flex; flex-wrap: wrap; gap: 0.3em 1.6em; margin-bottom: 0.4em; padding: 0.7em 0; border-top: 2px solid var(--accent); border-bottom: 1px solid var(--rule); font: 500 0.78em/1.5 var(--doc-font-ui) }  as cv-contact
+line   = _            -> div.cv-name      { font heading  regular  size 3.5em  line-height 0.95  spaced -0.01em }  as cv-name
+line   > _            -> div.cv-role      { muted  size 1.06em  line-height 1.45  max-width 34em  margin 0.55em 0 1.2em }  as cv-role
+# A thick accent line above the contact row, a hairline below it.
+line   contact _      -> div.cv-contact   split "|" span.cv-item  { row  gap 0.3em 1.6em  pad 0.7em 0  below 0.4em  line above 2px accent  line below  font ui  medium  size 0.78em  line-height 1.5 }  as cv-contact
 
 # ---- Two columns: a ":::: columns" block holding a "::: main" and a "::: side" -------------
 # Blocks inside blocks need different fences (:::: and :::), so each closing line is clear.
-block  :::: columns ... ::::  -> div.cv-columns   { display: flex; flex-wrap: wrap; gap: 0 2.8em }  as cv-columns
-block  ::: main ... :::       -> div.cv-main      { flex: 2.3 1 22em; min-width: 0 }  as cv-main
-block  ::: side ... :::       -> div.cv-side      { flex: 1 1 12em; min-width: 0; font-size: 0.92em }  as cv-side
+block  :::: columns ... ::::  -> div.cv-columns   { row  align top  gap 0 2.8em }  as cv-columns
+# grow shares the row out; the width is where a column wraps under the other.
+block  ::: main ... :::       -> div.cv-main      { grow 2.3  width 22em  min-width 0 }  as cv-main
+block  ::: side ... :::       -> div.cv-side      { grow  width 12em  min-width 0  size 0.92em }  as cv-side
 
 # ---- "## Experience": a small label in the accent colour, with a hairline after it ---------
-line   ## _           -> div.cv-label     { display: flex; align-items: center; gap: 0.8em; margin: 1.7em 0 0.2em; font: 700 0.66em/1 var(--doc-font-ui); letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent) }  as cv-label
-class  cv-label::after  { content: ""; flex: 1; border-top: 1px solid var(--rule) }
+line   ## _           -> div.cv-label     { row  gap 0.8em  label accent  size 0.66em  line-height 1  spaced 0.2em  margin 1.7em 0 0.2em }  as cv-label
+class  cv-label::after  { text ""  grow  line above }
 
 # ---- "== Role | Employer | Dates": a job or a course on one line --------------------------
 # split cuts the line at each bar. The classes place the pieces: the role and the dates on
-# the first row, the employer under the role.
-line   == _           -> div.cv-entry     split "|" span.cv-part  { display: grid; grid-template-columns: 1fr auto; column-gap: 1em; align-items: baseline; margin: 1em 0 0.3em; break-after: avoid }  as cv-entry
-class  cv-part:first-child  { font-weight: 650 }
-class  cv-part:nth-child(2)  { grid-row: 2; font-size: 0.9em; color: var(--accent) }
-class  cv-part:last-child  { grid-column: 2; grid-row: 1; font: 500 0.76em/1.4 var(--doc-font-ui); color: var(--quiet); font-variant-numeric: tabular-nums; white-space: nowrap }
+# the first row, the employer under the role. Placing them in the grid is CSS, after the words.
+line   == _           -> div.cv-entry     split "|" span.cv-part  { grid 1fr auto  gap 0 1em  align baseline  margin 1em 0 0.3em; break-after: avoid }  as cv-entry
+class  cv-part:first-child  { semibold }
+class  cv-part:nth-child(2)  { accent  size 0.9em; grid-row: 2 }
+class  cv-part:last-child  { muted  font ui  medium  size 0.76em  line-height 1.4  tabular  nowrap; grid-column: 2; grid-row: 1 }
 
 # ---- "**a result**": the numbers that matter, in bold ---------------------------------------
-inline **_**          -> strong.cv-win    { font-weight: 650; color: var(--accent) }  as cv-win
+inline **_**          -> strong.cv-win    { semibold  accent }  as cv-win
 
 # ---- "skills a, b, c": each skill a pill; "fact Label | text": a small row in the side ------
-line   skills _       -> div.cv-skills    split "," span.cv-pill  { display: flex; flex-wrap: wrap; gap: 0.35em; margin: 0.8em 0 0.2em }  as cv-skills
-class  cv-pill  { padding: 0.15em 0.65em; border-radius: 999px; background: var(--tint); font: 500 0.74em/1.6 var(--doc-font-ui) }
-line   fact _         -> div.cv-fact      split "|" span.cv-bit  { display: grid; grid-template-columns: 1fr auto; gap: 0 0.8em; padding: 0.42em 0; border-bottom: 1px solid var(--rule); font-size: 0.88em }  as cv-fact
-class  cv-bit:last-child  { color: var(--quiet); font: 500 0.86em/1.5 var(--doc-font-ui); text-align: right }
+line   skills _       -> div.cv-skills    split "," span.cv-pill  { row  gap 0.35em  margin 0.8em 0 0.2em }  as cv-skills
+class  cv-pill  { pill  tint accent 11%  pad 0.15em 0.65em  font ui  medium  size 0.74em  line-height 1.6 }
+line   fact _         -> div.cv-fact      split "|" span.cv-bit  { grid 1fr auto  gap 0 0.8em  pad 0.42em 0  line below  size 0.88em }  as cv-fact
+class  cv-bit:last-child  { muted  font ui  medium  size 0.86em  line-height 1.5  right }
 ~~~
 = Priya Raman
 > Senior product designer. I make public services that people use once a year and must get right the first time.

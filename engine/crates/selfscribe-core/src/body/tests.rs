@@ -1122,7 +1122,7 @@ fn a_rulebook_style_against_the_document_s_own_rule_is_noted_at_the_document_s_r
     let d = parse_real(src, &[]);
     assert_eq!(
         diag_lines(&d),
-        vec!["info 3:1 the style of rule 'done' (line 17 of comments) is for its own elements only; 'p.done' here no longer takes it. To style every .done, write: class done { color: var(--done); text-decoration: line-through }"]
+        vec!["info 3:1 the style of rule 'done' (line 17 of comments) is for its own elements only; 'p.done' here no longer takes it. To style every .done, write: class done { done  strike }"]
     );
     assert_eq!(&src[d.diagnostics[0].span.start..d.diagnostics[0].span.start + 7], "line ++");
     assert_eq!(d.nodes[0].classes, ["done".to_string()]);

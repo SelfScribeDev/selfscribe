@@ -17,8 +17,6 @@ set currency €
 # ---- Colours, each with its shade for dark pages -------------------------------------
 palette
   brand  #9c4a1a  dark #f0a875
-  soft   color-mix(in srgb, var(--brand) 8%, transparent)
-  line   color-mix(in srgb, currentColor 12%, transparent)
 
 # ---- "```chart": figures typed in by hand, drawn as a chart ----------------------------
 # Use it for numbers that are not records on this page, like the closed months.
@@ -27,25 +25,27 @@ block  ``` chart ... ```     -> chart  verbatim
 line   qr: _                 -> qr
 
 # ---- The header: "kicker left | right" in a strip over the title -----------------------
-line   kicker _              -> div.kicker    split "|" span  { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3em 1em; padding-bottom: 0.8em; border-bottom: 1px solid var(--line); font: 700 0.72em/1.3 var(--doc-font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--brand) }  as sr-kicker
-line   note _                -> p.note        { margin: -0.5em 0 1.2em; opacity: 0.7 }  as sr-note
+line   kicker _              -> div.kicker    split "|" span  { row  spread  gap 0.3em 1em  pad 0 0 0.8em  line below  label brand  spaced 0.16em }  as sr-kicker
+line   note _                -> p.note        { margin -0.5em 0 1.2em  muted }  as sr-note
 
 # ---- "::: panel" blocks inside a ":::: pair": two framed panels side by side -------------
 # A panel and the footer share the box class: a rounded frame.
-class box  { border-radius: 14px; border: 1px solid var(--line) }
-block  :::: pair ... ::::    -> div.pair      { display: grid; grid-template-columns: repeat(auto-fit, minmax(17em, 1fr)); gap: 1em; margin: 1em 0 1.6em }  as sr-pair
-block  ::: panel ... :::     -> section.panel.box  { padding: 0.9em 1.1em 0.2em }  as sr-panel
-class panel > p  { margin: 0 0 0.4em; font-size: 0.85em; opacity: 0.7 }
+class box  { round 14px  border }
+# Columns at least 17em wide, as many as fit, and the panels share out the width.
+block  :::: pair ... ::::    -> div.pair      { grid fit 17em  margin 1em 0 1.6em }  as sr-pair
+block  ::: panel ... :::     -> section.panel.box  { pad 0.9em 1.1em 0.2em }  as sr-panel
+class panel > p  { margin 0 0 0.4em  small  muted }
 # "### …" is a small label on this page: it heads each panel.
-line   ### _                 -> div.panel-title { font: 650 0.85em/1.3 var(--doc-font-ui); margin-bottom: 0.2em }  as sr-panel-title
+line   ### _                 -> div.panel-title { font ui  semibold  small  line-height 1.3  below 0.2em }  as sr-panel-title
 
 # ---- "DO …" on its own line: a decision, gathered into one shaded list -------------------
-line   DO _                  -> li.decision   group ul.decisions  { margin: 0.3em 0 }  as sr-decision
-class decisions  { padding: 0.8em 1.2em 0.8em 2.4em; border-left: 4px solid var(--brand); background: var(--soft); border-radius: 0 10px 10px 0 }
-class decision::marker  { color: var(--brand) }
+line   DO _                  -> li.decision   group ul.decisions  { margin 0.3em 0 }  as sr-decision
+class decisions  { callout brand  pad 0.8em 1.2em 0.8em 2.4em  round 0 10px 10px 0 }
+class decision::marker  { brand }
 
 # ---- "::: footer" … ":::": a framed strip at the foot of the page -----------------------
-block  ::: footer ... :::    -> footer.foot.box  { display: flex; align-items: center; gap: 1.2em; margin-top: 1.4em; padding: 1em 1.2em; background: var(--soft); font-size: 0.9em }  as sr-foot
+# Two columns: the QR code as wide as it is, then the words.
+block  ::: footer ... :::    -> footer.foot.box  { grid auto 1fr  align middle  gap 1.2em  above 1.4em  pad 1em 1.2em  tint brand 8%  size 0.9em }  as sr-foot
 ~~~
 kicker Ember & Oak Roasters · monthly review | Updated 1 November 2026
 # October 2026

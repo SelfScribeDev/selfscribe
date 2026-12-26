@@ -16,20 +16,20 @@ block  ``` abc ... ```   -> music   verbatim
 # ---- Colours, each with its shade for dark pages ------------------------------------------
 palette
   ink    #1d4f86  dark #8ec2ff
-  edge  color-mix(in srgb, var(--ink) 16%, transparent)
 
 # ---- A tune-book page: "No. 42 · Jigs", "= Name", "about a · b · c", then the score ---------
 # `keep` leaves the first word on the page, so "No." and "Played" stay in the text.
-line   No. _             -> div.tune-no     keep { font: 700 0.74em/1 var(--doc-font-ui); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink) }  as tb-no
-line   = _               -> div.tune-name   { font: 600 3em/1.05 var(--doc-font-heading, Georgia, serif); letter-spacing: -0.02em; margin: 0.25em 0 0.3em }  as tb-name
-line   about _           -> div.tune-facts  split "·" span.tb-fact  { display: flex; flex-wrap: wrap; gap: 0.4em; margin-bottom: 1.4em }  as tb-facts
-class tb-fact  { font: 600 0.74em/1 var(--doc-font-ui); padding: 0.55em 0.85em; border-radius: 999px; border: 1px solid var(--edge); color: var(--ink) }
+line   No. _             -> div.tune-no     keep { label ink  spaced 0.22em  line-height 1 }  as tb-no
+line   = _               -> div.tune-name   { font heading  semibold  size 3em  line-height 1.05  tight  margin 0.25em 0 0.3em }  as tb-name
+line   about _           -> div.tune-facts  split "·" span.tb-fact  { row  gap 0.4em  below 1.4em }  as tb-facts
+# The chips' outline is the ink colour faded: ink 16%.
+class tb-fact  { ink  pill  border ink 16%  pad 0.55em 0.85em  font ui  semibold  tiny  line-height 1 }
 # "::: score" … ":::" keeps whatever is inside it together: here the abc block and its caption.
-block  ::: score ... ::: -> figure.score    { margin: 0 0 2em }  as tb-score
-line   Played _          -> figcaption      keep { font-size: 0.85em; font-style: italic; opacity: 0.7; text-align: center; margin: 0.6em 0 0.4em }  as tb-caption
+block  ::: score ... ::: -> figure.score    { margin 0 0 2em }  as tb-score
+line   Played _          -> figcaption      keep { small  italic  muted  centre  margin 0.6em 0 0.4em }  as tb-caption
 
 # ---- The reading guide: "`token` :: meaning", split at :: into two columns ----------------
-line   _ :: _            -> div.legend      split "::" span  { display: grid; grid-template-columns: 8em 1fr; gap: 1em; align-items: baseline; padding: 0.45em 0; border-bottom: 1px dashed var(--edge); font-size: 0.93em }  as tb-legend
+line   _ :: _            -> div.legend      split "::" span  { grid 8em 1fr  gap 1em  align baseline  pad 0.45em 0  line below dashed ink 16%  size 0.93em }  as tb-legend
 ~~~
 No. 42 · Jigs
 = The Kesh

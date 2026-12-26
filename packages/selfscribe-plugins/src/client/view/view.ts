@@ -86,7 +86,8 @@ import { areaColumn } from "./model.js";
 /** Sent on the document when a data pack arrives or is removed (D257; `PACKS_CHANGED` in map/shapes.ts). */
 const PACKS_CHANGED = "selfscribe:packs-changed";
 import { canChart, chartColumns, chartOf, measures, type ChartNumbers, type ChartType } from "./chart.js";
-import { chartSpec, drawChart } from "../chart.js";
+import { chartSpec, drawChart, fitChart } from "../chart.js";
+import { keepTable } from "../calc-doc.js";
 import { currencyOf, heading, moneyColumns, numberLook, readCurrency, sayCount, sayNumber, totalHeading, type NumberLook } from "./numbers.js";
 import { rangeEnd, sayDay } from "./glance.js";
 import { readDates, sayDate, styleFor, type DateLook, type DateStyle } from "./dateshow.js";
@@ -1186,7 +1187,7 @@ class View implements LinkedView {
     const d = this.doc;
     const tiles: HTMLElement[] = [];
     const tile = (figure: string, caption: string, share: number | null = null): void => {
-      const t = h(d, "div", { class: "v-stat" }, h(d, "strong", { class: "v-stat-figure" }, figure), h(d, "span", { class: "v-stat-caption" }, caption));
+      const t = h(d, "div", { class: "v-stat" }, h(d, "strong", { class: "v-stat-figure", style: `--v-n:${figure.length}` }, figure), h(d, "span", { class: "v-stat-caption" }, caption));
       if (share !== null) {
         // A ring that fills with the share: the figure at a glance, before it is read.
         const NS = "http://www.w3.org/2000/svg";
@@ -3649,10 +3650,15 @@ class View implements LinkedView {
     const readout = h(d, "div", { class: "v-chart-value", "aria-hidden": "true" });
     const box = h(d, "div", { class: "selfp-chart v-chart", "data-testid": "view-chart" }, figure, readout);
     const MARKS = ".selfp-bar, .selfp-dot, .selfp-slice";
-    for (const mark of Array.from(figure.querySelectorAll(`svg ${MARKS.replace(/, /g, ", svg ")}`))) {
-      mark.setAttribute("tabindex", "0");
-      mark.setAttribute("aria-label", mark.querySelector("title")?.textContent ?? "");
-    }
+    const reach = (): void => {
+      for (const mark of Array.from(figure.querySelectorAll(`svg ${MARKS.replace(/, /g, ", svg ")}`))) {
+        mark.setAttribute("tabindex", "0");
+        mark.setAttribute("aria-label", mark.querySelector("title")?.textContent ?? "");
+      }
+    };
+    reach();
+    // Not on the page yet: a copy to keep is told apart by the view's own element.
+    if (!this.el.closest("[data-self-static]")) fitChart(figure, reach);
     const show = (e: Event): void => {
       const mark = (e.target as Element | null)?.closest?.(MARKS);
       readout.textContent = mark ? (mark.getAttribute("aria-label") ?? "") : "";
@@ -6411,6 +6417,8 @@ export function createViewClient(host: Pick<PluginHost, "exportBlock" | "user"> 
     hydrate(element: Element, ctx: HydrateContext) {
       const p = payloadOf(element);
       if (!p) return;
+      // The calculator's `sum(bills.amount)` reads the records this drawing replaces.
+      keepTable(element, p);
       lockPayload(p);
       ensureViewStyles(element);
       const el = element as HTMLElement;

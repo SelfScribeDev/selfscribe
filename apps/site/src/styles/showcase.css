@@ -173,7 +173,9 @@ html:has(.ex-bar) { scroll-padding-top: calc(var(--topbar) + 72px); }
 .ex-lesson li::marker { color: var(--faint); }
 
 /* The page beside its file. The file stays in view while the page scrolls past it. */
-.ex-split { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.ex-split { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+/* An example's page beside its file wants the width a big screen has: the rules keep their lines. */
+.ex-wrap:has(> .ex-split) { max-width: max(var(--page-max), 1600px); }
 .ex-page .preview-host {
   overflow-x: auto;
   padding: 48px 56px;
@@ -194,7 +196,9 @@ html:has(.ex-bar) { scroll-padding-top: calc(var(--topbar) + 72px); }
 .ex-source .cb-label { font: 12px var(--mono); color: var(--muted); }
 .ex-source .cb-btn { border-color: var(--border); background: none; color: var(--muted); }
 .ex-source .cb-btn:hover { color: var(--fg); border-color: var(--border-strong); }
-.ex-source pre {
+/* `pre.selfhl-pre` outweighs the highlighter's `.selfhl-pre.selfhl-pre { overflow: visible }`,
+   which left the file clipped with nothing to scroll. */
+.ex-source pre.selfhl-pre {
   flex: 1 1 auto;
   min-height: 0;
   margin: 0;
@@ -210,6 +214,44 @@ html:has(.ex-bar) { scroll-padding-top: calc(var(--topbar) + 72px); }
 /* Line numbers in a gutter; a long line wraps under its own start, past the numbers. */
 .ex-source .selfhl-numbered .selfhl-line { position: relative; padding-left: 4.2em; }
 .ex-source .selfhl-numbered .selfhl-line::before { position: absolute; left: 0; width: 3em; margin: 0; opacity: 1; color: var(--faint); }
+/* An empty line has nothing to give it height, so its number fell onto the next line's. */
+.ex-source .selfhl-numbered .selfhl-line:empty::after { content: "\200b"; }
+
+/* The file in its two parts: the rules (tinted, how every mark looks) and the text (what was
+   written). The two scroll as one; each part's heading stays at the top while you are in it,
+   and the line numbers carry on from the rules into the text. */
+.ex-source .ex-file-scroll { position: relative; flex: 1 1 auto; min-height: 0; overflow: auto; outline: none; }
+.ex-source .ex-file-scroll:focus-visible { box-shadow: inset 0 0 0 2px var(--selection); }
+.ex-source .ex-file pre.selfhl-pre { flex: none; overflow: visible; padding: 10px 16px 18px 0; }
+.ex-source pre.selfhl-pre > code { counter-reset: selfhl var(--from, 0); }
+.ex-part { position: relative; }
+/* The rules are written in columns (`line  _ -> p  { … }`): they keep their lines, and the part
+   scrolls sideways for a long one. The text wraps, as prose does. */
+.ex-source .ex-part-rules pre.selfhl-pre { white-space: pre; overflow-wrap: normal; }
+.ex-source .ex-part-rules pre.selfhl-pre > code { overflow-x: auto; scrollbar-width: thin; }
+.ex-part-rules { background: color-mix(in srgb, var(--accent) 3.5%, transparent); }
+.ex-part-text { border-top: 1px solid var(--border); }
+.ex-part-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0;
+  padding: 10px 16px 8px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font: 400 12px/1.3 var(--ui);
+  letter-spacing: 0;
+}
+.ex-part-rules .ex-part-head { background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.ex-part-name { font-weight: 650; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg); }
+.ex-part-rules .ex-part-name { color: var(--accent); }
+.ex-part-what { color: var(--muted); }
+.ex-jumps { display: inline-flex; gap: 4px; margin-right: 6px; }
+.ex-source .ex-jump[aria-pressed='true'] { color: var(--fg); border-color: var(--border-strong); background: var(--code-inline-bg); }
 
 .ex-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 64px 0 0; padding: 24px 0 0; border-top: 1px solid var(--border); }
 .ex-pager a { display: flex; flex-direction: column; gap: 4px; color: var(--fg); font: 600 16px/1.35 var(--ui); text-decoration: none; }
@@ -219,18 +261,23 @@ html:has(.ex-bar) { scroll-padding-top: calc(var(--topbar) + 72px); }
 
 /* ---- the front page ----------------------------------------------------------------------- */
 
+/* The words above, the demo under them at the page's full width: beside the headline it had
+   half the page, and the rules in it wrapped two and three times. */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 64px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 56px;
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 96px var(--gutter) 32px;
+  padding: 88px var(--gutter) 32px;
 }
+/* The headline on the left, what it means and the buttons on the right, level at the bottom. */
+.hero-text { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 64px; align-items: end; }
+.hero-text > h1 { grid-column: 1; grid-row: 1 / span 3; align-self: end; }
+.hero-text > :not(h1) { grid-column: 2; }
 .hero h1 { margin: 0; font-size: clamp(48px, 5.4vw, 78px); line-height: 1; }
 .hero h1 em { font-style: italic; color: var(--accent); }
-.lede { max-width: 32em; margin: 28px 0 36px; font: 19px/1.6 var(--ui); color: var(--muted); text-wrap: pretty; }
+.lede { max-width: 32em; margin: 0 0 28px; font: 19px/1.6 var(--ui); color: var(--muted); text-wrap: pretty; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .hero-note { margin: 24px 0 0; font: 14px/1.5 var(--ui); color: var(--faint); }
 .hero-note a { color: var(--muted); text-decoration: underline 1px; text-underline-offset: 3px; text-decoration-color: var(--border-strong); }
@@ -242,8 +289,8 @@ html:has(.ex-bar) { scroll-padding-top: calc(var(--topbar) + 72px); }
 .demo-name { display: flex; align-items: baseline; gap: 12px; min-width: 0; font: 13.5px/1.3 var(--ui); white-space: nowrap; }
 .demo-name strong { font-weight: 600; color: var(--fg); }
 .demo-name span { overflow: hidden; color: var(--muted); text-overflow: ellipsis; }
-/* The page gets the larger share: a board or a timeline needs the width; the text wraps. */
-.demo-panel { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); height: 460px; }
+/* Text and page in equal halves of the full-width window: a rule line fits or wraps once. */
+.demo-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: 500px; }
 .demo-src { min-width: 0; overflow: auto; border-right: 1px solid var(--border); background: var(--code-bg); }
 .demo-src:not(.is-live) { cursor: text; }
 .is-file .demo-src:not(.is-live) { cursor: auto; }
@@ -258,6 +305,10 @@ html:has(.ex-bar) { scroll-padding-top: calc(var(--topbar) + 72px); }
 
 /* Code whose long lines wrap under their own start: a wrapped rule still reads as one line. */
 .wrap-pre .selfhl-line { padding-left: 2ch; text-indent: -2ch; }
+/* A demo's rules are written in columns: they keep their lines, a touch smaller than the text,
+   and the text beside them scrolls sideways for a long one. The text under them wraps. */
+.demo-src .wrap-pre .selfhl-line.is-rule { white-space: pre; padding-left: 0; text-indent: 0; font-size: 0.92em; }
+.demo-src .cm-editor .cm-line.self-rb-line { white-space: pre; padding-left: 20px; text-indent: 0; font-size: 0.92em; }
 
 /* The tours (the app's, shared): the cards under the window, a caption that moves to what it
    describes, a caret while it types, a ring on what a step made. */
@@ -379,6 +430,48 @@ html:has(.ex-bar) { scroll-padding-top: calc(var(--topbar) + 72px); }
 .feature p { margin: 0; font: 15px/1.55 var(--ui); color: var(--muted); }
 
 /* It's just text. */
+/* ---- from the text to the page ----------------------------------------------------------- */
+.slide { margin: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.slide-stage { position: relative; display: grid; overflow: hidden; }
+.slide-stage > .slide-text, .slide-stage > .slide-page { grid-area: 1 / 1; padding: 32px clamp(20px, 5vw, 64px); }
+.slide-text pre { margin: 0; padding: 0; border: 0; background: none; font: 14px/1.62 var(--mono); }
+.slide-page { max-width: 44rem; width: 100%; margin: 0 auto; opacity: 0; pointer-events: none; }
+.slide-words { position: absolute; inset: 0; overflow: hidden; pointer-events: none; visibility: hidden; }
+.slide-bar { display: flex; align-items: center; gap: 18px; padding: 12px 20px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.slide-bar[hidden] { display: none; }
+.slide-bar .cta { min-width: 84px; justify-content: center; padding: 8px 16px; font-size: 14px; }
+.slide-bar label { display: flex; flex: 1; align-items: center; gap: 12px; font: 500 14px var(--ui); color: var(--muted); }
+.slide-bar input { flex: 1; min-width: 0; height: 28px; margin: 0; accent-color: var(--accent); cursor: grab; }
+
+/* ---- the text box coloured by its font --------------------------------------------------- */
+.fontbox { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 32px; }
+.fontbox-side { display: flex; flex-direction: column; }
+.fontbox label { margin: 0 0 8px; font: 500 13px var(--ui); color: var(--faint); }
+.fontbox textarea { box-sizing: border-box; width: 100%; min-height: 250px; margin: 0; padding: 18px 20px; resize: vertical; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--fg); font: 13.5px/1.7 var(--mono); }
+.fontbox textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fontbox .fontbox-text { font: 16px/1.7 'Rules Font', monospace; font-kerning: none; }
+.fontbox-note { min-height: 20px; margin: 8px 0 0; font: 13px/1.5 var(--ui); color: var(--muted); }
+.fontbox-note.is-problem { color: var(--error); }
+.fontbox-save { padding: 0; border: 0; background: none; color: var(--link); font: 600 14px var(--ui); cursor: pointer; }
+.fontbox-save:hover { text-decoration: underline 1px; text-underline-offset: 3px; }
+.fontbox-foot { max-width: 42rem; margin: 20px 0 0; font: 15px/1.6 var(--ui); color: var(--muted); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fontbox-text { font-palette: dark; } }
+:root[data-theme="dark"] .fontbox-text { font-palette: dark; }
+
+/* ---- a card that a screenshot carries ---------------------------------------------------- */
+.shot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 32px; align-items: stretch; }
+.shot-card { position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.shot-page { padding: 28px clamp(20px, 4vw, 44px); }
+.shot-paper { position: absolute; pointer-events: none; image-rendering: pixelated; }
+.shot-in { display: flex; flex-direction: column; gap: 14px; justify-content: center; min-height: 260px; padding: 24px; border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+.shot-in.is-over { border-color: var(--accent); background: var(--surface-2); }
+.shot-in p { margin: 0; }
+.shot-do { display: flex; flex-wrap: wrap; gap: 12px; }
+.shot-in [hidden] { display: none; }
+.shot-say { font: 15px/1.6 var(--ui); color: var(--muted); }
+.shot-text { box-sizing: border-box; max-height: 320px; margin: 0; padding: 14px 16px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--code-bg); color: var(--fg); font: 12.5px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.shot-more { font: 600 14px var(--ui); }
+
 .band-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 64px; align-items: start; }
 .band-split .band-head { margin: 0; }
 .ticks { display: grid; margin: 24px 0 0; padding: 0; list-style: none; font: 15px/1.5 var(--ui); }
@@ -405,15 +498,19 @@ html:has(.ex-bar) { scroll-padding-top: calc(var(--topbar) + 72px); }
 /* ---- narrower windows ---------------------------------------------------------------------- */
 
 @media (max-width: 1100px) {
-  .hero { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-top: 64px; }
-  .lede { max-width: 36em; }
+  .hero { gap: 48px; padding-top: 64px; }
+  .hero-text { display: block; }
+  .lede { max-width: 36em; margin: 28px 0 36px; }
   .ex-split { grid-template-columns: minmax(0, 1fr); }
   .ex-source { position: static; max-height: none; }
-  .ex-source pre { overflow: visible; }
+  .ex-source pre.selfhl-pre { overflow: visible; }
+  .ex-source .ex-file-scroll { overflow: visible; }
+  .ex-part-head { top: var(--topbar); }
   .ex-lesson { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .ex-lesson-part:last-child { grid-column: 1 / -1; }
   .steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .step + .step { margin-top: 40px; }
+  .fontbox, .shot { grid-template-columns: minmax(0, 1fr); }
   .band-split { grid-template-columns: minmax(0, 1fr); }
   .term { padding-top: 0; }
   .ways, .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }

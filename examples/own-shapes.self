@@ -15,14 +15,14 @@ set heading-font Bitter
 # ---- Colours, each with its shade for dark pages ----------------------------------------
 palette
   leaf    #3f6212  dark #bef264
-  tint    color-mix(in srgb, var(--leaf) 11%, transparent)
 
 # ---- "> a line": the line under the title, in the document's own voice -------------------
-line  > _       -> p.lede    { margin: -0.3em 0 0.9em; font-size: 1.15em; line-height: 1.5; opacity: 0.82 }  as lede
+line  > _       -> p.lede    { large  line-height 1.5  opacity 0.82  margin -0.3em 0 0.9em }  as lede
 
 # ---- "kit a | b | c": what the greenhouse has, as tags in a row ---------------------------
-line  kit _     -> p.kit     split "|" span.part  { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0 0 1.4em }  as kit
-class part  { padding: 0.2em 0.75em; border-radius: 999px; background: var(--tint); color: var(--leaf); font: 600 0.82em/1.6 var(--doc-font-ui) }
+line  kit _     -> p.kit     split "|" span.part  { row  gap 0.4em  margin 0 0 1.4em }  as kit
+# A chip in leaf green: the text in leaf, on a faint leaf background.
+class part  { chip leaf  pad 0.2em 0.75em  font ui  semibold  size 0.82em  line-height 1.6 }
 
 # ---- ```flow ... ```: a diagram, drawn by the flow plugin -------------------------------
 # Everything inside the block (types, nodes, links, states, steps) is the plugin's own text.

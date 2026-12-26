@@ -18,32 +18,33 @@ palette
   swap   #1c64d8  dark #74a7ff
   note   #6d3fc4  dark #d0bfff
   mark   #f59f00
-  line   color-mix(in srgb, currentColor 12%, transparent)
 
 # ---- "review a | b | c": the strip at the top that says where the review stands ------------
-line   review _         -> div.review   split "|" span.rv-item  { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em; margin: 0 0 2.2em; padding: 0.6em 0.7em; border-radius: 12px; border: 1px solid var(--line); font: 500 0.78em/1 var(--doc-font-ui) }  as review
-class  rv-item  { padding: 0.45em 0.7em; border-radius: 999px; background: color-mix(in srgb, currentColor 6%, transparent) }
-class  rv-item:first-child  { background: color-mix(in srgb, var(--mark) 24%, transparent); font-weight: 700 }
+line   review _         -> div.review   split "|" span.rv-item  { row  gap 0.4em  margin 0 0 2.2em  pad 0.6em 0.7em  round 12px  border  font ui  medium  tiny  line-height 1 }  as review
+class  rv-item  { pad 0.45em 0.7em  pill  tint 6% }
+class  rv-item:first-child  { tint mark 24%  bold }
 # ---- "by …" under the title: who wrote it, where and when ------------------------------------
-line   by _             -> div.byline   { margin: -0.1em 0 1.7em; font: 0.85em/1.4 var(--doc-font-ui); opacity: 0.65 }  as byline
+line   by _             -> div.byline   { margin -0.1em 0 1.7em  font ui  small  line-height 1.4  muted }  as byline
 
 # ---- "{++new words++}": an addition, in green ----------------------------------------------
-inline {++_++}          -> ins.add      { text-decoration: none; background: color-mix(in srgb, var(--added) 18%, transparent); color: var(--added); border-radius: 3px; padding: 0 0.15em }  as cm-add
+inline {++_++}          -> ins.add      { added  tint added 18%  no-underline  round 3px  pad 0 0.15em }  as cm-add
 # ---- "{--old words--}": a cut, struck through in red ----------------------------------------
-inline {--_--}          -> del.cut      { background: color-mix(in srgb, var(--cut) 12%, transparent); color: var(--cut); text-decoration-thickness: 2px; border-radius: 3px; padding: 0 0.15em }  as cm-cut
+# A thicker strike is CSS, after the words.
+inline {--_--}          -> del.cut      { cut  tint cut 12%  round 3px  pad 0 0.15em; text-decoration-thickness: 2px }  as cm-cut
 # ---- "{~~old~>new~~}": new words in blue, the old ones shown when you hover -----------------
 # Two slots: _1 is the old text, kept in the title for hovering, and _2 the new text shown.
-inline {~~_~>_~~}       -> ins.swap     title="was: _1" _2  { text-decoration: none; background: color-mix(in srgb, var(--swap) 15%, transparent); border-bottom: 2px solid var(--swap); border-radius: 3px 3px 0 0; padding: 0 0.15em; cursor: help }  as cm-swap
+inline {~~_~>_~~}       -> ins.swap     title="was: _1" _2  { tint swap 15%  no-underline  line below 2px swap  round 3px 3px 0 0  pad 0 0.15em; cursor: help }  as cm-swap
 # ---- "{==words==}": worth a second look, in yellow ------------------------------------------
-inline {==_==}          -> mark.hl      { background: color-mix(in srgb, var(--mark) 36%, transparent); border-radius: 3px; padding: 0 0.1em }  as cm-mark
+inline {==_==}          -> mark.hl      { tint mark 36%  round 3px  pad 0 0.1em }  as cm-mark
 # ---- "{>>a remark<<}": a comment, in a purple bubble ----------------------------------------
-# A bubble that runs onto a second line keeps its rounded ends on both pieces.
-inline {>>_<<}          -> span.note    { margin: 0 0.25em; padding: 0.2em 0.6em; border-radius: 10px 10px 10px 2px; background: color-mix(in srgb, var(--note) 13%, transparent); color: var(--note); font: 500 0.74em/1.5 var(--doc-font-ui); vertical-align: 0.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone }  as cm-note
+# `raise` lifts it a little off the line. A bubble that runs onto a second line keeps its
+# rounded ends on both pieces: that is CSS, after the words.
+inline {>>_<<}          -> span.note    { note  tint note 13%  margin 0 0.25em  pad 0.2em 0.6em  round 10px 10px 10px 2px  font ui  medium  tiny  line-height 1.5  raise; box-decoration-break: clone; -webkit-box-decoration-break: clone }  as cm-note
 
 # ---- "@Name:" inside a comment: who said it, in bold ----------------------------------------
 # bound: an @ in the middle of a word, as in an email address, is left alone.
-inline @_:              -> strong.who   bound  { font-weight: 700 }  as cm-who
-class  who::after  { content: ":" }
+inline @_:              -> strong.who   bound  { bold }  as cm-who
+class  who::after  { text ":" }
 ~~~
 review 7 changes waiting | Sam Okoro, editor | Jo Brennan, workshop | Publish on Friday 4 December
 

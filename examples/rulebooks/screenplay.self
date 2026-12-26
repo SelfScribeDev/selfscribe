@@ -16,11 +16,12 @@ palette  note  #e8a100  dark #ffd43b
 
 # ---- Shared looks: every script line, and a scene heading -------------------------------
 # Every script line is 15px type in the page's font, Courier Prime.
-class script  { font: 15px/1.5 var(--doc-font, "Courier New", Courier, monospace) }
-class scene   { font-weight: 700; text-transform: uppercase; margin-top: 0.6em; padding: 0.15em 0.5em; border-radius: 3px; background: color-mix(in srgb, currentColor 7%, transparent) }
+class script  { font body mono  size 15px  line-height 1.5 }
+class scene   { bold  caps  tint  pad 0.15em 0.5em  round 3px  above 0.6em }
 
 # ---- Any line: action. The rules after it win when a line starts or ends a certain way --
-line   _             -> div.script.action      { text-indent: 0; text-transform: none; margin: 0 }  as sp-action
+# `no-caps` keeps the case a line is typed in.
+line   _             -> div.script.action      { first-indent 0  margin 0  no-caps }  as sp-action
 
 # ---- INT. or EXT. at the start of a line: a scene heading -------------------------------
 line   INT. _        -> div.script.scene       keep  as sp-scene
@@ -28,24 +29,24 @@ line   EXT. _        -> div.script.scene       keep  as sp-scene-ext
 
 # ---- @NAME: a character's cue; the indented lines under it are what they say -----------
 # The cue sits about two fifths of the way across; the speech runs in a narrower column.
-line   @_            -> div.script.character   nest { text-transform: uppercase; margin: 0.5em 20% 0 17%; text-indent: 33% }  as sp-character
+line   @_            -> div.script.character   nest { caps  margin 0.5em 20% 0 17%  first-indent 33% }  as sp-character
 
 # ---- (to herself) on its own line: how a line is said ----------------------------------
-line   (_)           -> div.script.paren       keep { font-style: italic; text-transform: none; text-indent: 0; margin-left: 17%; opacity: 0.8 }  as sp-paren
+line   (_)           -> div.script.paren       keep { italic  muted  indent 17%  first-indent 0  no-caps }  as sp-paren
 
 # ---- A line ending in TO: is a transition on the right; >TEXT< is centred ---------------
-line   _ TO:         -> div.script.transition  keep { text-align: right; text-transform: uppercase }  as sp-transition
-line   >_<           -> div.script.centered    { text-align: center; letter-spacing: 0.08em }  as sp-centered
+line   _ TO:         -> div.script.transition  keep { right  caps }  as sp-transition
+line   >_<           -> div.script.centered    { centre  spaced }  as sp-centered
 
 # ---- === on its own line: a page break ---------------------------------------------------
-line   ===           -> hr                     { border: 0; border-top: 1px dashed color-mix(in srgb, currentColor 30%, transparent); margin: 1.5em 0 }  as sp-break
+line   ===           -> hr                     { border none  line above dashed ink 30%  margin 1.5em 0 }  as sp-break
 
 # ---- **stress** and *italic* inside a line --------------------------------------------
 inline **_**         -> strong
 inline *_*           -> em
 
 # ---- [[A note]] for the writer, in a yellow tag; /* … */ lines never print --------------
-inline [[_]]         -> span.note              { font: 12px/1.4 var(--doc-font-ui); padding: 0.1em 0.45em; border-radius: 4px; background: color-mix(in srgb, var(--note) 24%, transparent) }  as sp-note
+inline [[_]]         -> span.note              { tint note 24%  round 4px  pad 0.1em 0.45em  font ui  size 12px  line-height 1.4 }  as sp-note
 block  /* ... */     -> hidden                 verbatim
 ~~~
 INT. CORNER BAKERY - NIGHT

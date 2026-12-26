@@ -19,11 +19,10 @@ set style sans wide compact
 # ---- Colours, each with its shade for dark pages ----------------------------------------
 palette
   brand  #6741d9  dark #b197fc
-  line   color-mix(in srgb, currentColor 13%, transparent)
 
 # ---- The top of the page: "kicker left | right" in a strip, "note ..." under the title ----
-line   kicker _              -> div.kicker    split "|" span  { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3em 1em; padding-bottom: 0.8em; border-bottom: 1px solid var(--line); font: 700 0.72em/1.3 var(--doc-font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--brand) }  as co-kicker
-line   note _                -> p.note        { margin: -0.4em 0 1em; opacity: 0.75 }  as co-note
+line   kicker _              -> div.kicker    split "|" span  { row  spread  gap 0.3em 1em  pad 0 0 0.8em  line below  label brand  spaced 0.16em }  as co-kicker
+line   note _                -> p.note        { margin -0.4em 0 1em  muted }  as co-note
 
 # ---- "```secret" ... "```": a block locked with a passphrase ------------------------------
 # The text in the file is scrambled. Selfscribe asks for the passphrase and shows the notes.

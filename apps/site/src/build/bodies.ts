@@ -2,6 +2,7 @@
 
 import { TEMPLATE_INFO, templateDocument } from '../shared/examples.ts';
 import { encodeShare } from '../shared/share.ts';
+import { pageVarsStyle } from '../shared/page-vars.ts';
 import { escapeAttr, escapeText, jsonScript } from './html.ts';
 import { codeBlock, type LiveExample, renderExample, renderSource, type TocEntry } from './render.ts';
 import type { Diagnostic } from 'selfscribe/node';
@@ -23,8 +24,8 @@ export interface PlaygroundTemplate {
 const START = `~~~ selfscribe
 use markdown
 palette  accent  #c2410c  dark #ff8a4c
-line  Tip: _   -> aside.tip  { border-left: 3px solid var(--accent); padding-left: .8em }
-word  NOTE:    -> strong     { color: var(--accent) }
+line  Tip: _   -> aside.tip  { line left 3px accent  pad left 0.8em }
+word  NOTE:    -> strong     { accent }
 ~~~
 # Try it here
 
@@ -74,12 +75,14 @@ function diagnosticsList(diags: Diagnostic[]): string {
  * A rendered document in a declarative shadow root, so its CSS and the site's stay apart. A
  * document style (`set style`, D79) wraps it in its page, drawn by the shared styles.css.
  */
-export function isolatedPreview(html: string, css: string, style: readonly string[] = []): string {
+export function isolatedPreview(html: string, css: string, style: readonly string[] = [], vars: Record<string, string> = {}): string {
   const rules = css === '' ? '' : `<style>${css.replace(/<\//g, '<\\/')}</style>`;
   const doc = `<div class="self-doc self-preview">${html}</div>`;
   // Every preview is a page of the shared stylesheet: it holds the looks (D79), the data views'
-  // base (D82) and the faces rules may use (D131).
-  const body = `<link rel="stylesheet" href="assets/doc.css"><link rel="stylesheet" href="assets/styles.css">${rules}<div class="${escapeAttr(`self-page ${styleClasses(style)}`.trim())}">${doc}</div>`;
+  // base (D82) and the faces rules may use (D131). Its `set currency` and `set dates` ride on
+  // the page, for the views the browser draws.
+  const varsAttr = Object.keys(vars).length > 0 ? ` style="${escapeAttr(pageVarsStyle(vars))}"` : '';
+  const body = `<link rel="stylesheet" href="assets/doc.css"><link rel="stylesheet" href="assets/styles.css">${rules}<div class="${escapeAttr(`self-page ${styleClasses(style)}`.trim())}"${varsAttr}>${doc}</div>`;
   return `<div class="preview-host"><template shadowrootmode="open">${body}</template></div>`;
 }
 
@@ -123,7 +126,7 @@ export function templatesPage(sources: TemplateSource[]): TemplatesPage {
       t.sample === ''
         ? '<div class="tpl-sample-src"><div class="tpl-caption">Sample</div><p class="muted">The template file has its own body.</p></div>'
         : `<div class="tpl-sample-src"><div class="tpl-caption">Sample body</div>${codeBlock(pre(t.sample), 'text', null)}</div>`,
-      `<div class="tpl-sample-out"><div class="tpl-caption">Rendered</div>${isolatedPreview(r.html, r.css)}${diagnosticsList(r.diagnostics)}</div>`,
+      `<div class="tpl-sample-out"><div class="tpl-caption">Rendered</div>${isolatedPreview(r.html, r.css, [], r.vars)}${diagnosticsList(r.diagnostics)}</div>`,
       '</div>',
       '</section>',
     );
@@ -144,7 +147,6 @@ export function playgroundBody(templates: PlaygroundTemplate[]): string {
     `<label class="pg-field">Template <select id="pg-template"><option value="">(custom)</option>${options}</select></label>`,
     '<div class="seg" role="group" aria-label="Mode">',
     mode('source', 'Source', 'Source text with rule-driven highlighting'),
-    mode('hybrid', 'Hybrid', 'Every line but the current one rendered in place'),
     mode('split', 'Split', 'Source and preview side by side, scroll-synced'),
     mode('preview', 'Preview', 'Rendered output only'),
     '</div>',

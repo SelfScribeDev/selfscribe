@@ -78,6 +78,10 @@ fn is_body_phase(line: &str) -> bool {
         "the style of rule '",
     ];
     let msg = line.splitn(3, ' ').nth(2).unwrap_or("");
+    // A style word missing its value (D275) is the rules phase's, though it says "needs".
+    if msg.contains(", as in '") {
+        return false;
+    }
     // Plugin diagnostics of data blocks and views (D80, D81).
     const DATA: &[&str] = &[
         " is not a number",

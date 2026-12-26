@@ -2,12 +2,34 @@
 // Loaded on the first click, so pages without interaction never download CodeMirror.
 
 import type { EditorView } from '@codemirror/view';
+import { dispose, hydrate, registerPlugin, type EditHost } from 'selfscribe/client';
+import { catalog, readPlugin } from 'selfscribe-plugins';
 import { TEMPLATE_INFO, templateDocument } from '../shared/examples.ts';
 import { type LiveKind, liveSource } from '../shared/live.ts';
 import { encodeShare } from '../shared/share.ts';
 import { renderDiagnostics, summary } from './diags.ts';
 import { createEditor } from './editor.ts';
+import { parseExample } from './engine.ts';
 import { ShadowPreview } from './preview.ts';
+import { applyChanges, difference } from './source-change.ts';
+
+// The client plugins, registered once: a data view or a diagram in an example draws here as on
+// its page, and a change made in it goes into the example's text.
+let registered = false;
+function registerCatalog(): readonly string[] {
+  if (!registered) {
+    registered = true;
+    for (const info of catalog) {
+      const { settings } = readPlugin(info, () => null);
+      try {
+        registerPlugin(info.create({ settings, host: {} }));
+      } catch (error) {
+        console.warn(`selfscribe: plugin '${info.name}' failed to start`, error);
+      }
+    }
+  }
+  return catalog.map((p) => p.name);
+}
 
 interface Live {
   view: EditorView;
@@ -73,14 +95,30 @@ export function openLive(fig: HTMLElement): void {
     playground.setAttribute('href', `playground.html#${encodeShare(text)}`);
   };
   setLink(start);
+  const plugins = registerCatalog();
+  const edits: EditHost = {
+    read: (_element, file) => Promise.resolve(file === null ? view.state.doc.toString() : null),
+    propose: (_element, request) => {
+      if (request.file !== null) return Promise.resolve(false);
+      const text = view.state.doc.toString();
+      const next = applyChanges(text, request);
+      if (next === null) return Promise.resolve(false);
+      view.dispatch({ changes: difference(text, next), userEvent: 'input.plugin' });
+      return Promise.resolve(true);
+    },
+  };
   const view = createEditor({
     parent: edHost,
     doc: start,
     mode: 'source',
     wrap: false,
     label: 'Example source',
+    parse: (s) => parseExample(s, plugins),
     onResult: (result, v) => {
+      const root = preview.page.getRootNode();
+      if (root instanceof ShadowRoot) dispose(root);
       preview.update(result);
+      if (root instanceof ShadowRoot) void hydrate(root, { edits });
       diagSummary.textContent = summary(result.diagnostics);
       renderDiagnostics(list, result.diagnostics, v);
       fig.dataset['state'] = 'rendered';

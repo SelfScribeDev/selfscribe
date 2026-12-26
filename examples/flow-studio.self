@@ -15,14 +15,13 @@ set heading-font Fraunces
 # ---- Colours, each with its shade for dark pages ----------------------------------------
 palette
   velvet  #9f1239  dark #fda4af
-  tint    color-mix(in srgb, var(--velvet) 10%, transparent)
 
 # ---- "> a line": the line under the title, in the guide's own voice ----------------------
-line  > _       -> p.lede    { margin: -0.3em 0 0.9em; font-size: 1.15em; line-height: 1.5; opacity: 0.82 }  as lede
+line  > _       -> p.lede    { margin -0.3em 0 0.9em  large  line-height 1.5  opacity 0.82 }  as lede
 
 # ---- "facts a | b | c": the cinema at a glance, as tags in a row -------------------------
-line  facts _   -> p.facts   split "|" span.fact  { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0 0 1.4em }  as facts
-class fact  { padding: 0.2em 0.75em; border-radius: 999px; background: var(--tint); color: var(--velvet); font: 600 0.82em/1.6 var(--doc-font-ui) }
+line  facts _   -> p.facts   split "|" span.fact  { row  gap 0.4em  margin 0 0 1.4em }  as facts
+class fact  { pill  velvet  tint velvet 10%  pad 0.2em 0.75em  font ui  semibold  size 0.82em  line-height 1.6 }
 
 # ---- ```flow ... ```: a diagram, drawn by the flow plugin -------------------------------
 # Everything inside the block (nodes, links, views, states, steps, blocks) is the plugin's own text.

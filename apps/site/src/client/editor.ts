@@ -72,7 +72,8 @@ export function createEditor(opts: EditorOptions): EditorView {
         opts.wrap === false ? [] : EditorView.lineWrapping,
         EditorView.contentAttributes.of({ spellcheck: 'false', 'aria-label': opts.label }),
         keymap.of([...defaultKeymap, ...historyKeymap, ...foldKeymap, ...lintKeymap]),
-        selfscribe({ parse: opts.parse ?? parseExample, onResult: opts.onResult, mode: opts.mode }),
+        // The site is where people learn the rules: every rule shows whole, never start … end.
+        selfscribe({ parse: opts.parse ?? parseExample, onResult: opts.onResult, mode: opts.mode, shortenRules: false }),
         // A swatch beside each colour, as in the app; a click chooses another.
         colourSwatches,
         selfscribeTheme,

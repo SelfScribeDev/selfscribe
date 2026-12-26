@@ -36,9 +36,9 @@ progress: Today
           type: 'type',
           after: '~~~ selfscribe',
           text: `
-class   today  { list-style: none; padding: 0 }
+class   today  { no-bullets }
 line    [] _     -> li.todo  group ul.today  input=checkbox
-line    [x] _    -> li.todo.done  group ul.today  input=checkbox checked  { opacity: .55; text-decoration: line-through }`,
+line    [x] _    -> li.todo.done  group ul.today  input=checkbox checked  { faint  strike }`,
           draw: 'line',
         },
         page: 'ul',
@@ -50,9 +50,9 @@ line    [x] _    -> li.todo.done  group ul.today  input=checkbox checked  { opac
           type: 'type',
           after: 'line    [x] _',
           text: `
-line    [] ! _   -> li.todo  group ul.today  input=checkbox  { color: var(--urgent); font-weight: 600 }
+line    [] ! _   -> li.todo  group ul.today  input=checkbox  { urgent  semibold }
 palette  urgent  #e03131  dark #ff8787
-word    @_   -> time  { font-size: .8em; padding: 0 .5em; border-radius: 1em; background: #8882 }`,
+word    @_   -> time  { chip }`,
           draw: 'end',
         },
         page: 'ul',
@@ -105,8 +105,11 @@ ${FENCE}
         pause: 2800,
       },
       {
-        caption: 'Group it by person, with a total for each.',
-        do: { type: 'type', after: `${FENCE}data trip`, text: ' as table group who sum amount', draw: 'end' },
+        caption: 'Group it by person, in euros, with a total for each.',
+        do: [
+          { type: 'type', after: `${FENCE}data trip`, text: ' as table group who sum amount', draw: 'end' },
+          { type: 'type', after: 'use data', text: '\nset currency €', draw: 'end' },
+        ],
         page: 'table',
         pause: 3400,
       },
@@ -192,7 +195,7 @@ Payment due ((2026-10-25))
       {
         caption: 'An invoice as text: who, for whom, and the hours.',
         page: 'table',
-        pause: 2200,
+        pause: 1900,
       },
       {
         caption: 'Add a column that works itself out, and a total.',
@@ -213,6 +216,14 @@ Payment due ((2026-10-25))
         pause: 2200,
       },
       {
+        // `with rate`: a rate is often not money, so the document says this one is, and the
+        // columns worked out from it (total, then VAT and due) follow.
+        caption: 'One line puts the money in euros: the rate, the totals, VAT and due.',
+        do: { type: 'type', after: 'use data', text: '\nset currency € with rate', draw: 'end' },
+        page: 'table',
+        pause: 2000,
+      },
+      {
         caption: 'Your colour for the header, on a paper look.',
         do: {
           type: 'type',
@@ -220,7 +231,7 @@ Payment due ((2026-10-25))
           text: `
 set style paper
 palette  brand  #0b7285  dark #66d9e8
-line  INVOICE _  -> h1.band  keep  { background: var(--brand); color: var(--on-brand); padding: .45em .7em; border-radius: 8px; font-size: 1.3em; letter-spacing: .06em }`,
+line  INVOICE _  -> h1.band  keep  { on brand  pad  round  big  spaced }`,
           draw: 'end',
         },
         page: '.band',
@@ -230,12 +241,12 @@ line  INVOICE _  -> h1.band  keep  { background: var(--brand); color: var(--on-b
         caption: 'The due date counts itself down.',
         do: { type: 'type', after: 'line  INVOICE _', text: '\ninline  ((_))  -> until  verbatim', draw: 'end' },
         page: '.selfp-until-when',
-        pause: 1900,
+        pause: 1700,
       },
       {
         caption: 'In the app, File › Export › PDF… makes it ready to send.',
         page: '.band',
-        pause: 3200,
+        pause: 2600,
       },
     ],
   },
@@ -269,12 +280,12 @@ palette
   bloom  #ffdeeb  dark #45202f
   sand   #fff3bf  dark #3e3517
   pot    #e5dbff  dark #2f2550
-class shelf  { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px }
-class plant  { margin: 0; padding: .8em 1em; border-radius: 18px; line-height: 1.45 }
-line  🌿 _  -> div.plant  group div.shelf  keep  { background: var(--leaf) }
-line  🌸 _  -> div.plant  group div.shelf  keep  { background: var(--bloom) }
-line  🌵 _  -> div.plant  group div.shelf  keep  { background: var(--sand) }
-line  🪴 _  -> div.plant  group div.shelf  keep  { background: var(--pot) }
+class shelf  { grid 2  gap 10px }
+class plant  { margin 0  pad 0.8em 1em  round 18px  line-height 1.45 }
+line  🌿 _  -> div.plant  group div.shelf  keep  { on leaf }
+line  🌸 _  -> div.plant  group div.shelf  keep  { on bloom }
+line  🌵 _  -> div.plant  group div.shelf  keep  { on sand }
+line  🪴 _  -> div.plant  group div.shelf  keep  { on pot }
 word  ·  -> br`,
           draw: 'end',
         },
@@ -289,7 +300,7 @@ word  ·  -> br`,
       },
       {
         caption: 'And a gentle nudge for the thirsty one.',
-        do: { type: 'type', after: 'inline  ((_))', text: '\npalette  thirsty  #ff8787  dark #c92a2a\nword  thirsty  -> mark.thirsty  { background: var(--thirsty); color: var(--on-thirsty); border-radius: 1em; padding: .1em .6em; font-weight: 600 }', draw: 'end' },
+        do: { type: 'type', after: 'inline  ((_))', text: '\npalette  thirsty  #ff8787  dark #c92a2a\nword  thirsty  -> mark.thirsty  { on thirsty  pill  pad 0.1em 0.6em  semibold }', draw: 'end' },
         page: '.thirsty',
         pause: 3200,
       },
@@ -325,7 +336,7 @@ set page A5 margins narrow
 palette
   sea   #1971c2  dark #74c0fc
   sun   #f08c00  dark #ffc078
-line    Leaving _  -> p.leaving  keep  { font-weight: 600; color: var(--sea); border-left: 4px solid var(--sun); padding-left: .6em }
+line    Leaving _  -> p.leaving  keep  { semibold  sea  line left 4px sun  pad left 0.6em }
 inline  ((_))  -> until  verbatim
 line    progress: _  -> progress
 block   ${FENCE} flow ... ${FENCE}   -> flow   verbatim

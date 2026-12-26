@@ -20,25 +20,26 @@ palette  model  #1864ab  dark #74c0fc
 block  ``` uml ... ```         -> uml   verbatim
 
 # ---- "system …" above the title: the system the model belongs to ------------------------
-line   system _                -> div.system  { font: 600 0.78em/1 var(--doc-font-mono); letter-spacing: 0.06em; color: var(--model); margin-bottom: -2.4em }  as um-system
-line   lead _                  -> p.lead      { font-size: 1.1em; line-height: 1.5; opacity: 0.8 }  as um-lead
+line   system _                -> div.system  { model  mono  semibold  size 0.78em  line-height 1  spaced 0.06em  below -2.4em }  as um-system
+line   lead _                  -> p.lead      { size 1.1em  line-height 1.5  muted }  as um-lead
 
 # ---- ":::: cards" ... "::::": a grid that holds the cards side by side -----------------
-block  :::: cards ... ::::     -> div.cards       { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: 0.9em; margin: 1em 0 1.6em }  as um-cards
+# `grid` alone fits as many 14em columns as the page has room for.
+block  :::: cards ... ::::     -> div.cards       { grid  gap 0.9em  margin 1em 0 1.6em }  as um-cards
 
 # ---- "[[" ... "]]": one entity card; "= Name" heads it, "name : type" is a field ---------
-block  [[ ... ]]               -> section.entity  { padding: 0.75em 1em 0.6em; border-radius: 10px; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-top: 3px solid var(--model); background: color-mix(in srgb, var(--model) 5%, transparent); font-size: 0.88em }  as um-entity
-line   = _                     -> div.entity-name { font: 700 1.1em/1.3 var(--doc-font-ui); padding-bottom: 0.45em; margin-bottom: 0.35em; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent) }  as um-entity-name
+block  [[ ... ]]               -> section.entity  { tint model 5%  border  line above 3px model  round 10px  pad 0.75em 1em 0.6em  size 0.88em }  as um-entity
+line   = _                     -> div.entity-name { font ui  bold  size 1.1em  line-height 1.3  pad 0 0 0.45em  below 0.35em  line below }  as um-entity-name
 # The colon splits the line: the name goes left, the type right.
-line   _ : _                   -> div.field       split ":" span  { display: flex; justify-content: space-between; gap: 1em; padding: 0.16em 0; font-family: var(--doc-font-mono); font-size: 0.9em }  as um-field
+line   _ : _                   -> div.field       split ":" span  { row  spread  gap 1em  pad 0.16em 0  mono  size 0.9em }  as um-field
 # "+ name()" is an operation, in the model's colour.
-line   + _                     -> div.op          keep { font-family: var(--doc-font-mono); font-size: 0.85em; color: var(--model); padding-top: 0.3em }  as um-op
+line   + _                     -> div.op          keep { model  mono  small  pad 0.3em 0 0 }  as um-op
 # "<<entity>>" is a stereotype; keep shows the angle brackets.
-inline <<_>>                   -> span.stereo     keep { font: italic 400 0.74em var(--doc-font-ui); opacity: 0.6; margin-left: 0.3em }  as um-stereo
+inline <<_>>                   -> span.stereo     keep { font ui  italic  regular  tiny  muted  indent 0.3em }  as um-stereo
 # PK marks the key, FK a key that points at another entity: one badge shape, two tints.
-class key  { font: 700 0.65em/1 var(--doc-font-ui); padding: 0.25em 0.4em; border-radius: 4px; margin-left: 0.4em; vertical-align: 0.1em }
-word   PK                      -> span.key        { background: color-mix(in srgb, var(--model) 18%, transparent); color: var(--model) }  as um-pk
-word   FK                      -> span.key        { background: color-mix(in srgb, currentColor 9%, transparent) }  as um-fk
+class key  { font ui  bold  size 0.65em  pad 0.25em 0.4em  round 4px  indent 0.4em  raise 0.1em }
+word   PK                      -> span.key        { model  tint model 18% }  as um-pk
+word   FK                      -> span.key        { tint 9% }  as um-fk
 ~~~
 system wexcombe-bikes / model
 # Bikes, docks and trips

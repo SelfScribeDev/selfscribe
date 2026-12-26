@@ -121,7 +121,7 @@ drawn. Each is one file in `packages/selfscribe-plugins/src/client/`, a good sta
 | `spark` | `inline  ~[_]~  -> spark  verbatim` | `~[3 5 2 8 6]~`, `~[bar: 4 7 3]~` | a sparkline as tall as the text; hover or arrow keys read the values |
 | `meter` | `inline  [=_=]  -> meter  verbatim` | `[= 72 / 100 =]`, `[= 3 of 8 =]`, `[= 45% =]` | a small filled bar with the numbers |
 | `until` | `inline  ((_))  -> until  verbatim` | `((2026-12-24 Christmas))` | "Christmas in 3 days", then "today", counting while the page is open |
-| `poll` | ``block  ``` poll ... ```  -> poll  verbatim`` | a question, then options like `- Tea (3)`, or with tally marks | bars of votes; a click adds a vote to that line of the text |
+| `poll` | ``block  ``` poll ... ```  -> poll  verbatim`` | a question, then options like `- Tea (3)`, or with tally marks | bars of votes; a click casts the reader's one vote on that line of the text (another option moves it, the same again takes it back) |
 | `heatmap` | ``block  ``` heatmap ... ```  -> heatmap  verbatim`` | `2026-09-14 3` per line, or dates alone | a calendar of weeks, darker for busier days |
 
 The poll shows how a plugin writes back: it reads the document with `ctx.edits.read`, finds its

@@ -19,22 +19,23 @@ palette
 # ---- Any line: a task. The rules after it win when a line starts with (A), (B), (C) or x -
 # Every task shares one look, and every line joins one list. A priority or a done task
 # sets --tone and --mark, and the class draws them as a round badge on the left.
-class todo-list  { margin: 0 0 1.6em; border: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-radius: 12px; overflow: hidden; font: 0.95em/1.5 var(--doc-font-ui) }
-class todo-line  { position: relative; padding: 0.6em 0.9em 0.6em 3em; border-bottom: 1px solid color-mix(in srgb, currentColor 8%, transparent) }
-class todo-line::before  { content: var(--mark, ""); position: absolute; left: 0.85em; top: 0.62em; display: grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: color-mix(in srgb, var(--tone, transparent) 18%, transparent); color: var(--tone, currentColor); font: 700 0.8em/1 var(--doc-font-ui) }
+class todo-list  { below 1.6em  border  round 12px  clip  font ui  size 0.95em  line-height 1.5 }
+class todo-line  { pad 0.6em 0.9em 0.6em 3em  line below ink 8%; position: relative }
+# `text var(--mark, "")` shows the mark; placing the badge is CSS, after the words.
+class todo-line::before  { width 1.45em  height 1.45em  circle  tint var(--tone, transparent) 18%  var(--tone, currentColor)  centre  font ui  bold  size 0.8em  line-height 1.45em  text var(--mark, ""); position: absolute; left: 0.85em; top: 0.62em }
 line   _             -> div.todo-line        group div.todo-list  as td-task
-line   (A) _         -> div.todo-line.a      group div.todo-list  { --tone: var(--urgent); --mark: "A"; font-weight: 600 }  as td-a
+line   (A) _         -> div.todo-line.a      group div.todo-list  { semibold; --tone: var(--urgent); --mark: "A" }  as td-a
 line   (B) _         -> div.todo-line.b      group div.todo-list  { --tone: var(--soon); --mark: "B" }  as td-b
 line   (C) _         -> div.todo-line.c      group div.todo-list  { --tone: var(--later); --mark: "C" }  as td-c
-line   x _           -> div.todo-line.done   group div.todo-list  { --tone: var(--done); --mark: "✓"; text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent) }  as td-done
-class done  { color: color-mix(in srgb, currentColor 55%, transparent) }
+line   x _           -> div.todo-line.done   group div.todo-list  { strike; --tone: var(--done); --mark: "✓"; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent) }  as td-done
+class done  { ink 55% }
 
 # ---- +Project, @context and due:date inside a task: coloured chips ---------------------
 # Tags end at a space, so write them before the end of the line (or add a trailing space).
-class td-chip  { padding: 0.1em 0.25em 0.1em 0.5em; margin-right: 0.15em; border-radius: 999px; font-size: 0.85em; font-weight: 500 }
-inline +_\           -> span.td-chip.project  keep { background: color-mix(in srgb, var(--project) 13%, transparent); color: var(--project) }  as td-project
-inline @_\           -> span.td-chip.context  keep { background: color-mix(in srgb, var(--context) 13%, transparent); color: var(--context) }  as td-context
-inline due:_\        -> span.td-chip.due      keep { border: 1px solid color-mix(in srgb, var(--urgent) 45%, transparent); color: var(--urgent); font-variant-numeric: tabular-nums }  as td-due
+class td-chip  { pill  pad 0.1em 0.25em 0.1em 0.5em  small  medium  margin right 0.15em }
+inline +_\           -> span.td-chip.project  keep { project  tint project 13% }  as td-project
+inline @_\           -> span.td-chip.context  keep { context  tint context 13% }  as td-context
+inline due:_\        -> span.td-chip.due      keep { urgent  border urgent 45%  tabular }  as td-due
 ~~~
 (A) Call the plumber about the dripping tap +House @phone due:2026-09-12 before five
 (A) Pay the council tax +Admin @laptop due:2026-09-15 by Monday

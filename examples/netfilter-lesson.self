@@ -25,11 +25,12 @@ block  ``` flow ... ```  -> flow  verbatim
 block  ``` flashcards ... ```  -> flashcards  verbatim
 
 # ---- "course …" above the title, "lead …" under it ---------------------------------------
-line   course _  -> div.course  { font: 700 0.74em/1 var(--doc-font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--lesson); margin-bottom: -2.6em }  as nf-course
-line   lead _    -> p.lead      { font-size: 1.15em; line-height: 1.5; opacity: 0.8; max-width: 46em; margin-top: -0.3em }  as nf-lead
+line   course _  -> div.course  { label lesson  spaced 0.16em  line-height 1  below -2.6em }  as nf-course
+line   lead _    -> p.lead      { large  line-height 1.5  muted  max-width 46em  above -0.3em }  as nf-lead
 
 # ---- "=> text": a takeaway, the one thing to remember from a section -------------------
-line   => _  -> p.takeaway  { border-left: 3px solid var(--lesson); padding: 0.6em 1em; border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--lesson) 9%, transparent) }  as nf-takeaway
+# Rounded on the right only: the corners go top-left, top-right, bottom-right, bottom-left.
+line   => _  -> p.takeaway  { line left 3px lesson  tint lesson 9%  pad 0.6em 1em  round 0 8px 8px 0 }  as nf-takeaway
 ~~~
 course Linux networking · Lesson 3 of 6
 # How Linux moves a packet

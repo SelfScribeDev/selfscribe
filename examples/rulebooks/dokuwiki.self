@@ -13,11 +13,10 @@ set slot $
 # ---- Colours, each with its shade for dark pages -------------------------------------
 palette
   note  #e67700  dark #ffc078
-  rule  color-mix(in srgb, currentColor 16%, transparent)
 
 # ---- ====== Title ======: six = signs is the biggest heading, three the smallest ---------
 line   ====== $ ======     -> h1           fold 1
-line   ===== $ =====       -> h2           fold 2  { padding-bottom: 0.2em; border-bottom: 1px solid var(--rule) }  as dw-h2
+line   ===== $ =====       -> h2           fold 2  { pad 0 0 0.2em  line below }  as dw-h2
 line   ==== $ ====         -> h3           fold 3
 line   === $ ===           -> h4           fold 4
 
@@ -38,7 +37,7 @@ line   * $                 -> li           group ul
 line   - $                 -> li           group ol
 
 # ---- Tables: ^ between header cells, | between cells; each line is a row --------------
-class dw-table  { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
+class dw-table  { width 100%  tabular; border-collapse: collapse }
 line   ^ $ ^               -> tr           group table.dw-table  split "^" th
 line   | $ |               -> tr           group table.dw-table  split "|" td
 
@@ -46,9 +45,11 @@ line   | $ |               -> tr           group table.dw-table  split "|" td
 line   > $                 -> p            group blockquote
 line   ----                -> hr
 block  <code> ... </code>  -> pre          verbatim
-block  <note> ... </note>  -> aside.dw-note  { position: relative; margin: 1.1em 0; padding: 0.8em 1.1em 0.8em 3.4em; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--note) 40%, transparent); background: color-mix(in srgb, var(--note) 10%, transparent) }  as dw-note
-class dw-note::before  { content: "!"; position: absolute; left: 1em; top: 0.85em; display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--note); color: var(--on-note); font: 800 0.9em/1 var(--doc-font-ui) }
-class dw-note > p:last-child  { margin-bottom: 0 }
+block  <note> ... </note>  -> aside.dw-note  { tint note 10%  border note 40%  round 10px  pad 0.8em 1.1em 0.8em 3.4em  margin 1.1em 0; position: relative }  as dw-note
+# The round mark: a "!" centred in a disc, placed in the box's left padding with CSS after
+# the words. Its line height is the disc's height, so the mark sits in the middle.
+class dw-note::before  { text "!"  on note  circle  width 1.6em  height 1.6em  centre  font ui  heavy  size 0.9em  line-height 1.6em; position: absolute; left: 1em; top: 0.85em }
+class dw-note > p:last-child  { below 0 }
 ~~~
 ====== Laser cutter ======
 

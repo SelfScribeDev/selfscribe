@@ -18,36 +18,36 @@ palette
   ink     #1b1f24  dark #e6e8eb
   quiet   #5b6470  dark #a3adb8
   flash   #b3261e  dark #ff8a80
-  rule    color-mix(in srgb, var(--ink) 25%, transparent)
-  wash    color-mix(in srgb, var(--flash) 6%, transparent)
 
 # ---- A class: small capitals, shared by the strip, the section labels and the bylines -----
-class  smallcaps  { font-family: var(--doc-font-ui); font-variant: small-caps; letter-spacing: 0.07em }
+class  smallcaps  { font ui  small-caps  spaced 0.07em }
 
 # ---- "edition a | b | c": the strip under the masthead, cut at each bar, across both columns
-line   edition _      -> div.edition.smallcaps  split "|" span  { column-span: all; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2em 1.5em; margin: -0.3em 0 1.3em; padding: 0 0 0.45em; border-bottom: 3px solid var(--ink); font-size: 0.86em; color: var(--quiet) }  as edition
+# Running across both columns is CSS, after the words.
+line   edition _      -> div.edition.smallcaps  split "|" span  { row  spread  gap 0.2em 1.5em  margin -0.3em 0 1.3em  pad 0 0 0.45em  line below 3px ink  small  quiet; column-span: all }  as edition
 
 # ---- "+++ lead … +++": the lead story's headline and standfirst, across both columns ------
 # The block's own size makes everything in it larger; the two classes set the parts back.
-block  +++ lead ... +++   -> header.lead    { column-span: all; margin: 0 0 0.5em; font-size: 1.7em }  as lead
-class  lead h2  { margin: 0 0 0.3em; font-weight: 800; text-wrap: balance }
-class  lead p   { margin: 0; max-width: 42em; font-size: 0.6em; font-style: italic; line-height: 1.45; text-align: start; color: var(--quiet) }
+block  +++ lead ... +++   -> header.lead    { margin 0 0 0.5em  size 1.7em; column-span: all }  as lead
+class  lead h2  { margin 0 0 0.3em  heavy  balanced }
+class  lead p   { margin 0  max-width 42em  size 0.6em  italic  line-height 1.45  left  quiet }
 
 # ---- "== Town ==": a section label; "by …": a byline --------------------------------------
-line   == _ ==        -> div.kicker.smallcaps   { break-after: avoid; margin: 1.4em 0 0.35em; padding-bottom: 0.2em; border-bottom: 1px solid var(--rule); font-size: 0.8em; font-weight: 700; color: var(--flash) }  as kicker
-line   by _           -> div.byline.smallcaps   { margin: 0.1em 0 0.7em; font-size: 0.8em; color: var(--quiet) }  as byline
+# The thin rules are the ink colour faded to a quarter: ink 25%.
+line   == _ ==        -> div.kicker.smallcaps   { margin 1.4em 0 0.35em  pad 0 0 0.2em  line below ink 25%  size 0.8em  bold  flash; break-after: avoid }  as kicker
+line   by _           -> div.byline.smallcaps   { margin 0.1em 0 0.7em  size 0.8em  quiet }  as byline
 
 # ---- ">> …": a pull quote between two rules -----------------------------------------------
-line   >> _           -> div.pull               { margin: 0.9em 0; padding: 0.55em 0.2em; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); font: italic 1.32em/1.3 var(--doc-font-heading); text-align: center }  as pull
+line   >> _           -> div.pull               { margin 0.9em 0  pad 0.55em 0.2em  line above 2px ink  line below ink 25%  font heading  italic  size 1.32em  line-height 1.3  centre }  as pull
 
 # ---- "::: briefs … :::": a ruled box of short items -----------------------------------------
-block  ::: briefs ... :::  -> aside.briefs      { break-inside: avoid; margin: 1.4em 0 0.6em; padding: 0.7em 0.9em 0.2em; border-top: 3px solid var(--ink); background: var(--wash); text-align: start }  as briefs
+block  ::: briefs ... :::  -> aside.briefs      { keep-together  margin 1.4em 0 0.6em  pad 0.7em 0.9em 0.2em  line above 3px ink  tint flash 6%  left }  as briefs
 
 # ---- "::: notes … :::": notes under the page, across both columns, set flush left ----------
-block  ::: notes ... :::   -> section.notes     { column-span: all; margin-top: 2.4em; padding-top: 1em; border-top: 3px double var(--ink); text-align: start }  as notes
+block  ::: notes ... :::   -> section.notes     { above 2.4em  pad 1em 0 0  line above 3px double ink  left; column-span: all }  as notes
 
 # ---- A word rule: these words are red wherever they are written -------------------------------
-word   STOP PRESS:    -> strong.flash           { color: var(--flash); letter-spacing: 0.06em }  as flash
+word   STOP PRESS:    -> strong.flash           { flash  spaced 0.06em }  as flash
 ~~~
 # The Ashcombe Herald
 

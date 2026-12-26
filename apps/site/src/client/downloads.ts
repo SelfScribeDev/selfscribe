@@ -1,5 +1,6 @@
 // The download page: the latest release's files, found through GitHub's API, in their cards,
-// with the reader's own system first. Without a release (or offline) the links go to the
+// with the reader's own system first. A file the latest release lacks comes from the newest
+// release that has it, and says which. Without a release (or offline) the links go to the
 // releases page, which the build already wrote.
 
 interface Asset {
@@ -63,21 +64,21 @@ export async function setupDownloads(): Promise<void> {
     card.prepend(badge);
   }
   const status = box.querySelector<HTMLElement>('[data-dl-status]');
+  let none = false;
   try {
-    const res = await fetch(`https://api.github.com/repos/${box.dataset['repo'] ?? ''}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });
-    if (!res.ok) throw new Error(String(res.status));
-    const rel = (await res.json()) as Release;
+    const ask = async <T>(path: string): Promise<T> => {
+      const res = await fetch(`https://api.github.com/repos/${box.dataset['repo'] ?? ''}/${path}`, { headers: { Accept: 'application/vnd.github+json' } });
+      none = res.status === 404;
+      if (!res.ok) throw new Error(String(res.status));
+      return (await res.json()) as T;
+    };
+    const rel = await ask<Release>('releases/latest');
+    const lacking: [HTMLElement, RegExp | undefined][] = [];
     for (const li of Array.from(box.querySelectorAll<HTMLElement>('li[data-kind]'))) {
       const re = KINDS.find(([k]) => k === li.dataset['kind'])?.[1];
       const asset = re ? rel.assets.find((a) => re.test(a.name)) : undefined;
-      if (!asset) {
-        li.classList.add('dl-missing');
-        continue;
-      }
-      const a = li.querySelector('a');
-      if (a) a.href = asset.browser_download_url;
-      const s = li.querySelector('.dl-size');
-      if (s) s.textContent = size(asset.size);
+      if (asset) fill(li, asset);
+      else lacking.push([li, re]);
     }
     // One big button for the reader's system, with the version and size beside it.
     const primary = PRIMARY[mine];
@@ -104,7 +105,25 @@ export async function setupDownloads(): Promise<void> {
       link.textContent = 'What changed';
       status.append(strong, `${when ? `, released ${when}` : ''}. `, link);
     }
+    if (lacking.length > 0) {
+      const all = await ask<(Release & { draft: boolean; prerelease: boolean })[]>('releases?per_page=10').catch(() => []);
+      const out = all.filter((r) => !r.draft && !r.prerelease);
+      for (const [li, re] of lacking) {
+        const from = re ? out.find((r) => r.assets.some((a) => re.test(a.name))) : undefined;
+        const asset = re ? from?.assets.find((a) => re.test(a.name)) : undefined;
+        if (from && asset) fill(li, asset, from.tag_name);
+        else li.hidden = true;
+      }
+    }
   } catch {
-    if (status) status.textContent = 'No release is out yet: the links lead to the releases page. Selfscribe already works in the browser.';
+    if (status) status.textContent = `${none ? 'No release is out yet' : 'The latest version could not be looked up'}: the links lead to the releases page. Selfscribe already works in the browser.`;
   }
+}
+
+/** One link: its file, its size, and the version when it is not the latest. */
+function fill(li: HTMLElement, asset: Asset, version = ''): void {
+  const a = li.querySelector('a');
+  if (a) a.href = asset.browser_download_url;
+  const s = li.querySelector('.dl-size');
+  if (s) s.textContent = `${version ? `${version} · ` : ''}${size(asset.size)}`;
 }

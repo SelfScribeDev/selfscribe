@@ -15,42 +15,44 @@ palette
   warm   #c2410c  dark #ff8a4c
   timer  #0c7c7b  dark #3cc7c6
   honey  #f59f00
-  line   color-mix(in srgb, currentColor 10%, transparent)
 
 # ---- The card, with ingredients and method side by side ------------------------------------
 # Blocks inside blocks need different fences (+++, ::::, :::), so each closing line is clear.
-block  +++ card ... +++       -> article.card    { max-width: 46em; margin: 0.5em auto; padding: 2.1em 2.3em 1.5em; border-radius: 18px; border: 1px solid var(--line); background: color-mix(in srgb, var(--warm) 3%, transparent); box-shadow: 0 14px 34px -20px color-mix(in srgb, var(--warm) 55%, transparent); overflow: hidden }  as rc-card
-# A band across the top of the card, in the two warm colours.
-class  card::before  { content: ""; display: block; height: 7px; margin: -2.1em -2.3em 1.9em; background: linear-gradient(90deg, var(--warm), var(--honey)) }
-block  :::: columns ... ::::  -> div.columns     { display: flex; flex-wrap: wrap; gap: 1.4em 2.2em; margin-top: 1.6em; padding-top: 1.5em; border-top: 1px solid var(--line) }  as rc-columns
-block  ::: side ... :::       -> div.side        { flex: 1 1 13em; font-size: 0.92em }  as rc-side
-block  ::: main ... :::       -> div.main        { flex: 2.3 1 19em }  as rc-main
+# Styles are words: `card warm` is a card tinted warm, `middle` puts it in the middle.
+block  +++ card ... +++       -> article.card    { card warm  max-width 46em  middle  pad 2.1em 2.3em 1.5em  round 18px  shadow warm  clip }  as rc-card
+# A band across the top of the card: a gradient from warm to honey.
+class  card::before  { text ""  block  height 7px  margin -2.1em -2.3em 1.9em  on warm to honey }
+block  :::: columns ... ::::  -> div.columns     { row  align top  gap 1.4em 2.2em  above 1.6em  pad 1.5em 0 0  line above }  as rc-columns
+# grow shares the row out; the width is where a column wraps under the other.
+block  ::: side ... :::       -> div.side        { grow  width 13em  size 0.92em }  as rc-side
+block  ::: main ... :::       -> div.main        { grow 2.3  width 19em }  as rc-main
 
 # ---- The header: "kicker …", "= Dish", "> a line about it", "facts a | b | c" --------------
-line   kicker _       -> div.kicker     { font: 700 0.72em/1 var(--doc-font-ui); letter-spacing: 0.18em; text-transform: uppercase; color: var(--warm) }  as rc-kicker
-line   = _            -> div.dish       { margin: 0.3em 0 0.35em; font: 600 2.5em/1.05 var(--doc-font, Georgia, serif); letter-spacing: -0.02em }  as rc-dish
-line   > _            -> div.blurb      { max-width: 34em; font-style: italic; line-height: 1.5; opacity: 0.78 }  as rc-blurb
+line   kicker _       -> div.kicker     { label warm  spaced 0.18em }  as rc-kicker
+line   = _            -> div.dish       { size 2.5em  semibold  tight  line-height 1.05  margin 0.3em 0 0.35em }  as rc-dish
+line   > _            -> div.blurb      { italic  muted  max-width 34em  line-height 1.5 }  as rc-blurb
 # split cuts the facts line at each bar, and the class styles each piece as a pill.
-line   facts _        -> div.facts      split "|" span.rc-fact  { display: flex; flex-wrap: wrap; gap: 0.5em; margin-top: 1.3em }  as rc-facts
-class  rc-fact  { padding: 0.55em 0.95em; border-radius: 999px; background: color-mix(in srgb, var(--warm) 11%, transparent); font: 600 0.78em/1 var(--doc-font-ui) }
+line   facts _        -> div.facts      split "|" span.rc-fact  { row  above 1.3em }  as rc-facts
+class  rc-fact  { pill  tint warm 11%  pad 0.55em 0.95em  font ui  semibold  size 0.78em }
 
 # ---- Labels and ingredients ---------------------------------------------------------------
-line   ## _           -> div.label      { margin: 0 0 0.8em; font: 700 0.72em/1 var(--doc-font-ui); letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.6 }  as rc-label
+line   ## _           -> div.label      { label  spaced 0.16em  faint  below 0.8em }  as rc-label
 # "- [120 g] butter": a ruled line, with the amount in square brackets set in colour.
-line   - _            -> div.ingredient { display: grid; grid-template-columns: 4.2em 1fr; align-items: baseline; padding: 0.45em 0; border-bottom: 1px solid var(--line) }  as rc-ingredient
-inline [_]            -> b.qty          { font: 600 0.88em var(--doc-font-ui); color: var(--warm) }  as rc-qty
+line   - _            -> div.ingredient { grid 4.2em 1fr  gap 0  align baseline  pad 0.45em 0  line below }  as rc-ingredient
+inline [_]            -> b.qty          { warm  font ui  semibold  size 0.88em }  as rc-qty
 
 # ---- "1. Melt …": a numbered step, its number drawn in a disc ------------------------------
 # _# matches the number, and group gathers the steps in one list that counts them.
-line   _#. _          -> li.rc-step     group ol.rc-steps  { position: relative; padding: 0.1em 0 0.75em 2.5em }  as rc-step
-class  rc-steps  { margin: 0; padding: 0; list-style: none; counter-reset: step }
-class  rc-step::before  { counter-increment: step; content: counter(step); position: absolute; left: 0; top: 0.1em; width: 1.75em; height: 1.75em; border-radius: 50%; background: var(--warm); color: var(--on-warm); font: 700 0.8em/1.75em var(--doc-font-ui); text-align: center }
-# "[[5 min]]" in a step: a timer pill.
-inline [[_]]          -> span.timer     { padding: 0.25em 0.6em; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--timer) 50%, transparent); color: var(--timer); font: 600 0.78em/1 var(--doc-font-ui); white-space: nowrap }  as rc-timer
+line   _#. _          -> li.rc-step     group ol.rc-steps  { pad 0.1em 0 0.75em 2.5em; position: relative }  as rc-step
+class  rc-steps  { margin 0  no-bullets; counter-reset: step }
+# The disc shows the step's count. Counting and placing it are CSS, after the words.
+class  rc-step::before  { text counter(step)  circle  on warm  width 1.75em  height 1.75em  centre  font ui  bold  size 0.8em  line-height 1.75em; counter-increment: step; position: absolute; left: 0; top: 0.1em }
+# "[[5 min]]" in a step: a timer pill with a faded outline.
+inline [[_]]          -> span.timer     { timer  pill  border timer 50%  pad 0.25em 0.6em  font ui  semibold  size 0.78em  nowrap }  as rc-timer
 
 # ---- "::: tip … :::" with "Tip:" at its start: the cook's tip ------------------------------
-block  ::: tip ... :::        -> aside.tip       { margin-top: 1.1em; padding: 0.9em 1.1em 0.1em; border-radius: 12px; background: color-mix(in srgb, var(--honey) 13%, transparent) }  as rc-tip
-word   Tip:           -> strong.tip-head { color: var(--warm) }  as rc-tip-head
+block  ::: tip ... :::        -> aside.tip       { tint honey 13%  round 12px  pad 0.9em 1.1em 0.1em  above 1.1em }  as rc-tip
+word   Tip:           -> strong.tip-head { warm }  as rc-tip-head
 ~~~
 +++ card
 kicker Autumn baking · Serves 8

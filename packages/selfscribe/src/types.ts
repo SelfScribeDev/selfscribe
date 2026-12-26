@@ -134,7 +134,8 @@ export interface Rule {
     /** `url`: a word rule's slots take a whole URL (D141). */
     url: boolean;
   };
-  style: { class: string; decls: string[] } | null;
+  /** `decls` is the CSS (style words expanded); `written` is the block as written (D275). */
+  style: { class: string; decls: string[]; written?: string[] } | null;
   name: string | null;
   scope: string | null;
   origin: Origin;
@@ -168,7 +169,10 @@ export interface ClassStyle {
   name: string;
   /** What follows `.NAME` in the selector (`::after`, ` h3`, ` > p`); absent for the class itself. */
   selector?: string;
+  /** The CSS, style words expanded (D275). */
   style: string[];
+  /** The block as written: style words and declarations. */
+  written?: string[];
   origin: Origin;
 }
 

@@ -28,7 +28,7 @@ them. The [guide](./guide-faq.html#the-web-app-and-the-desktop-app) has the full
 - **Linux**: the `.AppImage` runs anywhere and updates itself. The `.deb` and `.rpm` are for
   your package manager.
 - **Android**: take the `.apk` and install it by hand for now.[^2]
-- **In the browser**: open [selfscriber.app](https://selfscriber.app), with nothing to install.
+- **In the browser**: open [app.selfscribe.dev](https://app.selfscribe.dev), with nothing to install.
   It works offline once opened, and you can install it as an app from the browser's menu.
 
 ## How updates arrive

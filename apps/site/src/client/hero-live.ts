@@ -3,7 +3,8 @@
 // into it. Loaded on the first click, or when the page is idle and a tour starts by itself.
 
 import type { EditorView } from '@codemirror/view';
-import { hydrate } from 'selfscribe/client';
+import { hydrate, type EditHost } from 'selfscribe/client';
+import { applyChanges, difference } from './source-change.ts';
 import { toggleTask } from 'selfscribe/tutorials';
 import { createEditor } from './editor.ts';
 import { parseExample } from './engine.ts';
@@ -39,6 +40,31 @@ function taskBoxes(root: ParentNode): HTMLInputElement[] {
   return Array.from(root.querySelectorAll<HTMLInputElement>('input[type=checkbox]')).filter((b) => !b.closest('[data-self-plugin], .selfp'));
 }
 
+/**
+ * What a panel's plugins write through: a change (a board's card saved, a cell edited, a vote)
+ * goes into the panel's text, as in the app, and the page follows from the text.
+ */
+function editsOf(panel: HTMLElement): EditHost {
+  return {
+    read: (_element, file) => Promise.resolve(file === null ? (views.get(panel)?.state.doc.toString() ?? null) : null),
+    propose: (_element, request) => {
+      const v = views.get(panel);
+      if (!v || request.file !== null) return Promise.resolve(false);
+      const text = v.state.doc.toString();
+      const next = applyChanges(text, request);
+      if (next === null) return Promise.resolve(false);
+      v.dispatch({ changes: difference(text, next), userEvent: 'input.plugin' });
+      return Promise.resolve(true);
+    },
+  };
+}
+
+/** For a page drawn before its text was editable: makes it editable, then takes the change. */
+export function liveEdits(panel: HTMLElement): EditHost {
+  makeLive(panel);
+  return editsOf(panel);
+}
+
 /** Makes a panel's text editable (once); returns its editor. */
 export function makeLive(panel: HTMLElement): EditorView | null {
   const had = views.get(panel);
@@ -64,6 +90,7 @@ export function makeLive(panel: HTMLElement): EditorView | null {
     if (!v || next === null) return;
     v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: next }, userEvent: 'input.tick' });
   });
+  const edits = editsOf(panel);
   src.replaceChildren();
   src.classList.add('is-live');
   let drawn = 0;
@@ -94,7 +121,7 @@ export function makeLive(panel: HTMLElement): EditorView | null {
     const done = (): void => {
       if (n === drawn) content.style.minHeight = '';
     };
-    if (root) void hydrate(root, { only: [...HERO_PLUGINS], onError: () => undefined }).then(done, done);
+    if (root) void hydrate(root, { only: [...HERO_PLUGINS], onError: () => undefined, edits }).then(done, done);
     else done();
   }
   views.set(panel, view);

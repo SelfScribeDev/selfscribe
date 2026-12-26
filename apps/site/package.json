@@ -22,6 +22,7 @@
     "mermaid": "^12.0.0",
     "selfscribe": "workspace:*",
     "selfscribe-cm6": "workspace:*",
+    "selfscribe-font": "workspace:*",
     "selfscribe-plugins": "workspace:*"
   },
   "devDependencies": {

@@ -20,6 +20,10 @@
       "types": "./dist/release.d.ts",
       "default": "./dist/release.js"
     },
+    "./pattern": {
+      "types": "./dist/pattern.d.ts",
+      "default": "./dist/pattern.js"
+    },
     "./dictionary": {
       "types": "./dist/dictionary.d.ts",
       "default": "./dist/dictionary.js"

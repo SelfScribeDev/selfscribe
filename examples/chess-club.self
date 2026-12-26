@@ -15,7 +15,7 @@ palette
   club  #7a4a1e  dark #e0b27a
 
 # ---- "~ Northgate Chess Club · December 2026": the bulletin's line above the title -----
-line   ~ _                 -> div.masthead  { font: 700 0.72em/1 var(--doc-font-ui); letter-spacing: 0.2em; text-transform: uppercase; color: var(--club); padding-bottom: 0.9em; margin-bottom: -1.2em; border-bottom: 2px solid var(--club) }  as cc-masthead
+line   ~ _                 -> div.masthead  { label club  spaced 0.2em  line-height 1  pad 0 0 0.9em  line below 2px club  below -1.2em }  as cc-masthead
 
 # ---- Chess: a ```pgn block is a game to step through, a ```chess block one position --------
 # Both go to the chess plugin. `verbatim` hands it the text exactly as typed.

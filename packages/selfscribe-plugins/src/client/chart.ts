@@ -10,7 +10,10 @@ import type { ClientPlugin } from "selfscribe/client";
 import { errorCard, h, prepare, s, sourceOf } from "./dom.js";
 import { parseChart, type ChartData, type ChartKind, type ChartSpec } from "./chart-parse.js";
 
+/** The width a chart is drawn at where the page does not say (a copy to keep, a page not laid out yet). */
 const W = 640;
+/** Screen pixels a unit of the drawing takes: its 11px labels read as the page's small text. */
+const SCALE = 1.1;
 const COLORS = 8;
 let chartCount = 0;
 
@@ -87,6 +90,8 @@ const color = (i: number) => `selfp-s${(i % COLORS) + 1}`;
 // ------------------------------------------------------------------ rendering
 
 interface Ctx {
+  /** The drawing's width in its own units. */
+  w: number;
   doc: Document;
   spec: ChartSpec;
   data: ChartData;
@@ -237,17 +242,20 @@ function yTickWidth(ctx: Ctx, t: Ticks): number {
   return Math.max(...t.ticks.map((v) => textWidth(ctx.fmt(v)))) + 14;
 }
 
+/** A chart's height when its text names none: lower on a phone, a little higher across a wide page. */
+const tall = (ctx: Ctx, usual: number): number => Math.round(usual * Math.min(1.12, Math.max(0.72, 0.6 + (0.4 * ctx.w) / W)));
+
 function renderBars(ctx: Ctx): SVGElement {
   const { doc, spec, data } = ctx;
   const n = data.categories.length;
-  const height = spec.height ?? 340;
+  const height = spec.height ?? tall(ctx, 340);
   const t = yScale(ctx, true, 5);
   const yw = yTickWidth(ctx, t);
   const left = yw + (spec.yLabel ? 22 : 4);
-  const band0 = (W - left - 12) / Math.max(1, n);
+  const band0 = (ctx.w - left - 12) / Math.max(1, n);
   const labels = categoryLabelsHeight(ctx, band0);
-  const box: Box = { left, right: W - 12, top: 14, bottom: height - 30 - labels.extra - (spec.xLabel ? 20 : 0) };
-  const svg = (ctx.svg = svgRoot(doc, W, height, ariaLabel(spec, data)));
+  const box: Box = { left, right: ctx.w - 12, top: 14, bottom: height - 30 - labels.extra - (spec.xLabel ? 20 : 0) };
+  const svg = (ctx.svg = svgRoot(doc, ctx.w, height, ariaLabel(spec, data)));
   const y = valueAxisY(ctx, t, box);
   const band = (box.right - box.left) / Math.max(1, n);
   const groupW = band * (spec.stacked || data.series.length === 1 ? 0.62 : 0.78);
@@ -332,11 +340,11 @@ function renderHBars(ctx: Ctx): SVGElement {
   const n = data.categories.length;
   const perRow = spec.stacked || data.series.length === 1 ? 30 : 16 * data.series.length + 12;
   const plotH = spec.height ? spec.height - 48 : Math.max(120, n * perRow);
-  const t = yScale(ctx, true, 5);
+  const t = yScale(ctx, true, ctx.w < 420 ? 3 : 5);
   const labelW = Math.min(160, Math.max(...data.categories.map((c) => textWidth(truncate(c, 24)))) + 14);
-  const box: Box = { left: labelW + 6, right: W - 24, top: 8, bottom: 8 + plotH };
+  const box: Box = { left: labelW + 6, right: ctx.w - 24, top: 8, bottom: 8 + plotH };
   const height = box.bottom + 30 + (spec.xLabel ? 20 : 0);
-  const svg = (ctx.svg = svgRoot(doc, W, height, ariaLabel(spec, data)));
+  const svg = (ctx.svg = svgRoot(doc, ctx.w, height, ariaLabel(spec, data)));
   const x = valueAxisX(ctx, t, box);
   const band = plotH / Math.max(1, n);
   const groupH = band * (spec.stacked || data.series.length === 1 ? 0.64 : 0.8);
@@ -400,14 +408,14 @@ function renderHBars(ctx: Ctx): SVGElement {
 function renderLines(ctx: Ctx, area: boolean): SVGElement {
   const { doc, spec, data } = ctx;
   const n = data.categories.length;
-  const height = spec.height ?? 320;
+  const height = spec.height ?? tall(ctx, 320);
   const t = yScale(ctx, area, 5);
   const yw = yTickWidth(ctx, t);
   const left = yw + (spec.yLabel ? 22 : 4);
-  const band0 = (W - left - 20) / Math.max(1, n - 1);
+  const band0 = (ctx.w - left - 20) / Math.max(1, n - 1);
   const labels = categoryLabelsHeight(ctx, band0);
-  const box: Box = { left, right: W - 20, top: 14, bottom: height - 30 - labels.extra - (spec.xLabel ? 20 : 0) };
-  const svg = (ctx.svg = svgRoot(doc, W, height, ariaLabel(spec, data)));
+  const box: Box = { left, right: ctx.w - 20, top: 14, bottom: height - 30 - labels.extra - (spec.xLabel ? 20 : 0) };
+  const svg = (ctx.svg = svgRoot(doc, ctx.w, height, ariaLabel(spec, data)));
   const y = valueAxisY(ctx, t, box);
   const step = n > 1 ? (box.right - box.left) / (n - 1) : 0;
   const px = (i: number) => (n > 1 ? box.left + step * i : (box.left + box.right) / 2);
@@ -504,13 +512,13 @@ function renderLines(ctx: Ctx, area: boolean): SVGElement {
 
 function renderScatter(ctx: Ctx): SVGElement {
   const { doc, spec, data } = ctx;
-  const height = spec.height ?? 340;
+  const height = spec.height ?? tall(ctx, 340);
   const t = yScale(ctx, false, 5);
-  const xt = niceTicks(Math.min(...data.xs), Math.max(...data.xs), 6, data.xs.every(Number.isInteger));
+  const xt = niceTicks(Math.min(...data.xs), Math.max(...data.xs), ctx.w < 420 ? 3 : 6, data.xs.every(Number.isInteger));
   const yw = yTickWidth(ctx, t);
   const left = yw + (spec.yLabel ? 22 : 4);
-  const box: Box = { left, right: W - 16, top: 14, bottom: height - 30 - (spec.xLabel ? 20 : 0) };
-  const svg = (ctx.svg = svgRoot(doc, W, height, ariaLabel(spec, data)));
+  const box: Box = { left, right: ctx.w - 16, top: 14, bottom: height - 30 - (spec.xLabel ? 20 : 0) };
+  const svg = (ctx.svg = svgRoot(doc, ctx.w, height, ariaLabel(spec, data)));
   const y = valueAxisY(ctx, t, box);
   const xfmt = formatter({ prefix: "", unit: "" }, xt.step);
   const x = valueAxisX(ctx, xt, box, xfmt);
@@ -698,6 +706,7 @@ export function drawChart(doc: Document, spec: ChartSpec, data: ChartData, palet
     spec,
     data,
     svg: s(doc, "svg"),
+    w: W,
     id: `selfp-chart-${++chartCount}`,
     fmt: formatter(spec, probe.step),
     exact: exactFormatter(spec),
@@ -724,7 +733,7 @@ export function drawChart(doc: Document, spec: ChartSpec, data: ChartData, palet
     figure.appendChild(row);
   } else {
     if (showLegend && multi) figure.appendChild(seriesLegend(doc, data));
-    const svg =
+    const draw = (): SVGElement =>
       spec.kind === "hbar"
         ? renderHBars(ctx)
         : spec.kind === "line" || spec.kind === "area"
@@ -732,12 +741,48 @@ export function drawChart(doc: Document, spec: ChartSpec, data: ChartData, palet
           : spec.kind === "scatter"
             ? renderScatter(ctx)
             : renderBars(ctx);
-    figure.appendChild(h(doc, "div", { class: "selfp-chart-plot" }, svg));
+    const plot = h(doc, "div", { class: "selfp-chart-plot" }, draw());
+    figure.appendChild(plot);
+    plots.set(figure, {
+      plot,
+      at: (w) => {
+        if (Math.abs(w - ctx.w) < 12) return false;
+        ctx.w = w;
+        plot.replaceChildren(draw());
+        // Series hidden from the legend stay hidden.
+        for (const b of Array.from(figure.querySelectorAll('button.selfp-legend-item[aria-pressed="false"]')))
+          for (const el of Array.from(plot.querySelectorAll(`[data-series="${b.getAttribute("data-series") ?? ""}"]`))) el.classList.add("selfp-off");
+        return true;
+      },
+    });
   }
   if (spec.caption) figure.appendChild(h(doc, "div", { class: "selfp-chart-caption" }, spec.caption));
   figure.appendChild(dataTable(doc, spec, data, ctx.exact));
   wireLegend(figure);
   return figure;
+}
+
+/** The charts that can be drawn at another width. */
+const plots = new WeakMap<HTMLElement, { plot: HTMLElement; at: (w: number) => boolean }>();
+
+/**
+ * Keeps a chart as wide as its place on the page, with its labels at one size: a picture made
+ * larger or smaller would take its words with it. `drawn` runs after each new drawing. Call it
+ * once the figure is in its element; a copy to keep (`data-self-static`) stays as drawn.
+ */
+export function fitChart(figure: HTMLElement, drawn?: () => void): () => void {
+  const p = plots.get(figure);
+  if (!p || figure.closest("[data-self-static]")) return () => undefined;
+  const fit = (): void => {
+    const px = p.plot.clientWidth;
+    if (px > 0 && p.at(Math.min(1200, Math.max(260, Math.round(px / SCALE))))) drawn?.();
+  };
+  fit();
+  const RO = (figure.ownerDocument.defaultView as (Window & typeof globalThis) | null)?.ResizeObserver;
+  if (!RO) return () => undefined;
+  const ro = new RO(fit);
+  ro.observe(p.plot);
+  return () => ro.disconnect();
 }
 
 export function createChartClient(settings: { palette?: unknown }): ClientPlugin {
@@ -747,7 +792,9 @@ export function createChartClient(settings: { palette?: unknown }): ClientPlugin
     hydrate(element) {
       const doc = prepare(element, "chart");
       const text = sourceOf(element);
-      element.replaceChildren(renderChart(doc, text, palette));
+      const figure = renderChart(doc, text, palette);
+      element.replaceChildren(figure);
+      return fitChart(figure);
     },
   };
 }

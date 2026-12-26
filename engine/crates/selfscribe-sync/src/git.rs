@@ -509,6 +509,10 @@ mod tests {
     use crate::place::Folder;
     use crate::run::{sync, Options, SyncError, What};
     use std::fs;
+    use std::sync::atomic::{AtomicU32, Ordering};
+
+    /// Each write's time is a little later than the one before (see `Device::put`).
+    static NEXT: AtomicU32 = AtomicU32::new(1);
 
     /// A folder of the test's own, emptied first.
     fn scratch(name: &str) -> PathBuf {
@@ -566,7 +570,12 @@ mod tests {
         fn put(&self, path: &str, text: &str) {
             let at = self.folder.join(path);
             fs::create_dir_all(at.parent().unwrap()).unwrap();
-            fs::write(at, text).unwrap();
+            fs::write(&at, text).unwrap();
+            // A rewrite of the same length within one tick of the file system's clock must not
+            // look like the same file (found on CI, 28 Nov 2026), as in tests/engine.rs.
+            let later = std::time::SystemTime::now()
+                + std::time::Duration::from_millis(u64::from(NEXT.fetch_add(1, Ordering::SeqCst)) * 10);
+            fs::File::options().write(true).open(&at).unwrap().set_modified(later).unwrap();
         }
         fn get(&self, path: &str) -> String {
             fs::read_to_string(self.folder.join(path)).unwrap()

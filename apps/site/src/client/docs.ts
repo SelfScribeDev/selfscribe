@@ -51,7 +51,9 @@ function setupCodeBlocks(): void {
     if (!fig) return;
     if (copy) {
       void (async () => {
-        const text = liveModule ? (await liveModule).currentText(fig) : (fig.querySelector('pre code')?.textContent ?? '');
+        // An example's file is in two parts on the page; the whole file is kept beside it.
+        const whole = fig.classList.contains('ex-file') ? document.querySelector('script.ex-text')?.textContent : null;
+        const text = whole ? (JSON.parse(whole) as string) : liveModule ? (await liveModule).currentText(fig) : (fig.querySelector('pre code')?.textContent ?? '');
         flash(copy, (await copyText(text)) ? 'Copied' : 'Copy failed');
       })();
     } else if (tryIt) {
@@ -104,6 +106,23 @@ function linkify(): void {
   }
 }
 
+/**
+ * Every built page (a card's picture, a demo's page, a guide example) sits in a declarative
+ * shadow root. A browser without them (Firefox before 123, Safari before 16.4) leaves the
+ * `<template shadowrootmode>` inert, and the page empty: attach each one by hand there.
+ */
+function declarativeShadows(): void {
+  if ('shadowRootMode' in HTMLTemplateElement.prototype) return;
+  for (const t of Array.from(document.querySelectorAll<HTMLTemplateElement>('template[shadowrootmode]'))) {
+    const host = t.parentElement;
+    if (!host || host.shadowRoot) continue;
+    const root = host.attachShadow({ mode: t.getAttribute('shadowrootmode') === 'closed' ? 'closed' : 'open' });
+    root.appendChild(t.content);
+    t.remove();
+  }
+}
+
+declarativeShadows();
 setupThemeToggle();
 setupMenu();
 void setupDownloads();

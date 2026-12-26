@@ -19,7 +19,6 @@ palette
   clay   #c2410c  dark #ff8a4c
   tile   #1d4e89  dark #8fb8ea
   paper  #fffaf2  dark #1d1a16
-  line   color-mix(in srgb, currentColor 11%, transparent)
 
 # ---- ":sunny:" anywhere: an emoji by its name ------------------------------------------------
 inline :_:                -> emoji    bound
@@ -31,24 +30,27 @@ block  ``` map ... ```    -> map      verbatim
 block  ``` style ... ```  -> style    verbatim
 
 # ---- The cover: "= Title", "by …" and "route A → B → C" -------------------------------------
-line   = _                -> div.tj-title    { font: 600 2.9em/1.02 var(--doc-font, Georgia, serif); letter-spacing: -0.025em; color: var(--tile) }  as tj-title
-line   by _               -> div.tj-byline   { margin: 0.45em 0 1.6em; font-style: italic; opacity: 0.7 }  as tj-byline
-# split cuts the line at each arrow; each stop is a pill on a line drawn behind them all.
-line   route _            -> div.tj-route    split "→" span.tj-stop  { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5em; margin: 0 0 1.2em; background: linear-gradient(var(--sea), var(--sea)) center / 100% 2px no-repeat; font: 600 0.82em/1 var(--doc-font-ui) }  as tj-route
-class  tj-stop  { padding: 0.55em 1em; border-radius: 999px; border: 2px solid var(--sea); background: var(--paper); color: var(--sea) }
+line   = _                -> div.tj-title    { tile  font body  semibold  size 2.9em  line-height 1.02  tight }  as tj-title
+line   by _               -> div.tj-byline   { italic  muted  margin 0.45em 0 1.6em }  as tj-byline
+# split cuts the line at each arrow; each stop is a pill on a line drawn behind them all
+# (the line is a CSS background, 2px high across the middle).
+line   route _            -> div.tj-route    split "→" span.tj-stop  { row  spread  below 1.2em  font ui  semibold  size 0.82em  line-height 1; background: linear-gradient(var(--sea), var(--sea)) center / 100% 2px no-repeat }  as tj-route
+class  tj-stop  { sea  pill  border 2px sea  background paper  pad 0.55em 1em }
 
 # ---- The days: ":::: days … ::::" sets the cards in a grid; "+++ … +++" is one day ---------
-block  :::: days ... ::::  -> div.tj-days    { display: grid; grid-template-columns: repeat(auto-fill, minmax(22em, 1fr)); align-items: start; gap: 1.2em; margin-top: 1.6em }  as tj-days
-block  +++ ... +++        -> article.tj-day  { padding: 1.2em 1.35em 0.6em; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--sun) 5%, var(--paper)) }  as tj-day
+# As many columns as fit at 22em or more each.
+block  :::: days ... ::::  -> div.tj-days    { grid fit 22em  align top  gap 1.2em  above 1.6em }  as tj-days
+block  +++ ... +++        -> article.tj-day  { tint sun 5%  border  round 16px  pad 1.2em 1.35em 0.6em }  as tj-day
 # ---- Inside a day: "Day 1 · Place", "## A title", "weather a · b", "* a highlight" ------------
-line   Day _              -> div.tj-dayhead  keep { font: 700 0.7em/1 var(--doc-font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--clay); margin-bottom: 0.5em }  as tj-dayhead
-line   ## _               -> div.tj-daytitle { font: 600 1.45em/1.15 var(--doc-font, Georgia, serif); letter-spacing: -0.01em; margin-bottom: 0.65em; color: var(--tile) }  as tj-daytitle
-line   weather _          -> div.tj-chips    split "·" span.tj-chip  { display: flex; flex-wrap: wrap; gap: 0.35em; margin-bottom: 0.9em }  as tj-weather
-class  tj-chip  { padding: 0.42em 0.7em; border-radius: 8px; background: color-mix(in srgb, currentColor 6%, transparent); font: 0.74em/1 var(--doc-font-ui) }
-line   * _                -> div.tj-hl       { margin: 0.35em 0; padding-left: 1.6em; text-indent: -1.6em; font-size: 0.95em }  as tj-highlight
+line   Day _              -> div.tj-dayhead  keep { label clay  spaced 0.16em  below 0.5em }  as tj-dayhead
+line   ## _               -> div.tj-daytitle { tile  font body  semibold  size 1.45em  line-height 1.15  tight  below 0.65em }  as tj-daytitle
+line   weather _          -> div.tj-chips    split "·" span.tj-chip  { row  gap 0.35em  below 0.9em }  as tj-weather
+class  tj-chip  { tint 6%  round 8px  pad 0.42em 0.7em  font ui  tiny  line-height 1 }
+# A hanging indent: the first line starts 1.6em further left than the rest.
+line   * _                -> div.tj-hl       { margin 0.35em 0  size 0.95em  hang 1.6em }  as tj-highlight
 # ---- A line in double quotes: something overheard; "€ …": what the day cost ------------------
-line   " _ "              -> div.tj-quote    { margin: 0.9em 0; padding-left: 0.9em; border-left: 3px solid var(--clay); font-style: italic }  as tj-quote
-line   € _                -> div.tj-spent    keep { margin: 0.8em 0 0.3em; padding-top: 0.6em; border-top: 1px dashed var(--line); font: 600 0.75em/1 var(--doc-font-mono); opacity: 0.65; text-align: right }  as tj-spent
+line   " _ "              -> div.tj-quote    { italic  line left 3px clay  margin 0.9em 0  pad left 0.9em }  as tj-quote
+line   € _                -> div.tj-spent    keep { mono  semibold  tiny  line-height 1  muted  right  margin 0.8em 0 0.3em  pad 0.6em 0 0  line above dashed }  as tj-spent
 ~~~
 = Salt, tiles and trams
 by Ana and Kit · a week by train from Lisbon to Porto · 9–15 May 2026

@@ -51,7 +51,7 @@ describe('rules-block contexts', () => {
     expect(labels('set style ')).toEqual(expect.arrayContaining(['dark', 'wide', 'paper', 'newspaper', 'none']));
     expect(labels('set style dark ')).toEqual(expect.arrayContaining(['wide', 'numbered']));
     expect(labels('set rules ')).toEqual(['show', 'hide']);
-    expect(labels('use ')).toEqual(['markdown', 'data', 'bbcode', 'comments', 'form', 'plain', 'workbook']);
+    expect(labels('use ')).toEqual(['markdown', 'data', 'bbcode', 'comments', 'form', 'plain', 'workbook', 'drawings', 'wording']);
     const targets = labels('line x _ -> ');
     expect(targets).toEqual(expect.arrayContaining(['p', 'h1', 'span', 'hidden', 'text', 'emoji', 'mermaid', 'math', 'csv', 'var', 'include']));
     expect(targets).not.toContain('script');

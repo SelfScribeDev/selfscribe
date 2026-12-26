@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { decorations, init, parse } from 'selfscribe/node';
+import { LENGTH_WORDS } from 'selfscribe/length';
 import { compileRules } from 'selfscribe-cm6/pattern';
 import { compileFont } from '../src/index.js';
 import { Shaper } from './shaper.js';
@@ -55,11 +56,11 @@ interface Kit {
   left: { id: number; why: string }[];
 }
 
-function kit(rules: string[]): Kit {
+function kit(rules: string[], length = false): Kit {
   const head = `~~~ selfscribe\n${rules.map((r, i) => `${r}  { ${colourOf(i)} }`).join('\n')}\n~~~\n`;
   const doc = parse(head);
   expect(doc.diagnostics.filter((d) => d.severity !== 'info')).toEqual([]);
-  const made = compileFont({ rules: compileRules(doc.rules, head), base, family: 'Test', marks: 'shown' });
+  const made = compileFont({ rules: compileRules(doc.rules, head), base, family: 'Test', marks: 'shown', length: length ? LENGTH_WORDS : undefined });
   const colours = new Map(doc.rules.map((r) => [r.id, r.style?.decls[0]?.replace('color: ', '') ?? '']));
   doc.free();
   return { shaper: new Shaper(made.bytes), head, colours, left: made.left };
@@ -141,6 +142,13 @@ describe('the font reads as the engine does', () => {
       for (let i = 0; i < runs; i++) {
         const line = Array.from({ length: 2 + Math.floor(next() * 11) }, () => pieces[Math.floor(next() * pieces.length)]).join('');
         const bad = compare(k, line);
+        if (bad) wrong.push(bad);
+      }
+      // The slider changes nothing until it is moved.
+      const slides = kit(rules, true);
+      for (let i = 0; i < runs / 6; i++) {
+        const line = Array.from({ length: 2 + Math.floor(next() * 11) }, () => pieces[Math.floor(next() * pieces.length)]).join('');
+        const bad = compare(slides, line);
         if (bad) wrong.push(bad);
       }
       if (wrong.length) console.log(`${wrong.length} of ${runs}\n${wrong.sort((a, b) => a.length - b.length).slice(0, 14).join('\n\n')}`);

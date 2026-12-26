@@ -9,6 +9,7 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./play": { "types": "./dist/play.d.ts", "default": "./dist/play.js" },
     "./assets/*": "./assets/*"
   },
   "files": ["dist", "assets"],

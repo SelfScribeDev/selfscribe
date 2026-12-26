@@ -13,6 +13,7 @@
     "./worker": { "types": "./dist/worker.d.ts", "default": "./dist/worker.js" },
     "./inline": { "types": "./dist/inline.d.ts", "default": "./dist/inline.js" },
     "./client": { "types": "./dist/client/index.d.ts", "default": "./dist/client/index.js" },
+    "./length": { "types": "./dist/client/length.d.ts", "default": "./dist/client/length.js" },
     "./morph": { "types": "./dist/client/morph.d.ts", "default": "./dist/client/morph.js" },
     "./paper": { "types": "./dist/client/paper.d.ts", "default": "./dist/client/paper.js" },
     "./styles": { "types": "./dist/styles.d.ts", "default": "./dist/styles.js" },

@@ -87,6 +87,8 @@ function head(page: PageDef, title: string, assets: Assets, script: string, extr
     `<script>${THEME_INIT}</script>`,
     '<link rel="stylesheet" href="assets/site.css">',
     '<link rel="stylesheet" href="assets/doc.css">',
+    // The drawing fonts (`draw bar` in a rule): a browser fetches one only where it is used.
+    '<link rel="stylesheet" href="assets/draw.css">',
     ...[...assets.css, ...extraCss].map((c) => `<link rel="stylesheet" href="${escapeAttr(c)}">`),
     `<script>${FONTS_FROM_DISK}</script>`,
     // Classic scripts, not modules: they also run from a page opened from disk (load.ts).
@@ -105,6 +107,7 @@ export const SECTIONS: readonly { label: string; file: string; groups: readonly 
   { label: 'Build', file: 'integrate.html', groups: ['Build'] },
   { label: 'Dictionary', file: 'dictionary.html', groups: ['Reference'], fold: 2 },
   { label: 'Examples', file: 'examples.html', groups: [] },
+  { label: 'Fonts', file: 'fonts.html', groups: [], fold: 2 },
   { label: 'Playground', file: 'playground.html', groups: [] },
   { label: 'Read', file: 'read.html', groups: [] },
   { label: 'Spec', file: '01-kernel.html', groups: ['Specification'], fold: 1 },

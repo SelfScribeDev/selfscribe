@@ -4,9 +4,13 @@
 
 import { Bytes } from './bytes.js';
 import type { Shades, Rgba } from './colour.js';
-import { gsubTable, type Lookup } from './gsub.js';
-import type { Drawing, Look } from './looks.js';
+import { drawRun, showRun, type Canvas, type Ink } from './draw.js';
+import { gsubTable, type Feature, type Lookup } from './gsub.js';
+import { PLAIN, type Drawing, type Look } from './looks.js';
+import { LENGTH_AXIS, shorten, type LengthWords } from './length.js';
 import { lookKey, type Machine, type Marks, type Needed } from './machine.js';
+import { changes, contoursOf, partsOf, variations, type Change } from './vary.js';
+import { box as rectangle, hole, pill, wave, type Contour, type Point } from './shapes.js';
 
 /** The outlines a font is built on (`assets/*.bin`, made by scripts/make-bases.py). */
 export interface Base {
@@ -52,10 +56,18 @@ interface Glyph {
 const QUIET: Shades = [{ r: 0x1f, g: 0x23, b: 0x28, a: 0.38 }, { r: 0xe3, g: 0xe6, b: 0xeb, a: 0.38 }];
 const EMPTY: Glyph = { advance: 0, data: new Uint8Array(0), box: null };
 
-type Point = readonly [x: number, y: number, on: boolean];
+/** The colours a drawing has besides the text's own. */
+const GOOD: Shades = [{ r: 0x1a, g: 0x7f, b: 0x4b, a: 1 }, { r: 0x4c, g: 0xc3, b: 0x8a, a: 1 }];
+const BAD: Shades = [{ r: 0xc2, g: 0x36, b: 0x2b, a: 1 }, { r: 0xff, g: 0x7b, b: 0x6b, a: 1 }];
+/** The page itself, for a sign cut out of a filled shape. */
+const PAGE: Shades = [{ r: 0xff, g: 0xff, b: 0xff, a: 1 }, { r: 0x15, g: 0x18, b: 0x1d, a: 1 }];
+const INK: Shades = [{ r: 0x1f, g: 0x23, b: 0x28, a: 1 }, { r: 0xe3, g: 0xe6, b: 0xeb, a: 1 }];
+const GHOST: Shades = [{ r: 0x1f, g: 0x23, b: 0x28, a: 0.15 }, { r: 0xe3, g: 0xe6, b: 0xeb, a: 0.2 }];
+const EDGE: Shades = [{ r: 0x1f, g: 0x23, b: 0x28, a: 0.45 }, { r: 0xe3, g: 0xe6, b: 0xeb, a: 0.5 }];
 
 /** A glyph from its contours: outer ones clockwise, holes the other way. */
-function outline(advance: number, contours: readonly (readonly Point[])[]): Glyph {
+function outline(advance: number, contours: readonly Contour[]): Glyph {
+  if (!contours.length) return { ...EMPTY, advance };
   const pts = contours.flat().map(([x, y, on]) => [Math.round(x), Math.round(y), on] as const);
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
@@ -64,14 +76,14 @@ function outline(advance: number, contours: readonly (readonly Point[])[]): Glyp
   let end = -1;
   for (const c of contours) b.u16((end += c.length));
   b.u16(0);
-  for (const p of pts) b.u8(p[2] ? 1 : 0);
-  for (const axis of [0, 1] as const) {
-    let last = 0;
-    for (const p of pts) {
-      b.u16(p[axis] - last);
-      last = p[axis];
-    }
-  }
+  // Each step from point to point in as few bytes as it takes: none, one or two.
+  const by = ([0, 1] as const).map((axis) => pts.map((p, i) => p[axis] - (pts[i - 1]?.[axis] ?? 0))) as [number[], number[]];
+  for (const [i, p] of pts.entries())
+    b.u8((p[2] ? 1 : 0) | ([[2, 16], [4, 32]] as const).reduce((f, [short, same], axis) => {
+      const d = by[axis as 0 | 1][i] as number;
+      return f | (d === 0 ? same : Math.abs(d) < 256 ? short | (d > 0 ? same : 0) : 0);
+    }, 0));
+  for (const list of by) for (const d of list) if (d !== 0) Math.abs(d) < 256 ? b.u8(Math.abs(d)) : b.u16(d);
   return { advance, data: b.pad(4).done(), box };
 }
 
@@ -79,6 +91,26 @@ const rect = (x0: number, y0: number, x1: number, y1: number, hole = false): Poi
   const p: Point[] = [[x0, y0, true], [x0, y1, true], [x1, y1, true], [x1, y0, true]];
   return hole ? p.reverse() : p;
 };
+
+/** GDEF: which glyphs are marks, and of which kind. */
+function gdefTable(count: number, notes: Iterable<number>, carriers: Iterable<number>, tokens: Iterable<number>): Uint8Array {
+  const classes = (of: Map<number, number>): Uint8Array => {
+    const ranges: [number, number, number][] = [];
+    for (const [g, k] of [...of].sort((a, b) => a[0] - b[0])) {
+      const last = ranges[ranges.length - 1];
+      if (last && last[1] === g - 1 && last[2] === k) last[1] = g;
+      else ranges.push([g, g, k]);
+    }
+    const b = new Bytes().u16(2, ranges.length);
+    for (const r of ranges) b.u16(...r);
+    return b.done();
+  };
+  const kinds = new Map([...notes].map((g): [number, number] => [g, 1]));
+  for (const g of carriers) kinds.set(g, 2);
+  for (const g of tokens) kinds.set(g, 3);
+  const marks = classes(new Map(Array.from({ length: count }, (_, g) => [g, kinds.has(g) ? 3 : 1])));
+  return new Bytes().u16(1, 0, 12, 0, 0, 12 + marks.length).bytes(marks).bytes(classes(kinds)).done();
+}
 
 function disc(cx: number, cy: number, r: number): Point[] {
   const k = r * Math.tan(Math.PI / 8);
@@ -91,9 +123,19 @@ export interface FontNames {
   /** Who drew the letters, and under what licence. */
   copyright: string;
   version: string;
+  /** Of letters that are not from here; otherwise the Open Font License. */
+  licence?: { text: string; url: string } | undefined;
 }
 
-export function buildFont(base: Base, machine: Machine, names: FontNames, page: 'light' | 'dark', marks: Marks): { bytes: Uint8Array; glyphs: number; colours: number } {
+export interface Extras {
+  /** A drawing that all text in the font becomes. */
+  drawing?: string;
+  about?: string;
+  /** A slider that makes text shorter: by the document's `drop` rules, and by these words. */
+  length?: LengthWords | 'rules';
+}
+
+export function buildFont(base: Base, machine: Machine, names: FontNames, page: 'light' | 'dark', marks: Marks, extras: Extras = {}): { bytes: Uint8Array; glyphs: number; colours: number; slider: boolean } {
   const n = base.chars.length;
   const em = base.unitsPerEm;
   const glyphs: Glyph[] = [{ ...outline(Math.round(em * 0.6), [rect(60, 0, 540, 700), rect(120, 60, 480, 640, true)]) }];
@@ -119,6 +161,28 @@ export function buildFont(base: Base, machine: Machine, names: FontNames, page: 
     if (s === 1) b.u16(0x0003, of, 0, raise);
     else b.u16(0x000b, of, 0, raise, Math.round(s * 0x4000));
     return { advance, data: b.pad(4).done(), box };
+  };
+
+  /** Outlines side by side in one glyph: what a program without colour fonts shows. */
+  const together = (parts: readonly { of: number; scale?: number; right?: number; raise?: number }[], advance: number): Glyph => {
+    const real = parts.filter((p) => (glyphs[p.of] as Glyph).box);
+    if (!real.length) return { ...EMPTY, advance };
+    const b = new Bytes();
+    const box = [32767, 32767, -32768, -32768];
+    for (const [i, p] of real.entries()) {
+      const g = glyphs[p.of] as Glyph;
+      const s = Math.round((p.scale ?? 1) * 0x4000) / 0x4000;
+      const [dx, dy] = [Math.round(p.right ?? 0), Math.round(p.raise ?? 0)];
+      const [x0, y0, x1, y1] = g.box as NonNullable<Glyph['box']>;
+      box[0] = Math.min(box[0] as number, Math.floor(x0 * s + dx));
+      box[1] = Math.min(box[1] as number, Math.floor(y0 * s + dy));
+      box[2] = Math.max(box[2] as number, Math.ceil(x1 * s + dx));
+      box[3] = Math.max(box[3] as number, Math.ceil(y1 * s + dy));
+      b.u16((s === 1 ? 0x0003 : 0x000b) | (i < real.length - 1 ? 0x20 : 0), p.of, dx, dy);
+      if (s !== 1) b.u16(Math.round(s * 0x4000));
+    }
+    const at = box as [number, number, number, number];
+    return { advance, data: new Bytes().u16(-1, ...at).bytes(b.done()).pad(4).done(), box: at };
   };
 
   // The machine's own glyphs: a mark's twin looks like the mark, the notes like nothing.
@@ -157,9 +221,16 @@ export function buildFont(base: Base, machine: Machine, names: FontNames, page: 
 
   // ---------------------------------------------------------------- shapes
   const made = new Map<string, number>();
+  /** The coloured layers of the shape being made, for the glyph it gets. */
+  let pending: (readonly [glyph: number, colour: number])[] | null = null;
   const shape = (key: string, make: () => Glyph): number => {
     let g = made.get(key);
-    if (g === undefined) made.set(key, (g = glyphs.push(make()) - 1));
+    if (g === undefined) {
+      const glyph = make();
+      made.set(key, (g = glyphs.push(glyph) - 1));
+      if (pending?.length) layers.set(g, pending);
+      pending = null;
+    }
     return g;
   };
   // A background reaches from the foot of a `g` to just over a capital, whatever the line
@@ -172,6 +243,10 @@ export function buildFont(base: Base, machine: Machine, names: FontNames, page: 
     const over = Math.round((solid ? 0.045 : 0.012) * em);
     return shape(`ground ${advance} ${lo} ${hi} ${over}`, () => outline(advance, [rect(0, lo, advance + over, hi)]));
   };
+  const groundOf = (look: Look): readonly [lo: number, hi: number] => [Math.round((look.ground[1] - 0.24 * look.ground[0]) * em), Math.round(look.ground[1] * em + (base.capHeight + 0.17 * em) * look.ground[0])];
+  const edgeWidth = Math.round(0.055 * em);
+  /** The line above and below a letter in a frame. */
+  const rails = (advance: number, lo: number, hi: number): number => shape(`rails ${advance} ${lo} ${hi}`, () => outline(advance, [rectangle(0, lo, advance + 0.02 * em, lo + edgeWidth), rectangle(0, hi - edgeWidth, advance + 0.02 * em, hi)]));
   const line = (advance: number, y: number, t: number): number => shape(`line ${advance} ${y} ${t}`, () => outline(advance, [rect(0, y - t, advance, y)]));
   const drawing = (d: Drawing, advance: number): number => {
     const mid = base.mono ? base.xHeight * 0.56 : base.xHeight * 0.52;
@@ -191,12 +266,50 @@ export function buildFont(base: Base, machine: Machine, names: FontNames, page: 
         return shape(`ticked ${wide}`, () => outline(wide, [rect(x, y, x + side, y + side), tick]));
       }
       case 'rule':
-        return shape(`rule ${advance}`, () => outline(advance, [rect(0, Math.round(mid - 0.02 * em), Math.round(30 * em), Math.round(mid + 0.025 * em))]));
+        return shape(`rule ${advance}`, () => outline(advance, [rect(0, Math.round(mid - 0.02 * em), Math.min(32000, Math.round(30 * em)), Math.round(mid + 0.025 * em))]));
       case 'bar':
         return shape(`bar ${advance}`, () => outline(advance, [rect(Math.round(0.08 * em), base.descent, Math.round(0.16 * em), base.ascent)]));
       case 'edge':
         return shape(`edge ${advance}`, () => outline(advance, [rect(Math.round(advance / 2 - 0.02 * em), base.descent, Math.round(advance / 2 + 0.02 * em), base.ascent)]));
     }
+  };
+
+  // ---------------------------------------------------------------- letters that come and go
+  const moves = new Map<number, Change[]>();
+  const moving = new Map<string, number>();
+  /** The height they close up to. */
+  const middle = Math.round(base.xHeight / 2);
+  type Varied = { glyph: Glyph; change: Change[]; stack: (readonly [glyph: number, colour: number])[] | undefined };
+  /** A letter, colours and all, that is there from step `from` (0: from the start) until step `to` (0: for ever). */
+  const varied = (of: number, from: number, to: number): Varied => {
+    const { advance, data, box } = glyphs[of] as Glyph;
+    const stack = layers.get(of)?.map(([g, c]) => [between(g, from, to), c] as const);
+    const parts = partsOf(data);
+    if (parts.length) {
+      // Made of others: those come and go, and only its width is its own.
+      const own = data.slice();
+      for (const p of parts) new DataView(own.buffer).setUint16(p.at, between(p.glyph, from, to));
+      return { glyph: { advance: from ? 0 : advance, data: own, box }, change: changes([parts.map((): Point => [0, middle, true])], middle, advance, from, to), stack };
+    }
+    const contours = contoursOf(data);
+    const glyph = from ? outline(0, contours.map((c) => c.map(([, , on]): Point => [0, middle, on]))) : outline(advance, contours);
+    return { glyph, change: changes(contours, middle, advance, from, to), stack };
+  };
+  const place = (id: number, v: Varied): number => {
+    glyphs[id] = v.glyph;
+    moves.set(id, v.change);
+    if (v.stack) layers.set(id, v.stack);
+    return id;
+  };
+  /** Such a copy of a letter; the same one each time. */
+  const between = (of: number, from: number, to: number): number => {
+    const key = `${of} ${from} ${to}`;
+    let id = moving.get(key);
+    if (id === undefined) {
+      const v = varied(of, from, to);
+      moving.set(key, (id = place(glyphs.length, v)));
+    }
+    return id;
   };
 
   // ---------------------------------------------------------------- a set of letters per look
@@ -211,7 +324,7 @@ export function buildFont(base: Base, machine: Machine, names: FontNames, page: 
     layers.set(g, [...(look.bg ? [[ground(advance, look.ground[0], 0, solid), colour(look.bg)] as const] : []), [ink, colour(QUIET)]]);
     return g;
   };
-  const letters = (look: Look, draw: Drawing | null, needed: Needed): Map<number, number> => {
+  const letters = (look: Look, draw: Drawing | null, needed: Needed, unique = false): Map<number, number> => {
     const map = new Map<number, number>();
     const twinOf = new Map([...machine.twins].map(([c, g]) => [at.get(c) as number, g]));
     const raw = look.gone || draw ? 0 : cutAt(inkOf(look));
@@ -224,6 +337,7 @@ export function buildFont(base: Base, machine: Machine, names: FontNames, page: 
       if (needed !== 'all' && !needed.has(1 + i)) continue;
       const own = (glyphs[1 + i] as Glyph).advance;
       let id: number;
+      let alone = false;
       if (look.gone) id = shape('gone', () => EMPTY);
       else if (draw) {
         const s = drawing(draw, own);
@@ -239,20 +353,27 @@ export function buildFont(base: Base, machine: Machine, names: FontNames, page: 
         const ink = plainShape ? of : shape(`copy ${of} ${look.scale} ${raise}`, () => copy(of, look.scale, raise, advance));
         const stack: (readonly [number, number])[] = [];
         if (bg !== null) stack.push([ground(advance, look.ground[0], Math.round(look.ground[1] * em), solid), bg]);
+        if (look.edge) stack.push([rails(advance, ...groundOf(look)), colour(look.edge)]);
         if ((glyphs[of] as Glyph).box) stack.push([ink, fg]);
         const t = Math.max(30, Math.round(base.underlineThickness * look.scale));
-        if (look.underline) stack.push([line(advance, Math.round(raise + Math.min(base.underlineY, -0.09 * em) * look.scale), t), fg]);
+        if (look.wave) {
+          const y = Math.round(raise - 0.2 * em * look.scale);
+          stack.push([shape(`wave ${advance} ${y}`, () => outline(advance, [wave(advance, y, 0.05 * em, 0.17 * em)])), look.waveColour ? colour(look.waveColour) : fg]);
+        } else if (look.underline) stack.push([line(advance, Math.round(raise + Math.min(base.underlineY, -0.09 * em) * look.scale), t), fg]);
         if (look.strike) stack.push([line(advance, Math.round(raise + base.strikeY * look.scale + t / 2), t), fg]);
-        if (stack.length === 0 || (stack.length === 1 && fg === 0xffff && bg === null && !look.underline && !look.strike)) id = ink;
+        if (!unique && (stack.length === 0 || (stack.length === 1 && fg === 0xffff && bg === null && !look.underline && !look.strike))) id = ink;
         else {
           id = glyphs.push(copy(of, look.scale, raise, advance)) - 1;
-          layers.set(id, stack);
+          alone = true;
+          if (stack.length) layers.set(id, stack);
         }
       }
+      // A letter made for this look alone need not stay beside its copy.
+      if (look.drop > 0) id = alone ? place(id, varied(id, 0, look.drop)) : between(id, 0, look.drop);
       map.set(1 + i, id);
       const twin = twinOf.get(i);
       if (twin !== undefined) map.set(twin, id);
-      if (machine.escape !== null && base.chars[i] === 0x5c) map.set(machine.escape, escapeIn(look, own, id));
+      if (machine.escape !== null && base.chars[i] === 0x5c) map.set(machine.escape, look.drop > 0 ? id : escapeIn(look, own, id));
     }
     return map;
   };
@@ -266,8 +387,29 @@ export function buildFont(base: Base, machine: Machine, names: FontNames, page: 
     if (g) g.xs.push(x);
     else groups.set(key, { xs: [x], look: c.look, draw: c.draw });
   }
+  const drawn: { look: Look; map: Map<number, number> }[] = [];
+  const pills = new Map<string, { look: Look; of: Set<number> }>();
+  // For the slider: which coloured glyphs are letters, which are signs, and which go by a rule.
+  const read = { words: new Set<number>(), signs: new Set<number>(), dropped: [0, 1, 2, 3, 4, 5].map(() => new Set<number>()) };
+  const isLetter = base.chars.map((c) => /[\p{L}\p{M}\p{N}_]/u.test(String.fromCodePoint(c)));
+  const goneGlyph = shape('gone', () => EMPTY);
   for (const [key, g] of groups) {
-    const map = letters(g.look, g.draw, machine.needed.get(key) ?? 'all');
+    const draws = g.look.draw !== null && !g.look.gone;
+    const map = letters(g.look, g.draw, machine.needed.get(key) ?? 'all', draws || g.look.drop < 0);
+    if (draws) drawn.push({ look: g.look, map });
+    if (!g.look.gone && (g.look.edge || (g.look.bg && (g.look.round > 0 || g.look.pad > 0)))) {
+      const { bg, edge, ground: under, round, pad } = g.look;
+      const p = JSON.stringify([bg, edge, under, round, pad, g.look.drop]);
+      const has = pills.get(p) ?? { look: g.look, of: new Set<number>() };
+      for (const id of map.values()) if (id !== goneGlyph) has.of.add(id);
+      pills.set(p, has);
+    }
+    if (extras.length)
+      for (const [f, id] of map) {
+        if (id === f || (id >= 1 && id <= n)) continue;
+        if (g.look.drop > 0) (read.dropped[g.look.drop] as Set<number>).add(id);
+        else (isLetter[f - 1] ? read.words : read.signs).add(id);
+      }
     const from = [...map.keys()];
     if (from.every((f) => map.get(f) === f)) continue;
     const at1 = lookups.push({ type: 1, subtables: [{ kind: 'single', map }] }) - 1;
@@ -275,6 +417,140 @@ export function buildFont(base: Base, machine: Machine, names: FontNames, page: 
   }
   const order = [...machine.order];
   if (paint.subtables.length) order.push(lookups.push(paint) - 1);
+
+  // ---------------------------------------------------------------- drawings
+  // The letters are chosen, so the notes go: Windows gives up on a line of too many glyphs, and
+  // what follows adds some.
+  if (drawn.length || pills.size || extras.length) order.push(lookups.push({ type: 2, subtables: [{ kind: 'multiple', map: new Map(machine.notes.filter((g) => !extras.length || g !== machine.end).map((g) => [g, []])) }] }) - 1);
+  const carriers = new Set<number>();
+  const shared = new Map<string, unknown>();
+  /** What a drawing is given: a run's letters, and its colours. */
+  const canvas = (run: ReadonlyMap<number, number>, look: Look, scope: string, into: number[]): Canvas => {
+    const chars = new Map(base.chars.flatMap((c, i) => (run.has(1 + i) ? [[String.fromCodePoint(c), run.get(1 + i) as number] as const] : [])));
+    const faint = (by: number, plain: Shades): Shades => (look.fg ? [{ ...look.fg[0], a: look.fg[0].a * by }, { ...look.fg[1], a: look.fg[1].a * by }] : plain);
+    const inkColour = (ink: Ink): number => {
+      if (ink === 'ink') return colour(look.fg);
+      if (ink === 'ghost') return colour(faint(0.2, GHOST));
+      if (ink === 'edge') return colour(faint(0.55, EDGE));
+      if (ink === 'good') return colour(GOOD);
+      if (ink === 'bad') return colour(BAD);
+      if (ink === 'page') return colour(look.bg ?? PAGE);
+      if ('of' in ink) return ink.of > 0.99 ? colour(look.fg) : colour(faint(ink.of, INK));
+      const one = { r: ink[0], g: ink[1], b: ink[2], a: 1 };
+      return colour([one, one]);
+    };
+    return {
+      em,
+      cap: base.capHeight,
+      ascent: base.ascent,
+      descent: base.descent,
+      letters: chars,
+      face: (c, bold = false) => {
+        const i = at.get(c.codePointAt(0) as number);
+        return i === undefined ? null : cutAt(bold ? 1 : 0) + i;
+      },
+      advance: (g) => (glyphs[g] as Glyph).advance,
+      outline: (key, advance, contours) => shape(`draw ${key} ${advance}`, () => outline(advance, contours)),
+      stack: (key, advance, parts) =>
+        shape(`${scope} ${key}`, () => {
+          const id = glyphs.length;
+          const all = parts.filter(([g]) => (glyphs[g] as Glyph).box);
+          const under = look.bg && advance > 0 ? [[ground(advance, look.ground[0], Math.round(look.ground[1] * em), look.bg.every((c) => c.a > 0.95)), colour(look.bg)] as const] : [];
+          // A shape made on the way takes an id of its own, so this glyph's is settled after it.
+          void id;
+          const list = [
+            ...under,
+            ...all.flatMap(([g, ink]): (readonly [number, number])[] => {
+              // A share of a colour only the page knows: that colour, under some of the page's.
+              if (typeof ink === 'object' && 'of' in ink && !look.fg && ink.of <= 0.99) return [[g, colour(null)], [g, colour([{ ...PAGE[0], a: 1 - ink.of }, { ...PAGE[1], a: 1 - ink.of }])]];
+              return [[g, inkColour(ink)]];
+            }),
+          ];
+          pending = list;
+          const solid = all.filter(([, ink]) => ink !== 'ghost').map(([g]) => ({ of: g }));
+          return together(solid.length ? solid : all.map(([g]) => ({ of: g })), advance);
+        }),
+      placed: (g, scale, raise, right, advance) => shape(`placed ${g} ${scale} ${Math.round(raise)} ${Math.round(right)} ${Math.round(advance)}`, () => together([{ of: g, scale, raise, right }], Math.round(advance))),
+      blanks: (n) => Array.from({ length: n }, () => glyphs.push(EMPTY) - 1),
+      carriers: (n) =>
+        Array.from({ length: n }, () => {
+          const g = glyphs.push(EMPTY) - 1;
+          carriers.add(g);
+          return g;
+        }),
+      run: (l) => void into.push(lookups.push(l) - 1),
+      sub: (l) => lookups.push(l) - 1,
+      shared,
+    };
+  };
+  const drawnFrom = glyphs.length;
+  for (const [i, d] of drawn.entries()) {
+    const c = canvas(d.map, d.look, `run ${i}`, order);
+    if (d.look.draw === 'show') showRun(d.look.text ?? '', c);
+    else drawRun(d.look.draw as string, c);
+  }
+
+  const drawnTo = glyphs.length;
+
+  // Round ends and the room inside a coloured background: a piece before its first letter and
+  // after its last.
+  for (const { look, of } of pills.values()) {
+    const S = [...of];
+    const [lo, hi] = groundOf(look);
+    const R = Math.min(look.round * em, (hi - lo) / 2);
+    const w = Math.round(Math.max(look.pad * em, R * 0.55, look.edge ? 0.12 * em : 0, 0.06 * em));
+    const over = Math.round(0.012 * em);
+    const end = (left: boolean): number => {
+      const name = `end ${left ? 1 : 0} ${JSON.stringify([look.bg, look.edge])} ${lo} ${hi} ${R} ${w}`;
+      const [x0, x1] = left ? [0, w + over] : [0, w];
+      const l = Math.min(R, w);
+      const fill = shape(`${name} fill`, () => outline(w, [pill(x0, lo, x1, hi, left ? l : 0, left ? 0 : l)]));
+      const t = edgeWidth;
+      const frame = look.edge ? shape(`${name} frame`, () => outline(w, [pill(x0, lo, x1, hi, left ? l : 0, left ? 0 : l), hole(left ? pill(x0 + t, lo + t, x1, hi - t, Math.max(0, l - t), 0) : pill(x0, lo + t, x1 - t, hi - t, 0, Math.max(0, l - t)))])) : null;
+      return shape(name, () => {
+        pending = [...(look.bg ? [[fill, colour(look.bg)] as const] : []), ...(frame !== null && look.edge ? [[frame, colour(look.edge)] as const] : [])];
+        return together(frame === null ? [] : [{ of: frame }], w);
+      });
+    };
+    const [a, b] = [end(true), end(false)].map((id) => (look.drop > 0 ? between(id, 0, look.drop) : id)) as [number, number];
+    for (const id of [a, b]) (look.drop > 0 ? (read.dropped[look.drop] as Set<number>) : read.signs).add(id);
+    const first = lookups.push({ type: 2, subtables: [{ kind: 'multiple', map: new Map(S.map((g) => [g, [a, g]])) }] }) - 1;
+    const last = lookups.push({ type: 2, subtables: [{ kind: 'multiple', map: new Map(S.map((g) => [g, [g, b]])) }] }) - 1;
+    const gone = [goneGlyph];
+    const near = [[S], [gone, S], [gone, gone, S], [gone, gone, gone, S]];
+    const none = (before: number[][], after: number[][]): Lookup['subtables'][number] => ({ kind: 'chain', before, input: [S], after, apply: [] });
+    order.push(lookups.push({ type: 6, flag: 8, subtables: [...near.map((n) => none(n, [])), { kind: 'chain', before: [], input: [S], after: [], apply: [{ at: 0, lookup: first }] }] }) - 1);
+    order.push(lookups.push({ type: 6, flag: 8, subtables: [...near.map((n) => none([], n)), { kind: 'chain', before: [], input: [S], after: [], apply: [{ at: 0, lookup: last }] }] }) - 1);
+  }
+
+  if (extras.drawing) drawRun(extras.drawing, canvas(new Map(base.chars.map((_c, i) => [1 + i, 1 + i])), PLAIN, 'text', order));
+  // ---------------------------------------------------------------- shorter
+  const tokens: number[] = [];
+  if (extras.length && (extras.length !== 'rules' || read.dropped.some((d) => d.size > 0))) {
+    // What the drawings are made of counts as a word.
+    const words = new Set([...read.words, ...Array.from({ length: drawnTo - drawnFrom }, (_, i) => drawnFrom + i).filter((g) => !carriers.has(g))]);
+    const signs = new Set([...read.signs, goneGlyph]);
+    for (const g of signs) words.delete(g);
+    tokens.push(
+      ...shorten(
+        {
+          glyphOf: new Map(base.chars.map((c, i) => [c, 1 + i])),
+          words: [...words],
+          signs: [...signs],
+          dropped: read.dropped.map((d) => [...d].filter((g) => !signs.has(g))),
+          made: [machine.next, glyphs.length],
+          end: machine.end,
+          blank: () => glyphs.push(EMPTY) - 1,
+          gone: (g, step) => between(g, 0, step),
+          comes: between,
+          run: (l) => void order.push(lookups.push(l) - 1),
+          sub: (l) => lookups.push(l) - 1,
+        },
+        extras.length === 'rules' ? null : extras.length,
+      ),
+    );
+  }
+  const features: Feature[] = order.length ? [{ tag: 'calt', order }] : [];
   if (glyphs.length > 0xffff) throw new Error('too many looks for one font');
 
   // ---------------------------------------------------------------- tables
@@ -301,7 +577,18 @@ export function buildFont(base: Base, machine: Machine, names: FontNames, page: 
   const widest = Math.max(...glyphs.map((g) => g.advance));
   tables.set('head', new Bytes().u16(1, 0).u32(0x00010000, 0, 0x5f0f3cf5).u16(0x0003, em).u32(0, 0xe0000000, 0, 0xe0000000).u16(...box, 0, 6, 2, 1, 0).done());
   tables.set('hhea', new Bytes().u16(1, 0, base.ascent, base.descent, 0, widest, box[0] as number, 0, box[2] as number, 1, 0, 0, 0, 0, 0, 0, 0, glyphs.length).done());
-  tables.set('maxp', new Bytes().u16(1, 0, glyphs.length, 1024, 64, 1024, 64, 2, 0, 0, 0, 0, 0, 0, 1, 1).done());
+  // How large the largest letter is: its contours, and its points (the last contour's end). The
+  // composites are made of a few of those.
+  let [contours, points] = [64, 1024];
+  for (const g of glyphs) {
+    if (g.data.length < 12) continue;
+    const v = new DataView(g.data.buffer, g.data.byteOffset, g.data.byteLength);
+    const n = v.getInt16(0);
+    if (n <= 0) continue;
+    contours = Math.max(contours, n);
+    points = Math.max(points, v.getUint16(10 + 2 * (n - 1)) + 1);
+  }
+  tables.set('maxp', new Bytes().u16(1, 0, glyphs.length, points, contours, points * 4, contours * 8, 2, 0, 0, 0, 0, 0, 0, 6, 4).done());
 
   const average = Math.round((glyphs[1 + (at.get(0x78) ?? 0)] as Glyph).advance);
   tables.set(
@@ -337,7 +624,16 @@ export function buildFont(base: Base, machine: Machine, names: FontNames, page: 
   const pow = 2 ** Math.floor(Math.log2(seg));
   const f4 = new Bytes().u16(4, 16 + seg * 8, 0, seg * 2, pow * 2, Math.log2(pow), (seg - pow) * 2);
   f4.u16(...runs.map((r) => r.to)).u16(0).u16(...runs.map((r) => r.from)).u16(...runs.map((r) => r.delta)).u16(...runs.map(() => 0));
-  tables.set('cmap', new Bytes().u16(0, 2, 0, 3).u32(20).u16(3, 1).u32(20).bytes(f4.done()).done());
+  // Letters past the first 65,536 (emoji, rare scripts) need the longer kind of table as well.
+  const all = [...mapping.keys()].sort((a, b) => a - b);
+  if ((all[all.length - 1] ?? 0) > 0xffff) {
+    const f12 = new Bytes().u16(12, 0).u32(16 + all.length * 12, 0, all.length);
+    for (const c of all) f12.u32(c, c, mapping.get(c) as number);
+    const short = new Bytes().bytes(f4.done()).pad(4).done();
+    tables.set('cmap', new Bytes().u16(0, 4, 0, 3).u32(36).u16(0, 4).u32(36 + short.length).u16(3, 1).u32(36).u16(3, 10).u32(36 + short.length).bytes(short).bytes(f12.done()).done());
+  } else {
+    tables.set('cmap', new Bytes().u16(0, 2, 0, 3).u32(20).u16(3, 1).u32(20).bytes(f4.done()).done());
+  }
 
   const postscript = names.family.normalize('NFD').replace(/[^A-Za-z0-9]/g, '') || 'SelfscribeFont';
   const strings: [number, string][] = [
@@ -348,10 +644,12 @@ export function buildFont(base: Base, machine: Machine, names: FontNames, page: 
     [4, names.family],
     [5, `Version ${names.version}`],
     [6, `${postscript.slice(0, 55)}-Regular`],
-    [10, 'Colours text by the rules of a Selfscribe document. Made with Selfscribe, https://selfscribe.dev'],
-    [13, 'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org'],
-    [14, 'https://openfontlicense.org'],
+    [10, extras.about ?? 'Colours text by the rules of a Selfscribe document. Made with Selfscribe, https://selfscribe.dev'],
+    [13, names.licence ? names.licence.text : 'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org'],
+    [14, names.licence ? names.licence.url : 'https://openfontlicense.org'],
+    ...(moves.size ? [[256, LENGTH_AXIS.name] as [number, string], ...LENGTH_AXIS.stops.map(([, name], i): [number, string] => [257 + i, name])] : []),
   ];
+  if (moves.size) for (const [tag, table] of variations(moves, glyphs.length, { ...LENGTH_AXIS, nameId: 256 })) tables.set(tag, table);
   const nameHead = new Bytes().u16(0, strings.length, 6 + strings.length * 12);
   const nameData = new Bytes();
   for (const [id, s] of strings) {
@@ -360,7 +658,10 @@ export function buildFont(base: Base, machine: Machine, names: FontNames, page: 
   }
   tables.set('name', nameHead.bytes(nameData.done()).done());
 
-  tables.set('GSUB', gsubTable(lookups, order, ['calt']));
+  if (features.length) tables.set('GSUB', gsubTable(lookups, features));
+  // Lookups that skip marks need to know which glyphs are marks: the machine's notes (class 1)
+  // the drawings' carriers (class 2) and the tokens of the slider (class 3).
+  if (lookups.some((l) => l.flag)) tables.set('GDEF', gdefTable(glyphs.length, machine.notes, carriers, tokens));
 
   if (layers.size && colours.length + 1) {
     const ids = [...layers.keys()].sort((a, b) => a - b);
@@ -415,5 +716,5 @@ export function buildFont(base: Base, machine: Machine, names: FontNames, page: 
   for (const b of padded) file.bytes(b);
   const bytes = file.done();
   new DataView(bytes.buffer).setUint32(headAt + 8, (0xb1b0afba - sum(bytes)) >>> 0);
-  return { bytes, glyphs: glyphs.length, colours: colours.length };
+  return { bytes, glyphs: glyphs.length, colours: colours.length, slider: moves.size > 0 };
 }

@@ -206,6 +206,9 @@ pages, as in a palette (`#333 dark #eee` is `light-dark(#333, #eee)`).
 | `tilt N` | `transform: rotate(Ndeg)` |
 | `no-bullets`, `bullet "→ "` | `list-style: none; padding-left: 0`, `list-style-type` |
 | `keep-together`, `new-page` | `break-inside: avoid`, `break-before: page` |
+| `draw NAME` | `--draw: NAME; font-family: var(--draw-NAME, "Selfscribe NAME"), …; letter-spacing: 0; font-feature-settings: "calt"`, and one line for those that are not words. The text draws itself (§4.2) |
+| `show "…"` | `--show: "…"` and a `::before` that shows it in place of the text, which keeps no room and is still what is copied |
+| `drop N`, `drop never` | `--drop: N`, N from 1 to 5: when a reader shortens the page this goes at step N (1 first), or never (§4.3) |
 | `card [C]` | padding 1em 1.2em, corners 0.6em, a faint border and background in C (the text colour) |
 | `chip [C]` | an inline pill: padding 0.1em 0.6em, 0.85em, a 13% background of C, text in C when given |
 | `label [C]` | small bold capitals in the interface face, spaced, text in C when given |
@@ -226,6 +229,76 @@ N is a number.
   `colour line`); on its own it is the word.
 - **What was written is kept.** The rule table has the expanded CSS (`style`) and the parts as
   written (`style_src`); converting a rule between its forms writes the words back.
+
+### 4.2 Drawings (D287)
+
+`draw NAME` shows the text a rule holds as a picture made from it, while the text stays what was
+typed: it is still selected, copied, searched and edited as text.
+
+```
+inline  bar[_]    -> span.bar     { draw bar harbour }
+word    ETA _     -> span.eta     { draw clock }
+```
+
+A drawing is a font (`packages/selfscribe-font`), named `"Selfscribe NAME"`: the browser puts the
+picture in place of the letters. A host names the fonts with that package's `assets/draw.css`,
+and a browser fetches one only when a document uses it; `--draw-NAME` puts another font in its
+place (the package has some with book letters: `"Selfscribe metric serif"`). A host without the
+fonts still shows the text. The picture takes the text's colour. Text a drawing does not know
+is shown as it is, and a sum it cannot be sure of has no answer.
+
+| Name | Reads | Shows |
+|---|---|---|
+| `bar` | `#####---` | Marks, a percentage or a fraction as a bar: `#####---`, `40%`, `7/10`. |
+| `slider` | `40%` | A percentage or a fraction on a track with a knob. |
+| `pie` | `40%` | A percentage or a fraction as a slice of a pie. |
+| `ring` | `3/4` | A percentage or a fraction as part of a ring. |
+| `bars` | `7 6 8 5 7 4 9` | Numbers as bars, to the scale of the largest. |
+| `line` | `3 5 4 8 6 9` | Numbers as a line, to the scale of the largest. |
+| `heat` | `1 4 2 8 5 7` | Numbers as cells, darker for more. |
+| `change` | `+12%` | Up is green with an arrow, down is red. |
+| `stars` | `4/5` | A rating: `4/5`, `3.5/5`, or `***..`. |
+| `dots` | `7/10` | A small fraction as dots: `7/10`, or a number alone. |
+| `tick` | `[x] [ ] (o) ( )` | `[x]` and `[ ]` as boxes, `(o)` and `( )` as round ones. |
+| `switch` | `on` | `on` and `off`, `yes` and `no`, `[x]` and `[ ]` as a switch. |
+| `track` | `idea > [draft] > done` | Steps joined by a line, the one in brackets being where things are. |
+| `tabs` | `[Day] Week Month` | A row of tabs, the one in brackets being open. |
+| `keys` | `Ctrl+Shift+P` | Key names as keys of a keyboard. |
+| `swatch` | `#0b7a75` | A colour code with its colour beside it. |
+| `cover` | `the butler` | Covered up, but still there to copy. |
+| `tally` | `13` | A number, or `\|\|\|\|\|\|\|`, as strokes in fives. |
+| `beats` | `x--x--x-` | A drum pattern: `x` is a hit, `X` a hard one, `-` a rest. |
+| `chords` | `Am C G` | Guitar chords with their shape beside them. |
+| `knit` | `kkppkkoo` | A row of stitches: `k` knit, `p` purl, `o` a hole, `-` none. |
+| `dice` | `5 3` | The numbers 1 to 6 as dice. |
+| `clock` | `14:30` | A time with its clock face. |
+| `hours` | `9:00-17:30` | From one time to another, on the bar of a day. |
+| `sum` | `347 + 589 =` | Whole numbers added, taken away, multiplied or divided: the answer follows the `=`. |
+| `metric` | `26.2 miles` | Miles, feet, pounds, gallons and °F shown in metric. |
+| `imperial` | `42 km` | Kilometres, metres, kilos, litres and °C shown in imperial. |
+| `roman` | `2 14 99` | Numbers up to 999 in Roman numerals. |
+| `morse` | `sos` | Letters and digits in Morse code. |
+| `sort` | `31415926` | The digits of a number put in order. |
+
+### 4.3 A shorter page (D288)
+
+A host may let the reader set how long a page is, from all of the text down to its core, in five
+steps (`selfscribe/length`). `drop 1` to `drop 5` says at which step what a rule holds folds away,
+and `drop never` that it stays, whatever is inside it.
+
+```
+inline  ((_))   -> span.aside   { muted  drop 1 }
+line    more: _ -> p.more       { drop 3 }
+word    Kestrel -> b.product    { drop never }
+```
+
+It is a wish, not a look: nothing changes until a reader asks for less, the source is untouched, and
+a host without the feature shows all of the text. English prose also loses what says little: set
+phrases and filler (1); asides and words of degree (2); sentences that only add detail (3); all but the first sentence of
+a paragraph and what a reader has to do, must not do, is asked, or has a date for (4); and the small
+words, such as articles (5). Never folded: negatives, the word of degree after one, numbers, names,
+quotations, code, emphasis, headings, tables, and a word whose loss changes what is said (`was`, `some`,
+`only`, `must`).
 
 **Palettes and classes** (D129, D130) keep repeated values in one place, in plain CSS:
 

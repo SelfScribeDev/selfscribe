@@ -27,7 +27,7 @@ self render report.self --plugins -o site/report.html
 
 `--standalone` writes a whole page with the document's look and title. Without it you get the
 document's HTML alone, to put in a page of your own. `--plugins` writes a page that draws the
-charts, diagrams and data views as it opens, and copies the script that does it into
+charts, diagrams and data views as it opens, and copies the script and fonts that do it into
 `site/selfscribe-embed/`. Move that folder with the page.
 
 ## Make a PDF

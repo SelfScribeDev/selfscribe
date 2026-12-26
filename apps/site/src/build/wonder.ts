@@ -1,14 +1,14 @@
-// Three demos of the front page. A document that slides from its text to its page, word by word
-// (`selfscribe/morph`), a card whose screenshot is its file (`selfscribe/paper`, D282), and an
+// Four demos of the front page. A document that slides from its text to its page, word by word
+// (`selfscribe/morph`), one that gets shorter as you slide (`selfscribe/length`), a card whose screenshot is its file (`selfscribe/paper`, D282), and an
 // ordinary text box coloured by nothing but a font made from a document's rules
 // (`selfscribe-font`). They are drawn here at build time, the font included, so
-// they show from disk and without scripts; src/client/slide.ts and fontbox.ts make them move.
+// they show from disk and without scripts; src/client/slide.ts, length.ts and fontbox.ts make them move.
 
 import { readFile } from 'node:fs/promises';
-import { deflateSync } from 'node:zlib';
 import { parse } from 'selfscribe/node';
 import { compileRules } from 'selfscribe-cm6/pattern';
 import { compileFont } from 'selfscribe-font';
+import { woff2 } from '../../../../packages/selfscribe-font/scripts/woff2.mjs';
 import { isolatedPreview } from './bodies.ts';
 import { escapeAttr, escapeText } from './html.ts';
 import { renderExample } from './render.ts';
@@ -36,20 +36,28 @@ Ask @marta if in doubt.
 > The sea does not care about your recipe.`;
 
 /** The rules the text box's font is made from, and what is typed in the box. */
-export const FONT_RULES = `line    # _    -> h1        { #c2410c bold }
-line    !! _   -> p.warn    { on #c2410c bold }
-inline  {_}    -> b.amount  { #c2410c bold }
-inline  ==_==  -> mark      { on #ffd24a }
-word    @_     -> span.who  keep { #0b7a75 bold }`;
+export const FONT_RULES = `palette  brick  #c2410c  dark #ff8a4c
+palette  sea    #0b7a75  dark #5fd0c5
+line    # _        -> h1         { brick bold }
+line    - [x] _    -> li  input=checkbox checked { muted strike }
+line    - [ ] _    -> li  input=checkbox
+inline  {_}        -> b.amount   { brick bold }
+word    @_         -> span.who   keep { sea bold }
+line    steps: _   -> p.steps    { draw track sea }
+inline  bar[_]     -> span.bar   { draw bar sea }
+inline  sum[_]     -> span.sum   { draw sum }`;
 
 const FONT_TEXT = `# Fish soup for six
 
-Take {1 kg} of whatever came in and {2} leeks.
-Ask @marta if in doubt.
+Take {1 kg} of whatever came in.
+Ask @marta about the leeks.
 
-!! Mind the bones
+- [x] scrub the mussels
+- [ ] find the big pot
 
-Then ==find the big pot==.`;
+steps: chop > fry > [simmer] > eat
+
+Simmering bar[70%], paid sum[12 + 30 =]`;
 
 /** What the font is called, on the page and in a font menu. */
 const FAMILY = 'Fish soup';
@@ -72,6 +80,40 @@ export function slideBand(highlight: (text: string) => string): string {
     </div>
     <noscript><style>.slide-stage > * { position: static; opacity: 1; visibility: visible; }</style></noscript>
   </figure>
+</section>`;
+}
+
+const LONG = `~~~ selfscribe
+use markdown
+palette  brick  #c2410c  dark #ff8a4c
+line     !! _   -> p.warn  { on brick  bold  pad 0.4em 0.8em  round 8px  drop never }
+line     ~ _    -> p.note  { muted  drop 2 }
+~~~
+# The footbridge is closed until June
+
+I am writing to let you know that the old footbridge over the mill stream has unfortunately had to close. The timbers, which nobody had looked at since the flood, are really very badly rotten. People have crossed here since 1840. It is a lovely spot, and we know that you will miss it.
+
+Work will start on Monday 9 March. The village is paying half and the county is paying the rest. Due to the fact that the stream is full of trout, nobody may stand in the water before April.
+
+!! Do not climb the fence
+
+~ Paid for by the spring fair and a great many cakes.`;
+
+/** A page with a slider for how long it is. */
+export function lengthBand(): string {
+  const r = renderExample(LONG);
+  const wrong = r.diagnostics[0];
+  if (wrong) throw new Error(`the front page's shorter page: ${wrong.line}:${wrong.col} ${wrong.message}`);
+  return `<section class="band" aria-labelledby="length-title">
+  <div class="band-head"><h2 id="length-title">How long have you got?</h2><p>Slide, and the page comes down to its main points. Nothing is rewritten: every word left is one that was typed, and sliding back brings the rest in again. A rule can say what goes first and what never goes.</p></div>
+  <figure class="slide" data-length aria-label="A page that gets shorter">
+    <figcaption class="slide-bar" hidden>
+      <label><input type="range" min="0" max="100" value="0" aria-label="How short the page is"></label>
+      <p class="length-says"><strong data-length-name></strong> <span data-length-count></span></p>
+    </figcaption>
+    <div class="length-page">${isolatedPreview(r.html, r.css, r.style, r.vars)}</div>
+  </figure>
+  <p class="fontbox-foot">In the app: View › Make the page shorter. The <a href="read.html">reader</a> has it too. It knows English. In any language, <code>drop 1</code> to <code>drop 5</code> in a rule says what goes when, and <code>drop never</code> what stays.</p>
 </section>`;
 }
 
@@ -118,57 +160,23 @@ export function shotBand(): string {
 /** The text box coloured by its font. */
 export function fontBand(): string {
   return `<section class="band" aria-labelledby="font-title">
-  <div class="band-head"><h2 id="font-title">Your rules fit in a font.</h2><p>One of these is a plain text box. No script colours it: its font was made from the rules, and the font knows what they mean. Type in the box, or change a rule.</p></div>
+  <div class="band-head"><h2 id="font-title">Your rules fit in a font.</h2><p>The box on the right is a plain text box. No script colours it, draws the bar or adds up the sum: its font does, and the font was made from the rules. Type in the box, or change a rule.</p></div>
   <div class="fontbox" data-fontbox data-family="${escapeAttr(FAMILY)}">
-    <div class="fontbox-side"><label for="fontbox-rules">The rules</label><textarea id="fontbox-rules" class="fontbox-rules" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">${escapeText(FONT_RULES)}</textarea><p class="fontbox-note" data-fontbox-note aria-live="polite"></p></div>
-    <div class="fontbox-side"><label for="fontbox-text">A plain text box</label><textarea id="fontbox-text" class="fontbox-text" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off">${escapeText(FONT_TEXT)}</textarea><p class="fontbox-note"><button type="button" class="fontbox-save" data-fontbox-save hidden>Save the font (.ttf)</button></p></div>
+    <div class="fontbox-side"><label for="fontbox-rules">The rules</label><textarea id="fontbox-rules" class="fontbox-rules" rows="13" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">${escapeText(FONT_RULES)}</textarea><p class="fontbox-note" data-fontbox-note aria-live="polite"></p></div>
+    <div class="fontbox-side"><label for="fontbox-text">A plain text box</label><textarea id="fontbox-text" class="fontbox-text" rows="13" spellcheck="false" autocapitalize="off" autocomplete="off">${escapeText(FONT_TEXT)}</textarea><p class="fontbox-note"><button type="button" class="fontbox-save" data-fontbox-save hidden>Save the font (.ttf)</button></p></div>
   </div>
+  <noscript><style>.fontbox .fontbox-text { font-family: 'Rules Font', monospace; }</style></noscript>
   <p class="fontbox-foot">The app makes a font from any document: File › Export › A font from its rules. Install it, and programs that draw colour fonts show your marks as you type them.</p>
+  <p class="band-more"><a href="fonts.html">All thirty drawings, and a font of your own</a></p>
 </section>`;
 }
 
-/** The box's font as WOFF (the tables of the .ttf, each deflated), for site.css. */
+/** The box's font, packed for site.css. */
 export async function fontBoxFont(): Promise<Uint8Array> {
   const text = `~~~ selfscribe\n${FONT_RULES}\n~~~\n${FONT_TEXT}\n`;
   const doc = parse(text);
   const base = await readFile(new URL('../../../../packages/selfscribe-font/assets/mono.bin', import.meta.url));
   const made = compileFont({ rules: compileRules(doc.rules, text), palette: doc.palette, classes: doc.classStyles, base, family: FAMILY, sample: text });
   if (made.left.length > 0) throw new Error(`the front page's font leaves out a rule: ${made.left.map((l) => l.why).join('; ')}`);
-  return woffOf(made.bytes);
-}
-
-/** A .ttf in WOFF 1.0: the same tables, compressed one by one. */
-function woffOf(ttf: Uint8Array): Uint8Array {
-  const src = new DataView(ttf.buffer, ttf.byteOffset, ttf.byteLength);
-  const count = src.getUint16(4);
-  const tables: { head: number; data: Uint8Array }[] = [];
-  let size = 44 + count * 20;
-  for (let i = 0; i < count; i++) {
-    const head = 12 + i * 16;
-    const plain = ttf.subarray(src.getUint32(head + 8), src.getUint32(head + 8) + src.getUint32(head + 12));
-    const packed = deflateSync(plain, { level: 9 });
-    const data = packed.length < plain.length ? packed : plain;
-    tables.push({ head, data });
-    size += (data.length + 3) & ~3;
-  }
-  const out = new Uint8Array(size);
-  const v = new DataView(out.buffer);
-  v.setUint32(0, 0x774f4646); // wOFF
-  v.setUint32(4, src.getUint32(0));
-  v.setUint32(8, size);
-  v.setUint16(12, count);
-  v.setUint32(16, ttf.length);
-  v.setUint16(20, 1);
-  let at = 44 + count * 20;
-  tables.forEach(({ head, data }, i) => {
-    const e = 44 + i * 20;
-    v.setUint32(e, src.getUint32(head));
-    v.setUint32(e + 4, at);
-    v.setUint32(e + 8, data.length);
-    v.setUint32(e + 12, src.getUint32(head + 12));
-    v.setUint32(e + 16, src.getUint32(head + 4));
-    out.set(data, at);
-    at += (data.length + 3) & ~3;
-  });
-  return out;
+  return woff2(made.bytes);
 }

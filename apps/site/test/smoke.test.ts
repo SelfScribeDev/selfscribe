@@ -146,11 +146,11 @@ describe('site build', () => {
       assert.equal(tryButtons, expected, `${p.file}: one Try it per live example`);
       assert.ok(blocks >= expected);
     }
-    // The spec's Selfscribe examples: 01 §1, 02 §1, §4, §4.1, §5 and §8, 04 §5, §6 and §7,
+    // The spec's Selfscribe examples: 01 §1, 02 §1, §4, §4.1, §4.2, §4.3, §5 and §8, 04 §5, §6 and §7,
     // 05 §1, §3 and §5.
     const spec = PAGES.filter((p) => p.sources.some((s) => s.startsWith('spec/0')));
     const total = spec.reduce((n, p) => n + examplesIn(p.file, pages.get(p.file) ?? '').length, 0);
-    assert.equal(total, 12);
+    assert.equal(total, 14);
   });
 
   test('every live example parses without errors unless it illustrates one', () => {
@@ -198,7 +198,7 @@ describe('site build', () => {
     const playground = pages.get('playground.html') ?? '';
     const data = /<script type="application\/json" id="pg-templates">([\s\S]*?)<\/script>/.exec(playground)?.[1] ?? '[]';
     const list = JSON.parse(data) as { name: string }[];
-    assert.deepEqual(list.map((t) => t.name), ['start', 'markdown', 'bbcode', 'comments', 'form', 'plain', 'workbook']);
+    assert.deepEqual(list.map((t) => t.name), ['start', 'markdown', 'bbcode', 'comments', 'form', 'drawings', 'wording', 'plain', 'workbook']);
   });
 
   test('the guide is drawn with its own rules: boxes, keys, steps, page cards and demos', async () => {
@@ -235,7 +235,7 @@ describe('site build', () => {
     const sidebar = /<nav class="sidebar"[\s\S]*?<\/nav>/.exec(guide)?.[0] ?? '';
     assert.match(bar, /<a href="read\.html">Read<\/a>/, 'Read is in the bar');
     const folded = [...bar.matchAll(/<a [^>]*href="([^"]+)"[^>]*data-fold="(\d)"/g)].map((m) => ({ href: m[1] ?? '', level: m[2] ?? '' }));
-    assert.deepEqual(folded.map((f) => f.href).sort(), ['01-kernel.html', 'dictionary.html']);
+    assert.deepEqual(folded.map((f) => f.href).sort(), ['01-kernel.html', 'dictionary.html', 'fonts.html']);
     for (const f of folded) assert.match(sidebar, new RegExp(`href="${f.href.replace('.', '\\.')}"`), `${f.href} stays in the page list`);
     // Each level is hidden by a media query wider than the menu's (860px), the first fold widest.
     const css = await readFile(new URL('src/styles/site.css', site), 'utf8');

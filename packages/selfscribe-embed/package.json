@@ -1,6 +1,6 @@
 {
   "name": "selfscribe-embed",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Selfscribe on any web page: TikZ pictures, flow diagrams, charts and whole documents drawn in the browser from text, with one script tag.",
   "type": "module",
   "license": "MIT",

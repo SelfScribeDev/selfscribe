@@ -4192,6 +4192,79 @@ tick, the tiles and the day squares, off D186's list.
 **Not yet.** A time of day noticed with the app closed: the question is asked when the
 folder is next opened after it, not at the time.
 
+### D289. The rest of the word, in grey
+**Context.** The owner (26 Dec 2026), on SmartFonter's "Finish my word": "finishing word as you type? an
+auto type that learns? but i guess codemirror kinda does that already?" It did not: CodeMirror's menu
+here has rule words, `/` blocks, links, tags and dates, and nothing for prose.
+
+**Adopted.**
+- **Grey text after the caret, Tab takes it, Esc hides it.** In Source, Hybrid, Split and Write, only at
+  the end of a line, never in the rules block, code, links or tags. No menu: a list over the text on
+  every word is in the way. On a phone it is off, as the keyboard does this.
+- **It counts, it does not guess.** Three sources: the document, what was typed on this computer, and
+  the 3,000 commonest words of English. Which word came after which two decides first, so phrases
+  finish too. Replayed over the guide (12,000 words) it saves about 6% of the keys, and shows a wrong
+  word once in seven words.
+- **Learned after twice.** Typed once may be a slip.
+- **It stays here.** `finish.json` in app storage; words of letters only, never sent; Settings empties it.
+- **The grey is not text.** CSS draws it, so a copy, a screen reader and a test see what was typed.
+
+**Rejected.** A language model: megabytes, slower than typing, and it writes things the writer did not.
+
+### D288. The page gets shorter by a slider
+**Context.** The owner (26 Dec 2026) likes the "shorter" function of SmartFonter, their font maker, and
+asked for what else of it is useful here. There it folds words by lists alone. A Selfscribe document
+knows more: which text is an aside, a warning or a task, because its rules say so.
+
+**Adopted.**
+- **View › Make the page shorter.** One slider, five steps: filler, stock phrases and long ways round;
+  asides, words of degree and praise; sentences that only add detail; all but each paragraph's first
+  sentence and what the reader has to do or know; small words. The file is never touched, and a copy
+  from the page says what the page says.
+- **The document decides.** `drop 1` to `drop 5` on a rule says when its text goes, `drop never` keeps
+  it at every step. It sets `--drop`, so a host reads it from the page (02 §4.3).
+- **The word lists are English.** In another language only what the rules `drop` goes.
+- **Where.** `selfscribe/length` in the public package, the app, the site's front page and reader, and as
+  a choice on an exported web page or website.
+- **In the rules font** (D279): a variable axis, `SHRT`, 0 to 100, "Shorten". The words close up by
+  themselves in any program that has sliders for a font, and CSS moves it. A font sees one line, so no
+  sentence goes: its steps are filler and swaps; asides in brackets, degree and praise; `a` and `the`;
+  linking words; `it`, `I`, `my`. Off until ticked: it makes the font larger.
+- **A font for the web:** the dialog saves a `.zip` with a `.woff`, its CSS and a page that shows both,
+  in place of copying CSS for a file many times larger.
+- **From the same place, as rulebooks of the gallery:** `slips` ("could of", "a apple", "the the"),
+  `ai-phrases`, and `cover` (keys, passwords and spoilers).
+
+**Rejected.** Every word in -ly as filler, as SmartFonter did until the same day: "family" and "supply" went too.
+A summary written by a model: it needs a connection, and it says things the writer did not. SmartFonter's
+moods, shaking and swear words. WOFF2: its packer would add 1.3 MB to the app.
+
+### D287. Text that draws itself
+**Context.** The owner (26 Dec 2026) asked for all that smart fonts can do: fonts that draw charts,
+convert miles, sort digits and highlight code by themselves. The rules font (D279) only coloured text.
+
+**Adopted.** Two style words.
+- `draw NAME` shows the text of a mark as one of thirty drawings (bar, slider, pie, ring, stars, dots,
+  tally, change, bars, line, heat, sort, sum, metric, imperial, roman, clock, hours, switch, tick, tabs,
+  keys, track, swatch, cover, dice, knit, morse, beats, chords). It sets the element's font to a small
+  font of that name and `--draw: NAME`. A host swaps the font through `--draw-NAME`.
+- `show "…"` shows other words in place of those typed.
+- **The text stays the text.** Nothing is written into the file; copying gives what was typed.
+- **Playing.** Drawings with a hand in them are pressed, slid or lifted. `play()` is a pure function from
+  text and touch to text, shared by the app and the site. One drag is one undo. In a sentence only the
+  number and its drawing are held: a click on the words is a click.
+- **Rulebooks.** `use drawings` has a mark for each. `use wording` marks worn and long phrases; its long
+  list also tests a font with hundreds of rules.
+- **The rules font** draws them too, on any letters: the three included, or the person's own files, unless
+  the font forbids changes. Its copyright and licence go along.
+- **When a font is full** (65,535 glyphs), what the document does not use goes first, and is listed.
+- **Everywhere a document goes** the fonts it shows go too, and no others: exports, a file that carries its
+  editor (D283; drawings are dragged there as well), `<self-doc>` on a web page, `self render --plugins`
+  and `self pdf`. Plain `self render` writes no files beside its page, so there the text shows as typed.
+
+**Rejected.** Drawings as script or SVG in the page: they would be missing from a text box, a plain web
+page and other programs. Drawing while a font cannot (a time slider, a block's chart): that is a plugin.
+
 ### D286. The web app shows only what works in a browser
 **Context.** The web app is the desktop app's page without its shell, and it showed the shell's
 features too: a check for updates, how to install them, file types, a shortcut for every app, sync,

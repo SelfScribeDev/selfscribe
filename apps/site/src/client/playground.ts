@@ -1,6 +1,7 @@
 // The playground: editor and preview (06 §1 modes), template picker, diagnostics list,
 // AST JSON view, and a shareable link that carries the document in the URL fragment.
 
+import { Transaction } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import { dispose, hydrate, registerPlugin, type EditHost } from 'selfscribe/client';
 import { type EngineResult, setMode, syncScroll } from 'selfscribe-cm6';
@@ -8,6 +9,7 @@ import { catalog, readPlugin } from 'selfscribe-plugins';
 import { decodeShare, encodeShare } from '../shared/share.ts';
 import type { AstRequest, AstResponse } from './ast-worker.ts';
 import { renderDiagnostics, summary } from './diags.ts';
+import { HANDS_CSS, markDrawings, placeOf, playIn } from './drawn.ts';
 import { createEditor } from './editor.ts';
 import { parseExample } from './engine.ts';
 import { ShadowPreview } from './preview.ts';
@@ -96,10 +98,45 @@ const edits: EditHost = {
   },
 };
 
+// Text a rule draws (`draw bar`) is dragged and tapped on the page; the editor's text follows.
+let drawings: HTMLElement[] = [];
+const hands = document.createElement('style');
+hands.textContent = HANDS_CSS;
+preview.page.before(hands);
+playIn(previewHost, (e) => {
+  const el = e.composedPath().find((x): x is HTMLElement => x instanceof HTMLElement && x.dataset['play'] !== undefined);
+  const n = el ? drawings.indexOf(el) : -1;
+  if (!el || n < 0) return null;
+  const from = placeOf(el, view.state.doc.toString());
+  if (from < 0) return null;
+  const text = el.textContent ?? '';
+  let length = text.length;
+  const put = (insert: string, kept: boolean): void => {
+    view.dispatch({ changes: { from, to: from + length, insert }, userEvent: 'input.scrub', annotations: Transaction.addToHistory.of(kept) });
+    length = insert.length;
+  };
+  return {
+    name: getComputedStyle(el).getPropertyValue('--draw').trim(),
+    text,
+    el: () => drawings[n] ?? null,
+    write: (next) => {
+      const now = drawings[n];
+      if (now) now.textContent = next;
+      put(next, false);
+    },
+    // One step to undo, however long the drag was.
+    done: (start, now) => {
+      put(start, false);
+      put(now, true);
+    },
+  };
+});
+
 function onResult(result: EngineResult, view: EditorView): void {
   const root = preview.page.getRootNode();
   if (root instanceof ShadowRoot) dispose(root);
   preview.update(result);
+  drawings = result.css.includes('--draw:') ? markDrawings(preview.content) : [];
   if (root instanceof ShadowRoot) void hydrate(root, { edits });
   diagSummary.textContent = summary(result.diagnostics);
   renderDiagnostics(diagList, result.diagnostics, view);

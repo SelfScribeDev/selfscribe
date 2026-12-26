@@ -17,6 +17,7 @@ import { init, parseAsync, render_html, type Diagnostic } from 'selfscribe';
 import { dispose, hydrate } from 'selfscribe/client';
 import { STYLES_CSS, styleClasses, styleValue, styleWords } from 'selfscribe/styles';
 import { registerPlugins, setFields } from 'selfscribe-plugins/core';
+import { drawingsIn, loadDrawings, onDark } from './drawings.js';
 import { readSource } from './source.js';
 
 export interface DocOptions {
@@ -170,6 +171,13 @@ export async function renderDocument(target: Element, source: string, options: D
     setFields(body, fields);
     page.append(body);
     root.replaceChildren(style, page);
+    const drawings = css.includes('--draw:') ? drawingsIn(css, root) : [];
+    if (drawings.length > 0) loadDrawings(drawings, doc);
+    // On a dark page the document's palette and drawings take their dark colours.
+    if (onDark(body)) {
+      body.style.setProperty('color-scheme', 'dark');
+      body.style.setProperty('font-palette', 'dark');
+    }
     await hydrate(page);
   }
 

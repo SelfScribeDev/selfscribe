@@ -19,6 +19,9 @@ use crate::error::CliError;
 pub const SCRIPT: &str = "hydrate.js";
 /// The target names it draws, one per line.
 pub const TARGETS: &str = "plugins.txt";
+/// The fonts behind `draw NAME` (D287): a stylesheet, and a folder of files it names.
+pub const DRAWINGS: &str = "draw.css";
+const DRAWING_FILES: &str = "draw";
 /// The folder beside a page that holds its copy of the script.
 pub const FOLDER: &str = "selfscribe-embed";
 /// The variable that names the embed folder.
@@ -104,17 +107,63 @@ pub fn targets(text: &str) -> Vec<String> {
 pub fn place(embed: &Embed, out: &Path) -> Result<String, CliError> {
     let parent = out.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or_else(|| Path::new("."));
     let folder = parent.join(FOLDER);
-    let from = embed.dir.join(SCRIPT);
-    let to = folder.join(SCRIPT);
-    let same_file = match (std::fs::canonicalize(&from), std::fs::canonicalize(&to)) {
+    copy_new(&embed.dir.join(SCRIPT), &folder.join(SCRIPT), "copy the plugin script to")?;
+    Ok(format!("{FOLDER}/{SCRIPT}"))
+}
+
+/// Copies `from` to `to` unless the same file is there already.
+fn copy_new(from: &Path, to: &Path, what: &'static str) -> Result<(), CliError> {
+    let same_file = match (std::fs::canonicalize(from), std::fs::canonicalize(to)) {
         (Ok(a), Ok(b)) => a == b,
         _ => false,
     };
-    if !same_file && !same_bytes(&from, &to) {
-        std::fs::create_dir_all(&folder).map_err(|e| CliError::io("create", &folder, &e))?;
-        std::fs::copy(&from, &to).map_err(|e| CliError::io("copy the plugin script to", &to, &e))?;
+    if same_file || same_bytes(from, to) {
+        return Ok(());
     }
-    Ok(format!("{FOLDER}/{SCRIPT}"))
+    if let Some(folder) = to.parent() {
+        std::fs::create_dir_all(folder).map_err(|e| CliError::io("create", folder, &e))?;
+    }
+    std::fs::copy(from, to).map(|_| ()).map_err(|e| CliError::io(what, to, &e))
+}
+
+/// The drawings a stylesheet's rules ask for (`--draw: bar`), each once.
+fn drawings(css: &str) -> Vec<&str> {
+    let mut out: Vec<&str> = Vec::new();
+    for part in css.split("--draw: ").skip(1) {
+        let name = &part[..part.find(|c: char| !c.is_ascii_lowercase()).unwrap_or(part.len())];
+        if !name.is_empty() && !out.contains(&name) {
+            out.push(name);
+        }
+    }
+    out
+}
+
+/// The stylesheet of the fonts the rules in `css` draw with, or `None` when they draw nothing or
+/// the embed folder is from before drawings. With `out`, the fonts are copied beside that page.
+pub fn drawing_fonts(embed: &Embed, css: &str, out: Option<&Path>) -> Result<Option<PathBuf>, CliError> {
+    let names = drawings(css);
+    let sheet = embed.dir.join(DRAWINGS);
+    if names.is_empty() || !sheet.is_file() {
+        return Ok(None);
+    }
+    let Some(out) = out else { return Ok(Some(sheet)) };
+    let parent = out.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or_else(|| Path::new("."));
+    let folder = parent.join(FOLDER);
+    copy_new(&sheet, &folder.join(DRAWINGS), "copy the drawing fonts to")?;
+    for name in names {
+        for file in [format!("{name}.woff2"), format!("{name}-serif.woff2")] {
+            let from = embed.dir.join(DRAWING_FILES).join(&file);
+            if from.is_file() {
+                copy_new(&from, &folder.join(DRAWING_FILES).join(&file), "copy the drawing fonts to")?;
+            }
+        }
+    }
+    Ok(Some(PathBuf::from(format!("{FOLDER}/{DRAWINGS}"))))
+}
+
+/// The line of a page's head that loads the drawing fonts.
+pub fn drawings_tag(href: &str) -> String {
+    format!("<link rel=\"stylesheet\" href=\"{}\">\n", crate::output::escape_html(href))
 }
 
 fn same_bytes(a: &Path, b: &Path) -> bool {
@@ -225,6 +274,35 @@ mod tests {
         let embed_here = Embed { dir: d.join(FOLDER), ..embed_here };
         place(&embed_here, &beside).unwrap();
         assert_eq!(std::fs::read_to_string(d.join(FOLDER).join(SCRIPT)).unwrap(), "// v2, longer");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_page_gets_the_drawing_fonts_its_rules_use() {
+        let d = scratch("drawings");
+        let src = d.join("embed");
+        std::fs::create_dir_all(src.join(DRAWING_FILES)).unwrap();
+        std::fs::write(src.join(SCRIPT), "// v1").unwrap();
+        std::fs::write(src.join(TARGETS), "chart\n").unwrap();
+        let embed = load(&src).unwrap();
+        let css = ".a { --draw: bar; } .b { --draw: metric; } .c { --draw: bar }";
+        let out = d.join("site").join("page.html");
+        // An older folder has no fonts: the text stays text.
+        assert_eq!(drawing_fonts(&embed, css, Some(&out)).unwrap(), None);
+        std::fs::write(src.join(DRAWINGS), "@font-face {}").unwrap();
+        for f in ["bar", "metric", "metric-serif", "pie"] {
+            std::fs::write(src.join(DRAWING_FILES).join(format!("{f}.woff2")), f).unwrap();
+        }
+        assert_eq!(drawing_fonts(&embed, ".a { color: red }", Some(&out)).unwrap(), None);
+        assert_eq!(drawing_fonts(&embed, css, None).unwrap(), Some(src.join(DRAWINGS)));
+        let href = drawing_fonts(&embed, css, Some(&out)).unwrap().unwrap();
+        assert_eq!(href, PathBuf::from("selfscribe-embed/draw.css"));
+        let mut there: Vec<String> = std::fs::read_dir(d.join("site").join(FOLDER).join(DRAWING_FILES))
+            .unwrap()
+            .map(|f| f.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        there.sort();
+        assert_eq!(there, ["bar.woff2", "metric-serif.woff2", "metric.woff2"]);
         let _ = std::fs::remove_dir_all(&d);
     }
 

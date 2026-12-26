@@ -14,6 +14,9 @@ function targetNames(): Plugin {
       const { PLUGIN_TARGETS } = await import('selfscribe-plugins/core');
       const lines = ['# The targets hydrate.js draws: self render --plugins gives them to the engine.', ...PLUGIN_TARGETS];
       this.emitFile({ type: 'asset', fileName: 'plugins.txt', source: `${lines.join('\n')}\n` });
+      // The names of the drawing fonts (`draw bar`), which vite.config.ts put in `draw/`.
+      const { readFileSync } = (await import('node:fs' as string)) as { readFileSync(p: string, e: string): string };
+      this.emitFile({ type: 'asset', fileName: 'draw.css', source: readFileSync('../selfscribe-font/assets/draw.css', 'utf8') });
     },
   };
 }

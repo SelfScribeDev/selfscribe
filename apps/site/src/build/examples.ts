@@ -62,7 +62,7 @@ export const CATEGORIES: readonly { id: string; label: string; short: string }[]
 /** The gallery's order by category, each category's strongest first (the editor's GALLERY_ORDER). */
 export const GALLERY_ORDER: Readonly<Record<string, readonly string[]>> = {
   money: ['budget', 'invoice', 'statements', 'sales-dashboard'],
-  plans: ['task-board', 'roadmap', 'project-plan', 'regatta-weekend', 'meeting-minutes', 'incident-review', 'on-call-runbook'],
+  plans: ['task-board', 'boat-refit', 'roadmap', 'project-plan', 'regatta-weekend', 'meeting-minutes', 'incident-review', 'on-call-runbook'],
   forms: ['survey-form', 'workshop-record', 'certificates', 'letter', 'contacts'],
   writing: ['cv', 'harbour-gazette', 'board-report', 'ferry-report', 'ferry-talk', 'travel-journal', 'recipe', 'review-marks', 'formal-check', 'screenplay'],
   study: ['lab-report', 'research-paper', 'maths-notes', 'study-deck', 'netfilter-lesson'],

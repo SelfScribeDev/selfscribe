@@ -15,7 +15,11 @@ rule tag
   match  TAG
   out    span.tag
   style  label gold; transform: rotate(-1deg)
-line   * _   -> p.typo    { blod  size big  font-weight 600  italic }  as typo
+line   * _   -> p.typo    { blod  size big  font-weight 600  italic  draw bra  drop 9 }  as typo
+word   asap  -> span.full { show "as soon as possible"  warm }  as asap
+inline <_>   -> span.done { draw bar  warm }  as done
+inline [_]   -> span.said { draw metric }  as said
+inline {_}   -> span.kept { draw cover  drop never }  as kept
 ~~~
 ! Style words stand for CSS.
 
@@ -30,3 +34,5 @@ line   * _   -> p.typo    { blod  size big  font-weight 600  italic }  as typo
 NEW in the TAG box.
 
 * Problems point at the braces; the rest still applies.
+
+Words asap, bars <#####---> and units [5 miles] are the font's work, and {the end} is under a cover.

@@ -78,6 +78,7 @@ function near(el: Element | null, then: (el: HTMLElement) => void): void {
   seen.observe(el);
 }
 near(document.querySelector('[data-slide]'), (el) => void import('./slide.ts').then((m) => m.startSlide(el)));
+near(document.querySelector('[data-length]'), (el) => void import('./length.ts').then((m) => m.startLength(el)));
 near(document.querySelector('[data-shot]'), (el) => void import('./shot.ts').then((m) => m.startShot(el)));
 
 const fontBox = document.querySelector<HTMLElement>('[data-fontbox]');
@@ -85,6 +86,7 @@ const boxRules = fontBox?.querySelector<HTMLTextAreaElement>('.fontbox-rules');
 const boxText = fontBox?.querySelector<HTMLTextAreaElement>('.fontbox-text');
 const boxNote = fontBox?.querySelector<HTMLElement>('[data-fontbox-note]');
 const boxSave = fontBox?.querySelector<HTMLButtonElement>('[data-fontbox-save]');
+near(fontBox, (el) => el.classList.add('is-near'));
 if (fontBox && boxRules && boxText && boxNote && boxSave) {
   const family = fontBox.dataset['family'] ?? 'Rules';
   if (fromDisk) {
@@ -94,21 +96,13 @@ if (fontBox && boxRules && boxText && boxNote && boxSave) {
     let wait = 0;
     boxRules.addEventListener('input', () => {
       clearTimeout(wait);
-      wait = window.setTimeout(() => void import('./fontbox.ts').then((m) => m.refont(boxRules.value, boxText, family, boxNote)), 180);
+      wait = window.setTimeout(() => void import('./fontbox.ts').then((m) => m.refont(boxRules.value, boxText, { family }, boxNote)), 180);
     });
     boxSave.hidden = false;
     boxSave.addEventListener('click', async () => {
       const m = await import('./fontbox.ts');
-      const font = await m.makeFont(boxRules.value, boxText.value, family);
-      if ('problem' in font) {
-        boxNote.textContent = font.problem;
-        return;
-      }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([font.bytes.slice().buffer as ArrayBuffer], { type: 'font/ttf' }));
-      a.download = `${family}.ttf`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+      const font = await m.refont(boxRules.value, boxText, { family }, boxNote);
+      if (font) m.saveFont(font.bytes, `${family}.ttf`);
     });
   }
 }

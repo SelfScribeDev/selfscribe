@@ -101,7 +101,7 @@ export function templatesPage(sources: TemplateSource[]): TemplatesPage {
     '<h1>Templates</h1>',
     markdown(
       [
-        'Six rule sets ship inside the engine and are imported by bare name, as in `use markdown` (05 §1).',
+        'Eight rule sets ship inside the engine and are imported by bare name, as in `use markdown` (05 §1).',
         'Each is an ordinary `.self` file in `templates/`: below is its source, a sample body, and that sample rendered by the engine at build time.',
         'Press **Try it** on a source to edit the rules and the sample together, or open it in the playground.',
         '',

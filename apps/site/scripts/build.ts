@@ -14,7 +14,9 @@ import { APP_URL, appPage, type Assets, docPage, homePage, readerPage, RELEASES_
 import { readerBody } from '../src/build/reader.ts';
 import { redirects } from '../src/build/release.ts';
 import { downloadsBox, homeBody } from '../src/build/front.ts';
+import { zipSync } from 'fflate';
 import { fontBoxFont } from '../src/build/wonder.ts';
+import { fontsBody } from '../src/build/fonts-page.ts';
 import { DONATE_URL, donateBox, donateRedirects } from '../src/build/donate.ts';
 import { slugify } from '../src/build/html.ts';
 import { guideRedirects, PAGE_OF_SOURCE, PAGES } from '../src/build/pages.ts';
@@ -76,7 +78,7 @@ ${HIGHLIGHT_CSS}`);
   ];
   for (const [from, to] of faces) await copyFile(new URL(`node_modules/${from}`, site), new URL(`assets/fonts/${to}`, dist));
   // The font of the front page's text box, made from its rules (src/build/wonder.ts).
-  await writeFile(new URL('assets/fonts/rules-font.woff', dist), await fontBoxFont());
+  await writeFile(new URL('assets/fonts/rules-font.woff2', dist), await fontBoxFont());
   // The same faces as data: URLs, for a page opened from disk, where a browser fetches no font
   // file (layout.ts links this stylesheet only there): site.css's @font-face rules, inlined.
   const siteCss = await readFile(new URL('src/styles/site.css', site), 'utf8');
@@ -86,12 +88,21 @@ ${HIGHLIGHT_CSS}`);
     if (!file) continue;
     // readFile gives a Buffer (typed as its Uint8Array in src/node-shim.d.ts).
     const data = ((await readFile(new URL(`assets/fonts/${file}`, dist))) as unknown as { toString(encoding: 'base64'): string }).toString('base64');
-    inline += `${rule.replace(/url\('fonts\/[\w.-]+'\)/, `url(data:font/${file.endsWith('.woff') ? 'woff' : 'woff2'};base64,${data})`)}\n`;
+    inline += `${rule.replace(/url\('fonts\/[\w.-]+'\)/, `url(data:font/woff2;base64,${data})`)}\n`;
   }
   await writeFile(new URL('assets/fonts-file.css', dist), inline);
   // The guide's pictures (docs/images/), which its pages show from assets/images/.
   await mkdir(new URL('assets/images/', dist), { recursive: true });
   for (const n of await readdir(new URL('docs/images/', repo))) await copyFile(new URL(`docs/images/${n}`, repo), new URL(`assets/images/${n}`, dist));
+  // The drawing fonts (D287) for this site's documents, and all of them in one file to take away.
+  const drawings = new URL('packages/selfscribe-font/assets/', repo);
+  await mkdir(new URL('assets/draw/', dist), { recursive: true });
+  const pack: Record<string, Uint8Array> = {};
+  for (const n of ['draw.css', 'OFL.txt', ...(await readdir(new URL('draw/', drawings))).map((f) => `draw/${f}`)]) {
+    pack[n] = await readFile(new URL(n, drawings));
+    if (n !== 'OFL.txt') await copyFile(new URL(n, drawings), new URL(`assets/${n}`, dist));
+  }
+  await writeFile(new URL('assets/selfscribe-drawings.zip', dist), zipSync(pack, { level: 6, mtime: new Date('2026-01-01T00:00:00Z') }));
   // Document styles (D79): the stylesheet every host shares.
   await copyFile(new URL('templates/styles.css', repo), new URL('assets/styles.css', dist));
 }
@@ -210,6 +221,9 @@ async function main(): Promise<void> {
         await writeFile(new URL(p.file, dist), widePage(def, p.title, p.body, assets, 'example'));
       }
       log(`${page.file.padEnd(26)} ${ex.diagnostics.length} documents and rulebooks, rendered with plugins`);
+    } else if (page.kind === 'fonts') {
+      html = widePage(page, 'Fonts that draw', fontsBody(APP_URL), assets, 'fonts', 'fonts');
+      log(`${page.file.padEnd(26)} drawings, and a font made from rules`);
     } else if (page.kind === 'reader') {
       html = readerPage(page, 'Read a document', readerBody(APP_URL, await readExamples(repo)), assets);
       log(`${page.file.padEnd(26)} reader`);

@@ -25,7 +25,8 @@ export default defineConfig({
         format: 'es',
         entryFileNames: '[name].js',
         chunkFileNames: 'parts/[name]-[hash].js',
-        assetFileNames: 'parts/[name]-[hash][extname]',
+        // The drawing fonts keep their names: the command line's pages load them by name too.
+        assetFileNames: (file) => (/^[a-z]+(-serif)?\.woff2$/.test(file.name ?? '') ? 'draw/[name][extname]' : 'parts/[name]-[hash][extname]'),
       },
     },
   },

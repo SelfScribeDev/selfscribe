@@ -125,6 +125,9 @@ pub const WORDS: &[&str] = &[
     "scroll",
     "no-bullets",
     "bullet",
+    "draw",
+    "show",
+    "drop",
     "keep-together",
     "new-page",
     // combinations
@@ -133,6 +136,18 @@ pub const WORDS: &[&str] = &[
     "label",
     "callout",
 ];
+
+/// What `draw NAME` can draw. The drawing is a font's work (`packages/selfscribe-font`): the text
+/// stays as typed, in a font named after the drawing that shows it as a bar, a chart, a switch.
+/// Where the font is not there, the text is what one sees.
+pub const DRAWINGS: &[&str] = &[
+    "bar", "slider", "pie", "ring", "bars", "line", "heat", "change", "stars", "dots", "tick", "switch",
+    "track", "tabs", "keys", "swatch", "cover", "tally", "beats", "chords", "knit", "dice", "clock", "hours",
+    "sum", "metric", "imperial", "roman", "morse", "sort",
+];
+
+/// Drawings that are words or long: they may break over lines like any text.
+const DRAWN_TEXT: &[&str] = &["change", "cover", "sum", "metric", "imperial", "roman", "morse"];
 
 const FONT_UI: &str = "var(--doc-font-ui, system-ui, sans-serif)";
 const FONT_SERIF: &str =
@@ -565,9 +580,13 @@ fn distance(a: &str, b: &str) -> usize {
 
 /// The closest style word to `t`, if one is close.
 pub fn suggest(t: &str) -> Option<&'static str> {
+    closest(t, WORDS)
+}
+
+fn closest(t: &str, words: &[&'static str]) -> Option<&'static str> {
     let lower = t.to_ascii_lowercase();
     let limit = if lower.chars().count() <= 3 { 1 } else { 2 };
-    WORDS
+    words
         .iter()
         .map(|w| (distance(&lower, w), *w))
         .filter(|(d, _)| *d <= limit)
@@ -1002,6 +1021,63 @@ impl<'a> Words<'a, '_> {
                     None => self.need("tilt", "an angle in degrees", "-2"),
                 }
             }
+            "draw" => match self.peek_lower().filter(|n| DRAWINGS.contains(&n.as_str())) {
+                Some(name) => {
+                    self.i += 1;
+                    self.hard(format!("--draw: {name}"));
+                    self.hard(format!(
+                        "font-family: var(--draw-{name}, \"Selfscribe {name}\"), var(--doc-font, system-ui), sans-serif"
+                    ));
+                    // Both keep the font at work where a host spaces letters or stops them joining.
+                    self.hard("letter-spacing: 0");
+                    self.hard("font-feature-settings: \"calt\"");
+                    if !DRAWN_TEXT.contains(&name.as_str()) {
+                        self.hard("white-space: nowrap");
+                    }
+                }
+                None => match self.peek().filter(|t| !WORDS.contains(&t.to_ascii_lowercase().as_str())) {
+                    Some(t) => {
+                        self.i += 1;
+                        let known = match closest(t, DRAWINGS) {
+                            Some(s) => format!("did you mean '{s}'?"),
+                            None => format!("there are {}", DRAWINGS.join(", ")),
+                        };
+                        self.problem(format!("unknown drawing '{t}'; {known}"));
+                    }
+                    None => self.need("draw", "what to draw", "bar"),
+                },
+            },
+            // Other words in place of those typed. They stand in `::before` (render/css.rs); the
+            // ones typed keep no room, and are what is copied and searched.
+            "show" => match self.peek().filter(|t| is_quoted(t)).map(ToString::to_string) {
+                Some(text) => {
+                    self.i += 1;
+                    self.hard(format!("--show: {text}"));
+                    for d in [
+                        "display: inline-grid",
+                        "grid-template-columns: max-content 0",
+                        "white-space: nowrap",
+                        "overflow: clip",
+                    ] {
+                        self.hard(d);
+                    }
+                }
+                None => self.need("show", "what to show instead, in quotes", "\"as soon as possible\""),
+            },
+            // When it goes as a reader shortens the page (`selfscribe/length`): 1 first, 5 last.
+            "drop" => match self.peek_lower().filter(|t| t == "never" || is_number(t)) {
+                Some(step) => {
+                    self.i += 1;
+                    if matches!(step.as_str(), "1" | "2" | "3" | "4" | "5" | "never") {
+                        self.hard(format!("--drop: {step}"));
+                    } else {
+                        self.problem(format!(
+                            "'drop' goes from 1 (first) to 5 (last), or 'never', not '{step}'"
+                        ));
+                    }
+                }
+                None => self.need("drop", "a step from 1 to 5, or 'never'", "2"),
+            },
             "clip" => self.hard("overflow: hidden"),
             "scroll" => self.hard("overflow: auto"),
             "no-bullets" => {
@@ -1420,6 +1496,30 @@ mod tests {
                 "text-transform: uppercase"
             ]
         );
+    }
+
+    #[test]
+    fn a_text_can_draw_itself_or_show_another() {
+        assert_eq!(
+            css("draw bar"),
+            [
+                "--draw: bar",
+                "font-family: var(--draw-bar, \"Selfscribe bar\"), var(--doc-font, system-ui), sans-serif",
+                "letter-spacing: 0",
+                "font-feature-settings: \"calt\"",
+                "white-space: nowrap"
+            ]
+        );
+        assert_eq!(css("draw metric").len(), 4);
+        assert_eq!(css("show \"→\"").first().map(String::as_str), Some("--show: \"→\""));
+        assert_eq!(problems("draw bra"), ["unknown drawing 'bra'; did you mean 'bar'?"]);
+        assert_eq!(problems("draw bold"), ["'draw' needs what to draw, as in 'draw bar'"]);
+        assert!(problems("draw spaceship")[0].starts_with("unknown drawing 'spaceship'; there are bar, "));
+        assert_eq!(problems("show").len(), 1);
+        assert_eq!(css("drop 2"), ["--drop: 2"]);
+        assert_eq!(css("drop never"), ["--drop: never"]);
+        assert_eq!(problems("drop 9"), ["'drop' goes from 1 (first) to 5 (last), or 'never', not '9'"]);
+        assert_eq!(problems("drop bold"), ["'drop' needs a step from 1 to 5, or 'never', as in 'drop 2'"]);
     }
 
     #[test]

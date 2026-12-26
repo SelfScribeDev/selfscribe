@@ -10,6 +10,7 @@ import { createWorker } from 'selfscribe/worker';
 import { styleClasses, styleValue, styleWords } from 'selfscribe/styles';
 import { EXAMPLE_PATH, EXAMPLE_VARS, resolveVirtual } from '../shared/examples.ts';
 import { decodeShareAsync, encodeShareAsync } from '../shared/share-stream.ts';
+import { shortenable } from './length.ts';
 import { onThemeChange, setupMenu, setupThemeToggle } from './theme.ts';
 
 function need<T extends Element>(sel: string): T {
@@ -372,6 +373,9 @@ function titleOf(result: WorkerResult): string {
   return 'Untitled document';
 }
 
+/** The slider in the bar: how long the page is. */
+const short = shortenable(need<HTMLElement>('#rd-length'), page, docEl);
+
 /** Draws a parse result into the page (plugins follow in `show`). */
 function draw(result: WorkerResult): void {
   const words = styleWords(styleValue(result.settings));
@@ -388,6 +392,7 @@ function draw(result: WorkerResult): void {
   const tpl = document.createElement('template');
   tpl.innerHTML = `<style>${result.css.replace(/<\/style/gi, '<\\/style')}</style>${result.html}`;
   showNotes(placeMedia(tpl.content));
+  short.wait();
   docEl.replaceChildren(tpl.content);
   const title = titleOf(result);
   document.title = title;
@@ -402,6 +407,8 @@ async function hydrateNow(seq: number): Promise<void> {
   if (!d || seq !== shown) return;
   await d.hydrate(root);
   if (seq !== shown) return;
+  // The slider that shortens it, once what the plugins draw is there and can be left whole.
+  short.ready();
   // Plugins draw pictures too (cards with a picture column): their dropped files are placed now.
   placeMedia(docEl);
   host.dataset['drawn'] = 'done';

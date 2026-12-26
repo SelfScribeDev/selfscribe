@@ -85,6 +85,10 @@ export interface Machine {
   left: { id: number; why: string }[];
   /** Rules it does follow. */
   kept: number[];
+  /** The invisible companions of the letters. */
+  notes: number[];
+  /** The one that stands at the end of the text. */
+  end: number;
 }
 
 /** What two contexts share when their letters look the same. */
@@ -296,11 +300,12 @@ export function buildMachine(rules: readonly FontRule[], looks: Looks, glyphOf: 
         const m = /^([\w-]+)?(?:\.([\w.-]+))?/.exec(r.modifiers.split.target);
         look = looks.apply(own, m?.[1] ?? '', (m?.[2] ?? '').split('.').filter(Boolean), []);
       }
-      return { look, draw: null, scan: !r.modifiers.verbatim && p.word === null && r.target !== 'hidden', link };
+      // What draws itself is read by the drawing, not for marks inside it.
+      return { look, draw: null, scan: !look.draw && !r.modifiers.verbatim && p.word === null && r.target !== 'hidden', link };
     }
-    const hides = options.marks === 'hidden' && r.where !== 'block' && r.target !== '' && r.target !== 'hidden' && r.content.length > 0;
-    if (s.part === 'slot') return { look: options.marks === 'shown' ? own : { ...looks.aside(own), gone: hides }, draw: null, scan: false, link };
-    if (options.marks === 'shown') return { look: own, draw: null, scan: false, link };
+    const hides = (options.marks === 'hidden' || own.draw !== null) && r.where !== 'block' && r.target !== '' && r.target !== 'hidden' && r.content.length > 0;
+    if (s.part === 'slot') return { look: options.marks === 'shown' ? { ...own, draw: null } : { ...looks.aside(own), gone: hides }, draw: null, scan: false, link };
+    if (options.marks === 'shown') return { look: { ...own, draw: null }, draw: null, scan: false, link };
     const sp = p.segs[s.seg]?.spellings[0] as Spelling;
     const text = s.part === 'cut' ? (r.modifiers.split?.sep ?? '') : String.fromCodePoint([...(sp.classes[s.at] ?? SPACE)][0] as number);
     const draw = drawingOf(p, s.part === 'cut' ? 1 : s.seg, s.at, sp.classes.length, text);
@@ -325,6 +330,7 @@ export function buildMachine(rules: readonly FontRule[], looks: Looks, glyphOf: 
   // left, a rule inside another keeps the look around it.
   const leads = new Map<number, Map<number, number>>();
   const seen = new Set([X0]);
+  const full = new Set<number>();
   const enter = (from: number, p: Program, slots: Needed): number[] => {
     const f = contexts.get(from) as Context;
     const parts = [...p.states.values()].map((s) => {
@@ -334,6 +340,7 @@ export function buildMachine(rules: readonly FontRule[], looks: Looks, glyphOf: 
     });
     const fresh = new Map(parts.map((x) => [lookKey(x.to), cost(x.to, x.letters)]));
     const fits = spent + [...fresh.values()].reduce((a, b) => a + b, 0) <= options.maxGlyphs;
+    if (!fits && from === X0) full.add(p.r.id);
     const found: number[] = [];
     for (const { s, to, letters } of parts) {
       const x = fits ? context(to, letters) : from;
@@ -367,6 +374,7 @@ export function buildMachine(rules: readonly FontRule[], looks: Looks, glyphOf: 
         frontier.push(y);
       }
   }
+  for (const id of full) if (id > 0) left.push({ id, why: 'the font is full' });
   const anyX: Glyphs = [...contexts.keys()];
   const scan: Glyphs = anyX.filter((x) => contexts.get(x)?.scan);
   const noScan: Glyphs = anyX.filter((x) => !contexts.get(x)?.scan);
@@ -643,5 +651,5 @@ export function buildMachine(rules: readonly FontRule[], looks: Looks, glyphOf: 
     for (let d = 0; d < options.depth; d++) for (const l of pass) run(l);
   }
 
-  return { lookups, order, contexts, needed, twins, escape, next, left, kept: [...new Set(kept)].filter((id) => id > 0) };
+  return { lookups, order, contexts, needed, twins, escape, next, left, kept: [...new Set(kept)].filter((id) => id > 0), notes: [...anyT, ...anyX, BEG, END], end: END };
 }

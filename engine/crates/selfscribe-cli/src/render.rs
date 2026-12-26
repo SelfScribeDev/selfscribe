@@ -213,6 +213,15 @@ pub fn html_of(ra: &RenderArgs, loc: &Located, doc: &Document) -> Result<String,
             (None, Some(o)) => embed::place(&page.embed, o)?,
             (None, None) => return Err(CliError::Usage("--plugins needs -o OUT".into())),
         };
+        // `self pdf` prints a page in a folder of its own, with the script where it is; so are the fonts.
+        let beside = if page.script_href.is_some() { None } else { ra.out.as_deref() };
+        if let Some(sheet) = embed::drawing_fonts(&page.embed, &out.css, beside)? {
+            let href = match beside {
+                Some(_) => sheet.to_string_lossy().into_owned(),
+                None => crate::pdf::file_url(&std::path::absolute(&sheet).unwrap_or(sheet)),
+            };
+            head.push_str(&embed::drawings_tag(&href));
+        }
         head.push_str(&embed::script_tag(&src));
     } else {
         head.push_str(&ra.head_extra);

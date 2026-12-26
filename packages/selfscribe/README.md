@@ -36,6 +36,7 @@ doc.free();                      // frees the engine's memory now (garbage colle
 | `selfscribe/client` | in the page: `registerPlugin`, `hydrate(root)` (draws charts, diagrams, data views), `buildDom` (DOM from `render_tree`, no `innerHTML`) |
 | `selfscribe/styles` | the shared stylesheet for document looks (`set style paper`…) |
 | `selfscribe/morph` | a text that becomes its page, word by word, with a slider or a play button |
+| `selfscribe/length` | a page that gets shorter: `foldIn` readies it, `setLength` moves it from all of it to its core, `shorter` does plain text. English words, and any text a rule says to `drop` |
 | `selfscribe/paper` | a page whose screenshot carries its document: `drawPaper`, `putPaper`, and `PaperReader` to read the picture. It carries the whole source, hidden lines too |
 
 `parse(text, options)` takes `path` (the document's name, for messages and relative `use`),

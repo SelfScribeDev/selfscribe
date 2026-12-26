@@ -6,6 +6,28 @@ What changed for people who use the packages (`selfscribe`, `selfscribe-plugins`
 Versions: the packages and the engine are 0.x until they are published, and move together;
 the headings below name the app version each change came with.
 
+## 0.9.6
+
+Text that draws itself. Two style words: `draw NAME` shows a mark's text as one of thirty drawings
+(a bar, stars, a chart, a switch, a sum with its answer), and `show "..."` shows other words in its
+place. The text stays what was typed. Two built-in rulebooks: `use drawings` and `use wording`.
+
+`selfscribe-font`: `compileFont` draws them too, takes any letters (`makeWith`: a `.ttf`, `.otf`,
+`.ttc` or `.woff`), and leaves out the rules a document does not use when a font is full. `drawFont`
+makes the font of one drawing, `assets/draw.css` has them ready for a web page, and
+`selfscribe-font/play` says what a drag or a tap makes of the text.
+
+`selfscribe-embed`, `self render --plugins` and `self pdf` load the drawing fonts a document uses.
+On a dark page, `<self-doc>` takes the document's dark colours.
+
+A page that gets shorter by a slider. `selfscribe/length`, a new part of `selfscribe`: `foldIn` readies
+an element, `setLength` moves it from 0 (all of it) to 100 (its core), and `shorter` does the same to
+plain text. The style word `drop 1` to `drop 5`, or `drop never`, says when the text of a rule goes. Its
+word lists are English.
+
+`selfscribe-font`: `length` puts that slider in the font as a variable axis, `SHRT`. `toWoff` packs a font
+for the web, and `fontCss` takes a third argument for the axis.
+
 ## 0.9.5
 
 `selfscribe-font`, a new package: `compileFont` turns a document's rules into a colour font, so

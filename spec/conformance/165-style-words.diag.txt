@@ -1,3 +1,5 @@
 warning 18:1 unknown style word 'blod'; did you mean 'bold'?
 warning 18:1 'size' needs a size, as in 'size 1.2em'
 warning 18:1 'font-weight' is CSS: write it with a colon, 'font-weight: 600'
+warning 18:1 unknown drawing 'bra'; did you mean 'bar'?
+warning 18:1 'drop' goes from 1 (first) to 5 (last), or 'never', not '9'

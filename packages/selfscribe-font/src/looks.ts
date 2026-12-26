@@ -2,7 +2,8 @@
 // colour, a background, a cut and a size. What a letter cannot show (padding, columns, shadows)
 // is left out.
 
-import { colour, readsOn, splitTop, type ColourScope, type Rgba, type Shades } from './colour.js';
+import { colour, luminance, readsOn, splitTop, type ColourScope, type Rgba, type Shades } from './colour.js';
+import { isDrawing } from './draw.js';
 
 /** What stands in the place of a mark. */
 export type Drawing = 'bullet' | 'box' | 'ticked' | 'rule' | 'bar' | 'edge';
@@ -24,9 +25,23 @@ export interface Look {
   ground: readonly [scale: number, raise: number];
   /** Not drawn, and no width. */
   gone: boolean;
+  /** Round ends of a background, and the room in it before the first letter, in ems. */
+  round: number;
+  pad: number;
+  /** A line round the text. */
+  edge: Shades | null;
+  /** The line under it is a wave, in this colour (null: the text's). */
+  wave: boolean;
+  waveColour: Shades | null;
+  /** What the text draws itself as (`draw bar`). */
+  draw: string | null;
+  /** What stands in its place (`show "…"`), when `draw` is `show`. */
+  text: string | null;
+  /** The step of the slider at which it goes (`drop 2`): 0 for not said, -1 for never. */
+  drop: number;
 }
 
-export const PLAIN: Look = { fg: null, bg: null, bold: false, italic: false, underline: false, strike: false, caps: false, scale: 1, raise: 0, ground: [1, 0], gone: false };
+export const PLAIN: Look = { fg: null, bg: null, bold: false, italic: false, underline: false, strike: false, caps: false, scale: 1, raise: 0, ground: [1, 0], gone: false, round: 0, pad: 0, edge: null, wave: false, waveColour: null, draw: null, text: null, drop: 0 };
 
 /** The page a font is made for, when a colour has to be mixed with the text's own. */
 const INK: Shades = [
@@ -38,6 +53,8 @@ const INK: Shades = [
 export interface Styles {
   palette?: readonly { name: string; value: string; dark: string | null }[] | undefined;
   classes?: readonly { name: string; selector?: string; style: readonly string[] }[] | undefined;
+  /** Whether the font gets the slider that makes text shorter: `drop` rules are read only then. */
+  length?: unknown;
 }
 
 const same = (css: string): readonly [string, string] => [css, css];
@@ -119,7 +136,7 @@ export class Looks {
 
   /** `around` with an element, its classes and its own declarations on top. */
   apply(around: Look, target: string, classes: readonly string[], decls: readonly string[], extra: readonly string[] = []): Look {
-    const look: Look = { ...around, raise: 0 };
+    const look: Look = { ...around, raise: 0, draw: null, text: null };
     const el = Object.hasOwn(ELEMENTS, target) ? ELEMENTS[target] : undefined;
     let scale = 1;
     if (el) {
@@ -165,6 +182,14 @@ export class Looks {
       const c = bg === 'none' ? null : this.shades(both(bg), own, look.fg);
       look.bg = c && (c[0].a > 0 || c[1].a > 0) ? c : bg === 'none' ? around.bg : look.bg;
     }
+    if (look.bg && look.bg !== around.bg && !(fg && fg !== 'inherit')) {
+      const ink = look.fg ?? INK;
+      const reads = look.bg.map((b, i) => {
+        const [x, y] = [luminance(ink[i as 0 | 1]), luminance(b)].sort((a, c) => c - a) as [number, number];
+        return b.a < 0.6 || (x + 0.05) / (y + 0.05) > 2.2 ? ink[i as 0 | 1] : readsOn(b);
+      });
+      if (reads[0] !== ink[0] || reads[1] !== ink[1]) look.fg = reads as unknown as Shades;
+    }
     const weight = get('font-weight');
     if (weight) look.bold = weight === 'bold' || weight === 'bolder' || Number(weight) >= 550;
     const slant = get('font-style');
@@ -173,6 +198,11 @@ export class Looks {
     if (line) {
       look.underline = line.includes('underline');
       look.strike = line.includes('line-through');
+    }
+    look.wave = look.underline && `${line ?? ''} ${get('text-decoration-style') ?? ''}`.includes('wavy');
+    if (look.wave) {
+      const named = get('text-decoration-color') ?? splitTop(line ?? '', ' ').find((w) => !/^(underline|wavy|line-through|from-font|auto|[\d.]+(px|em|rem|%))$/.test(w));
+      look.waveColour = named ? this.shades(both(named), own, look.fg) : null;
     }
     const caps = get('text-transform');
     if (caps) look.caps = caps === 'uppercase';
@@ -186,6 +216,26 @@ export class Looks {
     look.raise = clamp(look.raise * scale, -0.4, 1.2);
     look.scale = clamp(around.scale * scale, 0.65, 1.6);
     if (look.bg !== around.bg) look.ground = [look.scale, look.raise];
+    // A background or a line of its own starts and ends with these letters.
+    const border = get('border');
+    const edge = border && !/^(0|none)\b/.test(border) ? this.shades(both(splitTop(border, ' ').find((w) => !/^([\d.]+(px|em|rem)?|solid|dashed|dotted|double|thin|medium|thick)$/.test(w)) ?? 'currentColor'), own, look.fg) : null;
+    if (edge || look.bg !== around.bg) {
+      look.edge = edge;
+      look.round = clamp(ems((get('border-radius') ?? '0').split(' ')[0] as string) ?? 0, 0, 3);
+      const pads = splitTop(get('padding') ?? '', ' ').map((w) => ems(w) ?? 0);
+      look.pad = clamp(ems(get('padding-inline') ?? get('padding-left') ?? '') ?? pads[1] ?? pads[0] ?? 0, 0, 0.8);
+    }
+    const drop = this.styles.length ? own.get('drop')?.trim() : undefined;
+    if (drop && look.drop <= 0) look.drop = drop === 'never' ? -1 : /^[1-5]$/.test(drop) ? Number(drop) : look.drop;
+    const draw = own.get('draw')?.trim();
+    const text = own.get('show')?.trim();
+    if (text && /^(["']).*\1$/.test(text)) {
+      look.draw = 'show';
+      look.text = text.slice(1, -1).replace(/\\([0-9a-f]{1,6}) ?/gi, (_m, h: string) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, '$1');
+      return look;
+    }
+    // A drawing looks the same wherever it stands: only its colours are its own.
+    if (draw && isDrawing(draw)) return { ...PLAIN, fg: look.fg, bg: look.bg, ground: look.ground, draw };
     if (get('display') === 'none') look.gone = true;
     const fade = Number(get('opacity') ?? 1);
     if (Number.isFinite(fade) && fade < 1) look.fg = this.faded(look.fg, clamp(fade, 0.25, 1));
@@ -202,7 +252,7 @@ export class Looks {
 
   /** The look of the marks themselves: quiet, on the same background. */
   mark(content: Look): Look {
-    return { ...content, fg: this.faded(content.fg, 0.42), underline: false, strike: false, italic: false };
+    return { ...content, fg: this.faded(content.fg, 0.42), underline: false, wave: false, strike: false, italic: false, draw: null };
   }
 
   /**

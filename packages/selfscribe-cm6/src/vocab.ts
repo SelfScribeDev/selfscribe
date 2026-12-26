@@ -146,7 +146,7 @@ export const ATTRIBUTES: Word[] = ['href', 'src', 'alt', 'title', 'lang', 'class
 
 export const GROUP_TARGETS = ['ul', 'ol', 'table', 'blockquote', 'dl', 'div', 'section', 'details'];
 export const CELL_TARGETS = ['td', 'th', 'li', 'span', 'dd'];
-export const BUILTIN_TEMPLATES = ['markdown', 'data', 'bbcode', 'comments', 'form', 'plain', 'workbook'];
+export const BUILTIN_TEMPLATES = ['markdown', 'data', 'bbcode', 'comments', 'form', 'plain', 'workbook', 'drawings', 'wording'];
 
 /** CSS properties offered inside `{ }` and `style`, with common values. */
 export const CSS: Record<string, string[]> = {

@@ -84,6 +84,9 @@ says, write CSS after a `;`: `{ card; position: sticky; top: 0 }`.
 | `no-bullets`, `bullet "→ "`, `keep-together`, `new-page` | Lists, and where pages break. |
 | `text "›"`, `text counter(step)`, `text attr(data-key)` | What `::before` or `::after` shows. |
 | `card C`, `chip C`, `label C`, `callout C` | Ready-made looks, each with an optional colour. Words after them change them. |
+| `draw bar`, `draw bars`, `draw switch`, `draw sum`, … | The text draws itself: a bar, a chart, a switch, a sum with its answer. |
+| `show "other words"` | Other words in place of those typed. Copying gives what was typed. |
+| `drop 1` … `drop 5`, `drop never` | When it goes as a reader makes the page shorter: 1 first, 5 last, or never. |
 
 ## Lines of the rules block
 
@@ -129,6 +132,7 @@ Your own settings are `set` lines in `preferences.self`. **Settings** writes the
 |---|---|
 | `set key-COMMAND` | New keys for a command: `set key-view.wrap Alt+Shift+Z`, or `none`. |
 | `set vim on` | Vim keys in the editor. |
+| `set finish-words off` | No grey words as you type. |
 | `set autocorrect off` | No corrections as you type. |
 | `set smart-typography on` | Curly quotes, dashes and the ellipsis as you type. |
 | `set style-check on` | Quiet hints on wordy phrases and long sentences. |

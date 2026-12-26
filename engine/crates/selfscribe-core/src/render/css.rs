@@ -125,12 +125,25 @@ fn push_class(out: &mut String, class: &ClassStyle) {
     origin_comment(out, &class.origin.file, class.origin.line);
     // Inside the document only: a host puts this CSS on its whole page, and a bare `.note`
     // would style the host's own elements too. `:where()` keeps the specificity of `.NAME`.
-    out.push_str(":where(.self-doc, .self-palette) .");
-    out.push_str(&class.name);
-    out.push_str(&class.selector);
+    let selector = format!(":where(.self-doc, .self-palette) .{}{}", class.name, class.selector);
+    push_block(out, &selector, &decls);
+}
+
+fn push_block(out: &mut String, selector: &str, decls: &[&str]) {
+    out.push_str(selector);
     out.push_str(" { ");
     out.push_str(&decls.join("; "));
     out.push_str(" }\n");
+    // `show "…"`: the words that stand in place of those typed.
+    if decls.iter().any(|d| d.starts_with("--show:")) && !selector.contains("::") {
+        out.push_str(selector);
+        out.push_str("::before { content: var(--show) }\n");
+    }
+    // `draw cover`: the pointer, a finger or the keyboard on it shows what is under.
+    if decls.contains(&"--draw: cover") && !selector.contains("::") {
+        out.push_str(selector);
+        out.push_str(":is(:hover, :focus) { font-feature-settings: \"calt\" 0 }\n");
+    }
 }
 
 fn push_rule(out: &mut String, rule: &Rule) {
@@ -143,11 +156,7 @@ fn push_rule(out: &mut String, rule: &Rule) {
         return;
     }
     origin_comment(out, &rule.origin.file, rule.origin.line);
-    out.push('.');
-    out.push_str(class);
-    out.push_str(" { ");
-    out.push_str(&decls.join("; "));
-    out.push_str(" }\n");
+    push_block(out, &format!(".{class}"), &decls);
 }
 
 #[cfg(test)]

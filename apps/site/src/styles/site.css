@@ -7,12 +7,13 @@
 @font-face { font-family: 'Newsreader Variable'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('fonts/newsreader-normal.woff2') format('woff2'); }
 @font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/plex-mono-400.woff2') format('woff2'); }
 @font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/plex-mono-600.woff2') format('woff2'); }
-@font-face { font-family: 'Rules Font'; font-display: swap; src: url('fonts/rules-font.woff') format('woff'); }
+@font-face { font-family: 'Rules Font'; font-display: swap; src: url('fonts/rules-font.woff2') format('woff2'); }
 @font-face { font-family: 'Instrument Sans Variable'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('fonts/instrument-sans.woff2') format('woff2'); }
 
 /* ---- tokens, light (every token defined here first) ----------------------------------- */
 :root {
   color-scheme: light;
+  font-palette: normal;
   --bg: #fcfcfa;
   --surface: #ffffff;
   --surface-2: #f5f5f2;
@@ -48,6 +49,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
+    font-palette: dark; /* the drawing fonts' colours for a dark page (assets/draw.css) */
     --bg: #0e0f12;
     --surface: #15171b;
     --surface-2: #1b1d22;
@@ -74,6 +76,7 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
+  font-palette: dark;
   --bg: #0e0f12;
   --surface: #15171b;
   --surface-2: #1b1d22;

@@ -45,6 +45,7 @@ export default defineConfig({
         playground: 'src/client/playground.ts',
         examples: 'src/client/examples.ts',
         reader: 'src/client/reader.ts',
+        fonts: 'src/client/fonts.ts',
       },
       output: {
         format: 'amd',
@@ -62,6 +63,8 @@ export default defineConfig({
           if (id.includes('vite/preload-helper') || id.includes('commonjsHelpers')) return 'runtime';
           // The front page's two demos, small and on their own.
           if (/[\\/]packages[\\/]selfscribe[\\/](dist|src)[\\/]client[\\/]morph\./.test(id)) return 'morph';
+          // Playing with a drawing needs none of the font compiler.
+          if (/[\\/]packages[\\/]selfscribe-font[\\/](dist|src)[\\/]play\./.test(id)) return 'play';
           if (/[\\/]packages[\\/]selfscribe-(font[\\/]|cm6[\\/](dist|src)[\\/](pattern|text)\.)/.test(id)) return 'font';
           if (/[\\/]packages[\\/]selfscribe(-plugins)?[\\/](dist|src)[\\/]client[\\/]|[\\/]packages[\\/]selfscribe-plugins[\\/]/.test(id)) return 'plugins';
           // The engine's worker client and the look classes on their own: the reader page needs

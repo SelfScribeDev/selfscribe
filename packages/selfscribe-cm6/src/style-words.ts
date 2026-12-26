@@ -6,7 +6,7 @@
  */
 
 /** What a word takes after it, for completion. */
-export type StyleWordTakes = 'colour' | 'colour?' | 'size' | 'size?' | 'number' | 'number?' | 'side' | 'side-size' | 'face' | 'text' | 'align' | 'pack' | 'sit' | 'float' | 'line' | 'grid' | 'bullet';
+export type StyleWordTakes = 'colour' | 'colour?' | 'size' | 'size?' | 'number' | 'number?' | 'side' | 'side-size' | 'face' | 'text' | 'align' | 'pack' | 'sit' | 'float' | 'line' | 'grid' | 'bullet' | 'drawing' | 'step';
 
 export interface StyleWord {
   word: string;
@@ -127,11 +127,49 @@ export const STYLE_WORD_LIST: readonly StyleWord[] = [
   w('bullet', 'layout', 'The mark before each item of a list, in quotes.', 'bullet "→ "', 'list-style-type: "→ "', { takes: 'bullet' }),
   w('keep-together', 'layout', 'Not split between two pages when printed.', 'keep-together', 'break-inside: avoid'),
   w('new-page', 'layout', 'Starts a new page when printed.', 'new-page', 'break-before: page'),
+  // ---- pictures and other words, by fonts (selfscribe-font)
+  w('draw', 'ready-made', 'The text draws itself: a bar, a chart, a switch, keys, a sum with its answer. It stays the text you typed, to select, copy and edit.', 'draw bar', '--draw: bar; font-family: var(--draw-bar, "Selfscribe bar"), var(--doc-font, system-ui), sans-serif; letter-spacing: 0; font-feature-settings: "calt"; white-space: nowrap', { takes: 'drawing' }),
+  w('show', 'ready-made', 'Shows other words in place of those typed, in quotes. Copying gives what was typed.', 'show "as soon as possible"', '--show: "as soon as possible"; display: inline-grid; grid-template-columns: max-content 0; white-space: nowrap; overflow: clip', { takes: 'text' }),
+  w('drop', 'ready-made', 'When it goes as a reader makes the page shorter: 1 first, 5 last, or `never`. Until then nothing changes.', 'drop 2', '--drop: 2', { takes: 'step' }),
   // ---- ready-made
   w('card', 'ready-made', 'A card: room inside, rounded corners, a faint border and background, in a colour when one is named.', 'card teal', 'padding: 1em 1.2em; border-radius: 0.6em; border: 1px solid color-mix(in srgb, teal 18%, transparent); background: color-mix(in srgb, teal 4%, transparent)', { takes: 'colour?' }),
   w('chip', 'ready-made', 'A small rounded label in a line of text, in a colour when one is named.', 'chip teal', 'display: inline-block; padding: 0.1em 0.6em; border-radius: 999px; font-size: 0.85em; background: color-mix(in srgb, teal 13%, transparent); color: teal', { takes: 'colour?' }),
   w('label', 'ready-made', 'Small bold spaced capitals in the face of labels, in a colour when one is named.', 'label teal', 'font: 700 0.75em/1.3 var(--doc-font-ui, system-ui, sans-serif); letter-spacing: 0.12em; text-transform: uppercase; color: teal', { takes: 'colour?' }),
   w('callout', 'ready-made', 'A box with a thick line on the left and a faint background, in a colour when one is named.', 'callout teal', 'padding: 0.7em 1em; border-left: 4px solid teal; border-radius: 0.3em; background: color-mix(in srgb, teal 8%, transparent)', { takes: 'colour?' }),
+];
+
+/** What `draw` can draw, with a text to try. The font package draws them and a test there checks the names. */
+export const STYLE_DRAWINGS: readonly { name: string; title: string; sample: string }[] = [
+  { name: 'bar', title: 'Progress bar', sample: '#####---' },
+  { name: 'slider', title: 'Slider', sample: '40%' },
+  { name: 'pie', title: 'Pie', sample: '40%' },
+  { name: 'ring', title: 'Ring', sample: '3/4' },
+  { name: 'bars', title: 'Bar chart', sample: '7 6 8 5 7 4 9' },
+  { name: 'line', title: 'Line chart', sample: '3 5 4 8 6 9' },
+  { name: 'heat', title: 'Heat map', sample: '1 4 2 8 5 7' },
+  { name: 'change', title: 'Change', sample: '+12%' },
+  { name: 'stars', title: 'Stars', sample: '4/5' },
+  { name: 'dots', title: 'Dots', sample: '7/10' },
+  { name: 'tick', title: 'Tick boxes', sample: '[x] [ ] (o) ( )' },
+  { name: 'switch', title: 'Switch', sample: 'on' },
+  { name: 'track', title: 'Track', sample: 'idea > [draft] > done' },
+  { name: 'tabs', title: 'Tabs', sample: '[Day] Week Month' },
+  { name: 'keys', title: 'Keys', sample: 'Ctrl+Shift+P' },
+  { name: 'swatch', title: 'Colour', sample: '#0b7a75' },
+  { name: 'cover', title: 'Cover', sample: 'the butler' },
+  { name: 'tally', title: 'Tally', sample: '13' },
+  { name: 'beats', title: 'Beats', sample: 'x--x--x-' },
+  { name: 'chords', title: 'Chords', sample: 'Am C G' },
+  { name: 'knit', title: 'Knitting', sample: 'kkppkkoo' },
+  { name: 'dice', title: 'Dice', sample: '5 3' },
+  { name: 'clock', title: 'Clock', sample: '14:30' },
+  { name: 'hours', title: 'Hours', sample: '9:00-17:30' },
+  { name: 'sum', title: 'Sum', sample: '347 + 589 =' },
+  { name: 'metric', title: 'Metric', sample: '26.2 miles' },
+  { name: 'imperial', title: 'Imperial', sample: '42 km' },
+  { name: 'roman', title: 'Roman numerals', sample: '2 14 99' },
+  { name: 'morse', title: 'Morse', sample: 'sos' },
+  { name: 'sort', title: 'Sort', sample: '31415926' },
 ];
 
 const BY_NAME = new Map<string, StyleWord>();
@@ -169,6 +207,10 @@ export function valuesAfter(word: string): readonly string[] {
       return ['fit'];
     case 'float':
       return ['left', 'right'];
+    case 'drawing':
+      return STYLE_DRAWINGS.map((d) => d.name);
+    case 'step':
+      return ['1', '2', '3', '4', '5', 'never'];
     case 'line':
       return ['solid', 'dashed', 'dotted', 'double', 'none'];
     default:

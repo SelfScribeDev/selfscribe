@@ -1,0 +1,39 @@
+/* The fonts behind `draw NAME` in a Selfscribe document's rules. Made by scripts/make-drawings.mjs.
+   Letters: Inter and Literata, SIL Open Font License (OFL.txt). A font loads only when used. */
+@font-face { font-family: "Selfscribe bar"; src: url("./draw/bar.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe slider"; src: url("./draw/slider.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe pie"; src: url("./draw/pie.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe ring"; src: url("./draw/ring.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe bars"; src: url("./draw/bars.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe line"; src: url("./draw/line.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe heat"; src: url("./draw/heat.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe change"; src: url("./draw/change.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe stars"; src: url("./draw/stars.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe dots"; src: url("./draw/dots.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe tick"; src: url("./draw/tick.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe switch"; src: url("./draw/switch.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe track"; src: url("./draw/track.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe tabs"; src: url("./draw/tabs.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe keys"; src: url("./draw/keys.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe swatch"; src: url("./draw/swatch.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe cover"; src: url("./draw/cover.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe tally"; src: url("./draw/tally.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe beats"; src: url("./draw/beats.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe chords"; src: url("./draw/chords.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe knit"; src: url("./draw/knit.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe dice"; src: url("./draw/dice.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe clock"; src: url("./draw/clock.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe hours"; src: url("./draw/hours.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe sum"; src: url("./draw/sum.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe metric"; src: url("./draw/metric.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe imperial"; src: url("./draw/imperial.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe roman"; src: url("./draw/roman.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe morse"; src: url("./draw/morse.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe sort"; src: url("./draw/sort.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe change serif"; src: url("./draw/change-serif.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe clock serif"; src: url("./draw/clock-serif.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe sum serif"; src: url("./draw/sum-serif.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe metric serif"; src: url("./draw/metric-serif.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe imperial serif"; src: url("./draw/imperial-serif.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe roman serif"; src: url("./draw/roman-serif.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Selfscribe sort serif"; src: url("./draw/sort-serif.woff2") format("woff2"); font-display: block; }

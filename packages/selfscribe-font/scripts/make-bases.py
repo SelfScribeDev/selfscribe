@@ -130,4 +130,5 @@ def make(name, package, subsets, regular, bold, mono):
 
 if __name__ == '__main__':
     make('mono', 'geist-mono', ['latin', 'latin-ext', 'symbols2'], 400, 700, True)
+    make('sans', 'inter', ['latin', 'latin-ext'], 400, 700, False)
     make('serif', 'literata', ['latin', 'latin-ext'], 400, 700, False)

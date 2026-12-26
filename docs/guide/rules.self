@@ -165,6 +165,49 @@ block  ``` style ... ```  -> style  verbatim
 The page's own colours are tokens such as `--doc-bg` and `--doc-link`, listed in
 [Reference](reference.self#the-pages-colours-and-fonts).
 
+## Let the text draw itself
+
+`draw` turns what is typed into a picture of it: a bar, stars, a small chart, a switch, a sum with
+its answer. `show` puts other words in place of the ones typed.
+
+```demo
+~~~ selfscribe
+use markdown
+inline  bar[_]   -> span.bar    { draw bar teal }
+line    steps: _ -> p.steps     { draw track teal }
+word    asap     -> span.soon   { show "as soon as possible" }
+~~~
+The hull is bar[70%] done. Reply asap.
+
+steps: plan > [glue] > paint
+```
+
+Drag a bar, tap a star or a switch, pull a number of a chart: the text changes with it. It is
+still text, so copying, searching and undo work as always.
+
+`use drawings` brings a mark for each of the thirty: `{bar 70%}`, `{stars 4/5}`, `{line 3 5 4 8}`,
+`{switch on}`, `{sum 12 + 30 =}`. The [fonts page](https://selfscribe.dev/fonts.html) shows them all.
+
+`use wording` underlines worn phrases and long ways round as you write, and names the shorter
+way when you point at one. `off just` leaves one word alone.
+
+Three more are under **Start › Examples**: *Grammar slips* marks "could of" and "the the",
+*AI phrases* marks "let that sink in" and its kind, and *Cover secrets* hides keys and spoilers
+until you point at them.
+
+## Say what goes first when the page gets shorter
+
+**View › Make the page shorter** has one slider. It takes out filler, then asides, then sentences
+that only add detail, until the main points are left. Your file stays as it is. `drop` says when
+the text of a rule goes: `drop 1` first, `drop 5` last, `drop never` not at all.
+
+```
+inline  ((_))  -> span.aside   { muted  drop 2 }
+line    !! _   -> p.alarm      { crimson bold  drop never }
+```
+
+The words it takes out are English. In another language, only what your rules `drop` goes.
+
 ## Borrow rules
 
 ```

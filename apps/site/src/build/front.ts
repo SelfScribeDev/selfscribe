@@ -7,7 +7,7 @@ import { exampleCard } from './examples-page.ts';
 import type { ExampleSource } from './examples.ts';
 import { escapeAttr, escapeText } from './html.ts';
 import { highlightPre, renderExample, renderSource } from './render.ts';
-import { fontBand, shotBand, slideBand } from './wonder.ts';
+import { fontBand, lengthBand, shotBand, slideBand } from './wonder.ts';
 import { EXAMPLE_PATH, EXAMPLE_VARS, resolveVirtual } from '../shared/examples.ts';
 import { tourIcon } from '../shared/tour-icons.ts';
 import { TUTORIALS, durationLabel, textAt } from 'selfscribe/tutorials';
@@ -231,7 +231,7 @@ const { html, css } = renderToHtml(text);`;
 
 /** The whole front page body, under the top bar. */
 export function homeBody(appUrl: string, examples: readonly ExampleSource[]): string {
-  return [hero(appUrl), slideBand((t) => wrappedCode(t, 'selfscribe')), gallery(examples), steps(), features(), justText(), shotBand(), fontBand(), waysIn(appUrl)].join('\n');
+  return [hero(appUrl), slideBand((t) => wrappedCode(t, 'selfscribe')), gallery(examples), steps(), features(), justText(), lengthBand(), shotBand(), fontBand(), waysIn(appUrl)].join('\n');
 }
 
 const PLATFORMS: readonly { os: string; name: string; note: string; items: readonly [string, string][] }[] = [

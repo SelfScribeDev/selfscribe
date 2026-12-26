@@ -100,6 +100,15 @@ whole drag back at once.
 Select numbers anywhere and the status bar shows their sum. **Fold to level 2** in the palette
 shows only the first two levels of headings.
 
+## Let it finish your words
+
+After two or three letters the rest of the word shows in grey. [[Tab]] writes it, [[Esc]] hides
+it, and typing on ignores it. A phrase you often write shows whole: `I hope th` offers
+`is finds you well`.
+
+It learns from the document and from what you type, and keeps that on your computer.
+**Settings › Editing** turns it off, or empties its memory with **Forget what it learned**.
+
 ## Insert text you use often
 
 Type `/` and a snippet's name at the start of a line, such as `/signature`, and press

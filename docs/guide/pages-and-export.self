@@ -64,6 +64,10 @@ To change the header and footer, choose **File › Export…**, then PDF, then
 The dialog says what each format cannot keep: a data view becomes a table in Word, and a
 diagram becomes a picture. It also chooses the colours, light, dark or your theme.
 
+A web page or website can have **a slider at the top that makes the page shorter**, so a reader
+picks how much of it to read. [Say what goes first](rules.self#say-what-goes-first-when-the-page-gets-shorter)
+with `drop`.
+
 Four lines tell every export about the document. An e-book shows them, and a web page uses
 them for search engines and link previews:
 
@@ -115,14 +119,22 @@ the whole text. Paste or drop the picture into Selfscribe and the document opens
 it and choose it in another program, and your marks are coloured there as you type them, with
 no plugin. The dialog shows it at work in a plain text box, where you can try it.
 
-- **Letters:** all of one width, or a book's.
+- **Letters:** of even width, plain, a book's, or your own: choose a font of this computer or drop
+  its files on the dialog. The licence of that font goes for the new one too.
 - **Marks:** as typed, quiet, or hidden.
+- **Drawings:** what the rules `draw` or `show` is in the font as well: bars, stars, charts,
+  switches, sums. Dragging them works in Selfscribe only.
+- **A slider that makes text shorter:** tick it, and the font itself takes out filler, then asides,
+  then small words. Design programs show it among a font's own sliders, as "Shorten". It works line
+  by line, so whole sentences stay.
+- **For a web page:** **Save for the web…** gives a `.zip` with a smaller font file, the CSS for it
+  and a page that shows both.
 - **Works in:** programs that draw colour fonts, such as web browsers. Others show the same
   letters in one colour.
 
 A font sees one line at a time, so what is written between two fences stays ordinary text. A
-sum or a chart stays the text it is written as. **Copy the CSS** gives what a web page needs to
-use it.
+`calc` block or a `chart` block stays the text it is written as. A font has room for so much: with
+very many rules, those the document does not use are left out, and the dialog lists them.
 
 ## Lock a web page with a passphrase
 

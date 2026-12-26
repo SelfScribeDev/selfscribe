@@ -127,6 +127,7 @@
   --doc-mark-bg: #56461a;
   --doc-table-head: #1e2127;
   color-scheme: dark;
+  font-palette: dark;
 }
 .self-page.self-s-light {
   --doc-bg: #ffffff;
@@ -141,6 +142,7 @@
   --doc-mark-bg: #fff0a6;
   --doc-table-head: #f3f5f8;
   color-scheme: light;
+  font-palette: light;
 }
 .self-page.self-s-paper {
   --doc-bg: #fdfbf6;
@@ -155,6 +157,7 @@
   --doc-mark-bg: #f4e3a3;
   --doc-table-head: #f4efe4;
   color-scheme: light;
+  font-palette: light;
 }
 
 /* Paper: a printed sheet on a desk. */
@@ -192,14 +195,35 @@
 
 .self-page:is(.self-s-serif, .self-s-paper, .self-s-newspaper, .self-s-academic) {
   --doc-font: 'Source Serif 4 Variable', 'Source Serif 4', Charter, 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --draw-change: "Selfscribe change serif";
+  --draw-clock: "Selfscribe clock serif";
+  --draw-sum: "Selfscribe sum serif";
+  --draw-metric: "Selfscribe metric serif";
+  --draw-imperial: "Selfscribe imperial serif";
+  --draw-roman: "Selfscribe roman serif";
+  --draw-sort: "Selfscribe sort serif";
   --doc-font-heading: 'Source Serif 4 Variable', 'Source Serif 4', Charter, 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
 }
 .self-page.self-s-sans {
   --doc-font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --draw-change: "Selfscribe change";
+  --draw-clock: "Selfscribe clock";
+  --draw-sum: "Selfscribe sum";
+  --draw-metric: "Selfscribe metric";
+  --draw-imperial: "Selfscribe imperial";
+  --draw-roman: "Selfscribe roman";
+  --draw-sort: "Selfscribe sort";
   --doc-font-heading: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 .self-page.self-s-mono {
   --doc-font: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  --draw-change: "Selfscribe change";
+  --draw-clock: "Selfscribe clock";
+  --draw-sum: "Selfscribe sum";
+  --draw-metric: "Selfscribe metric";
+  --draw-imperial: "Selfscribe imperial";
+  --draw-roman: "Selfscribe roman";
+  --draw-sort: "Selfscribe sort";
   --doc-font-heading: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
 }
 .self-page:is(.self-s-justified, .self-s-newspaper, .self-s-academic) {
@@ -1153,6 +1177,7 @@
     --doc-mark-bg: #f3e6a0 !important;
     --doc-table-head: #f2f2f2 !important;
     color-scheme: light;
+    font-palette: light;
   }
   .self-page {
     background: none !important;

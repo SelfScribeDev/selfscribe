@@ -1,7 +1,7 @@
 // The site's pages. Every URL is relative and every page sits at the root of dist/, so the
 // site works from any static host or subpath.
 
-export type PageKind = 'home' | 'download' | 'donate' | 'markdown' | 'templates' | 'dictionary' | 'examples' | 'playground' | 'reader';
+export type PageKind = 'home' | 'download' | 'donate' | 'markdown' | 'templates' | 'dictionary' | 'examples' | 'playground' | 'reader' | 'fonts';
 
 export interface PageDef {
   id: string;
@@ -270,6 +270,15 @@ export const PAGES: readonly PageDef[] = [
     sources: ['examples/'],
     group: 'Try',
     description: 'Real documents that describe their own syntax, and rulebooks to reuse, rendered live.',
+  },
+  {
+    id: 'fonts',
+    file: 'fonts.html',
+    nav: 'Fonts that draw',
+    kind: 'fonts',
+    sources: [],
+    group: 'Try',
+    description: 'Text that draws itself: thirty drawings made by fonts, and a font made from your own rules.',
   },
   {
     id: 'playground',

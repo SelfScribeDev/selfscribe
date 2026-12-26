@@ -69,6 +69,9 @@ starts a comment.
   | lines | `border`, `border 2px dashed C`, `line below`, `line left 4px C`, `round`, `round 8px`, `pill`, `circle`, `shadow` |
   | layout | `row`, `row nowrap`, `column`, `grid`, `grid fit 12em`, `grid 3`, `grid 6em 1fr`, `columns 2`, `spread`, `pack middle`, `align middle`, `sit right`, `grow`, `inline`, `block`, `float right`, `tilt -2`, `no-bullets`, `keep-together` |
   | ready-made | `card [C]`, `chip [C]`, `label [C]`, `callout [C]` (later words change them: `card pad 2em`) |
+  | pictures | `draw NAME`: the text draws itself and stays text. `bar` (`#####---`); `slider` (`40%`); `pie` (`40%`); `ring` (`3/4`); `bars` (`7 6 8 5 7 4 9`); `line` (`3 5 4 8 6 9`); `heat` (`1 4 2 8 5 7`); `change` (`+12%`); `stars` (`4/5`); `dots` (`7/10`); `tick` (`[x] [ ] (o) ( )`); `switch` (`on`); `track` (`idea > [draft] > done`); `tabs` (`[Day] Week Month`); `keys` (`Ctrl+Shift+P`); `swatch` (`#0b7a75`); `cover` (`the butler`); `tally` (`13`); `beats` (`x--x--x-`); `chords` (`Am C G`); `knit` (`kkppkkoo`); `dice` (`5 3`); `clock` (`14:30`); `hours` (`9:00-17:30`); `sum` (`347 + 589 =`); `metric` (`26.2 miles`); `imperial` (`42 km`); `roman` (`2 14 99`); `morse` (`sos`); `sort` (`31415926`) |
+  | other words | `show "as soon as possible"` in place of the ones typed |
+  | length | `drop 1` (goes first) to `drop 5` when a reader shortens the page, `drop never` stays |
   | `::before`/`::after` | `text "›"`, `text attr(data-n)` |
 
 - **Colours:** name each colour once in a `palette` and use the name in words (`{ warm }`,

@@ -20,3 +20,13 @@
 .tag { font: 700 0.75em/1.3 var(--doc-font-ui, system-ui, sans-serif); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); transform: rotate(-1deg) }
 /* 165-style-words.self:18 */
 .typo { font-size: 1.4em; font-style: italic }
+/* 165-style-words.self:19 */
+.asap { --show: "as soon as possible"; display: inline-grid; grid-template-columns: max-content 0; white-space: nowrap; overflow: clip; color: var(--warm) }
+.asap::before { content: var(--show) }
+/* 165-style-words.self:20 */
+.done { --draw: bar; font-family: var(--draw-bar, "Selfscribe bar"), var(--doc-font, system-ui), sans-serif; letter-spacing: 0; font-feature-settings: "calt"; white-space: nowrap; color: var(--warm) }
+/* 165-style-words.self:21 */
+.said { --draw: metric; font-family: var(--draw-metric, "Selfscribe metric"), var(--doc-font, system-ui), sans-serif; letter-spacing: 0; font-feature-settings: "calt" }
+/* 165-style-words.self:22 */
+.kept { --draw: cover; font-family: var(--draw-cover, "Selfscribe cover"), var(--doc-font, system-ui), sans-serif; letter-spacing: 0; font-feature-settings: "calt"; --drop: never }
+.kept:is(:hover, :focus) { font-feature-settings: "calt" 0 }

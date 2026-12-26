@@ -205,6 +205,18 @@ export const TEMPLATE_INFO: readonly TemplateInfo[] = [
     ].join('\n'),
   },
   {
+    name: 'drawings',
+    label: 'Drawings',
+    blurb: 'Text that draws itself (D287): a name in braces and the text to draw. It stays the text you typed, to copy, search and edit. The [fonts page](fonts.html) has all thirty to play with.',
+    sample: ['The hull is {bar 70%} done, the weather {stars 4/5}.', '', '{track plan > cut > [glue] > paint}', '', 'Paid {sum 347 + 589 =} for {metric 26.2 miles}, by {cover the captain}.', ''].join('\n'),
+  },
+  {
+    name: 'wording',
+    label: 'Wording',
+    blurb: 'Marks what weakens a text: worn-out phrases, long ways to say short things (rest the pointer on one for the short way) and words that hedge. Nothing is changed.',
+    sample: ['At the end of the day, we basically did this in order to save time.', '', 'It is really a win-win, due to the fact that a large number of people asked for it.', ''].join('\n'),
+  },
+  {
     name: 'plain',
     label: 'Plain',
     blurb:

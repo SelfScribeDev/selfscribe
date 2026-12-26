@@ -539,7 +539,7 @@ fn fmt_round_trip_on_templates() {
         assert_eq!(rendered(&d, &format!("b-{name}"), &full), a, "{name} full");
         assert_eq!(rendered(&d, &format!("c-{name}"), &short), a, "{name} short");
     }
-    assert_eq!(seen, 7);
+    assert_eq!(seen, 9);
 
     // `--write` rewrites in place; stdin works; `--write` needs a file.
     let f = write(&d, "w.self", "~~~ selfscribe\nline ! _ -> p.x  # note\n~~~\n! a\n");
